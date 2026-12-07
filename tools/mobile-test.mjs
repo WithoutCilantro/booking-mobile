@@ -108,6 +108,31 @@ try {
   });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 
+  const results = [];
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', { url: baseUrl + '/index.html' });
+  await delay(1000);
+  await evaluate(`(() => {
+    localStorage.removeItem('jhy_booking_auth');
+    sessionStorage.removeItem('jhy_booking_auth');
+    return true;
+  })()`);
+  await send('Page.reload', { ignoreCache: true });
+  await delay(1000);
+  const guestHome = await evaluate(`(() => ({
+    avatar: document.querySelector('.avatar-button')?.textContent.trim() || '',
+    reviewsLocked: document.querySelector('#homeReviews')?.textContent.includes('登录后查看住客评价') || false
+  }))()`);
+  results.push({ name: 'guest-content-home', ...guestHome, consoleErrors: [], networkErrors: [] });
+  await send('Page.navigate', { url: baseUrl + '/hotel.html?id=waitan-cloud' });
+  await delay(1000);
+  const guestHotel = await evaluate(`(() => ({
+    reviewsLocked: document.querySelector('#hotelReviewList')?.textContent.includes('登录后查看评价') || false,
+    writeReviewHidden: document.querySelector('#toggleReviewForm')?.hidden ?? false
+  }))()`);
+  results.push({ name: 'guest-content-hotel', ...guestHotel, consoleErrors: [], networkErrors: [] });
+
   consoleErrors = [];
   networkErrors = [];
   await send('Page.navigate', { url: baseUrl + '/login.html' });
@@ -138,10 +163,9 @@ try {
     ['account', '/account.html'],
     ['login', '/login.html'],
     ['register', '/register.html'],
-    ['help', '/help.html']
+    ['help', '/help.html'],
+    ['admin', '/admin.html']
   ];
-  const results = [];
-
   for (const [name, path] of pages) {
     consoleErrors = [];
     networkErrors = [];
@@ -171,7 +195,9 @@ try {
         scrollWidth: document.documentElement.scrollWidth,
         viewportWidth: innerWidth,
         skeletons: document.querySelectorAll('.skeleton').length,
-        cardCount: document.querySelectorAll('.stay-card, .property-card, .trip-card, .faq-item').length
+        cardCount: document.querySelectorAll('.stay-card, .property-card, .trip-card, .faq-item').length,
+        adminCards: document.querySelectorAll('.admin-entity-card').length,
+        adminChartRows: document.querySelectorAll('.admin-chart-row').length
       };
     })()`);
 
@@ -200,6 +226,15 @@ try {
         buttons[1].click();
         return document.querySelectorAll('.room-card.is-selected').length === 1;
       })()`);
+      metrics.reviewFormToggle = await evaluate(`(() => {
+        const button = document.querySelector('#toggleReviewForm');
+        const form = document.querySelector('#hotelReviewForm');
+        if (!button || !form || button.hidden) return false;
+        button.click();
+        const opened = !form.hidden;
+        button.click();
+        return opened && form.hidden;
+      })()`);
     }
     if (name === 'help') {
       metrics.faqToggle = await evaluate(`(() => {
@@ -207,6 +242,16 @@ try {
         if (!button) return false;
         button.click();
         return button.getAttribute('aria-expanded') === 'true';
+      })()`);
+    }
+    if (name === 'admin') {
+      metrics.adminCrudUi = await evaluate(`(() => {
+        document.querySelector('#adminCreate').click();
+        const modal = document.querySelector('#adminModal');
+        const fields = document.querySelectorAll('#adminFormFields input, #adminFormFields select, #adminFormFields textarea').length;
+        const opened = !modal.hidden && fields >= 5;
+        document.querySelector('#adminModalClose').click();
+        return opened && modal.hidden;
       })()`);
     }
 

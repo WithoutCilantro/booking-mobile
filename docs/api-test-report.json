@@ -2,7 +2,7 @@
   {
     "name": "SQLite 健康检查",
     "passed": true,
-    "durationMs": 33
+    "durationMs": 32
   },
   {
     "name": "酒店首页数据来自 API",
@@ -12,12 +12,22 @@
   {
     "name": "订单接口拒绝未登录请求",
     "passed": true,
-    "durationMs": 2
+    "durationMs": 1
+  },
+  {
+    "name": "评价接口拒绝未登录请求",
+    "passed": true,
+    "durationMs": 1
+  },
+  {
+    "name": "后台接口拒绝未登录请求",
+    "passed": true,
+    "durationMs": 1
   },
   {
     "name": "演示账户登录并签发 Token",
     "passed": true,
-    "durationMs": 44
+    "durationMs": 46
   },
   {
     "name": "用户订单从 SQLite 读取",
@@ -25,14 +35,49 @@
     "durationMs": 2
   },
   {
-    "name": "账户统计接口",
+    "name": "登录后读取完整评价",
     "passed": true,
     "durationMs": 2
   },
   {
+    "name": "普通用户不能访问后台管理接口",
+    "passed": true,
+    "durationMs": 90
+  },
+  {
+    "name": "账户统计接口",
+    "passed": true,
+    "durationMs": 1
+  },
+  {
     "name": "收藏写入与删除",
     "passed": true,
-    "durationMs": 8
+    "durationMs": 9
+  },
+  {
+    "name": "仪表盘和三类实体分页接口",
+    "passed": true,
+    "durationMs": 5
+  },
+  {
+    "name": "酒店后台增删改查",
+    "passed": true,
+    "durationMs": 21
+  },
+  {
+    "name": "用户后台增删改查",
+    "passed": true,
+    "durationMs": 47
+  },
+  {
+    "name": "订单后台增删改查",
+    "passed": true,
+    "durationMs": 11
+  },
+  {
+    "name": "登录用户发布评价",
+    "passed": true,
+    "durationMs": 4
   },
   {
     "name": "数据库与后端文件不可静态下载",
