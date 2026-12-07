@@ -82,6 +82,18 @@ function requireUser(request) {
   return user;
 }
 
+function requireAdmin(request) {
+  const user = requireUser(request);
+  if (user.role !== 'admin') throw new ApiError(403, '需要管理员权限');
+  return user;
+}
+
+function getPagination(url, defaultSize = 6) {
+  const page = Math.max(1, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1);
+  const size = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get('size') || String(defaultSize), 10) || defaultSize));
+  return { page, size, offset: (page - 1) * size };
+}
+
 function normalizeEmail(value) {
   return String(value || '').trim().toLowerCase();
 }
@@ -297,10 +309,14 @@ async function handleAPI(request, response, url) {
   }
 
   if (method === 'GET' && pathname === '/api/home') {
+    const user = getSessionUser(request);
     sendData(response, {
       hotels: listHotels(new URLSearchParams()),
       destinations: getDestinationList(),
-      reviews: db.prepare('SELECT * FROM reviews ORDER BY review_date DESC LIMIT 4').all().map(formatReview)
+      reviews: user
+        ? db.prepare('SELECT * FROM reviews ORDER BY review_date DESC LIMIT 4').all().map(formatReview)
+        : [],
+      reviewsLocked: !user
     });
     return;
   }
@@ -325,11 +341,33 @@ async function handleAPI(request, response, url) {
   }
 
   if (method === 'GET' && pathname === '/api/reviews') {
+    requireUser(request);
     const hotelId = url.searchParams.get('hotelId');
     const rows = hotelId
       ? db.prepare('SELECT * FROM reviews WHERE hotel_id = ? ORDER BY review_date DESC').all(hotelId)
       : db.prepare('SELECT * FROM reviews ORDER BY review_date DESC').all();
     sendData(response, rows.map(formatReview));
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/api/reviews') {
+    const user = requireUser(request);
+    const body = await readBody(request);
+    const hotelId = String(body.hotelId || '');
+    if (!getHotel(hotelId)) throw new ApiError(404, '酒店不存在');
+    const score = Number(body.score);
+    const content = String(body.content || '').trim();
+    const tripType = String(body.tripType || '休闲旅行').trim();
+    if (!Number.isFinite(score) || score < 1 || score > 10) throw new ApiError(422, '评分需要介于 1 到 10 分');
+    if (content.length < 5 || content.length > 500) throw new ApiError(422, '评价内容需要 5–500 个字符');
+    const id = `jiareview-${Date.now()}`;
+    const initial = user.name.slice(0, 1);
+    db.prepare(`
+      INSERT INTO reviews (id,hotel_id,name,initial,location,trip_type,score,review_date,content)
+      VALUES (?,?,?,?,?,?,?,?,?)
+    `).run(id, hotelId, user.name, initial, '当前用户', tripType, score, new Date().toISOString().slice(0, 10), content);
+    const review = db.prepare('SELECT * FROM reviews WHERE id = ?').get(id);
+    sendData(response, formatReview(review), 201, '评价已发布');
     return;
   }
 
@@ -498,19 +536,288 @@ async function handleAPI(request, response, url) {
   }
 
   if (method === 'GET' && pathname === '/api/admin/stats') {
-    requireUser(request);
+    requireAdmin(request);
     const stats = db.prepare(`
       SELECT status, COUNT(*) AS count, COALESCE(SUM(total), 0) AS revenue
       FROM orders GROUP BY status
     `).all();
+    const hotelTypes = db.prepare(`
+      SELECT type AS label, COUNT(*) AS count FROM hotels GROUP BY type ORDER BY count DESC
+    `).all();
+    const dailyOrders = db.prepare(`
+      SELECT substr(created_at, 1, 10) AS date, COUNT(*) AS count, COALESCE(SUM(total), 0) AS revenue
+      FROM orders GROUP BY substr(created_at, 1, 10)
+      ORDER BY date DESC LIMIT 7
+    `).all().reverse();
     sendData(response, {
       hotels: db.prepare('SELECT COUNT(*) AS count FROM hotels').get().count,
       users: db.prepare('SELECT COUNT(*) AS count FROM users').get().count,
       orders: db.prepare('SELECT COUNT(*) AS count FROM orders').get().count,
       revenue: stats.filter((item) => item.status !== 'cancelled')
         .reduce((sum, item) => sum + item.revenue, 0),
-      statuses: stats
+      statuses: stats,
+      hotelTypes,
+      dailyOrders
     });
+    return;
+  }
+
+  if (pathname === '/api/admin/hotels' && method === 'GET') {
+    requireAdmin(request);
+    const { page, size, offset } = getPagination(url);
+    const keyword = String(url.searchParams.get('q') || '').trim();
+    const term = `%${keyword}%`;
+    const total = keyword
+      ? db.prepare(`
+          SELECT COUNT(*) AS count FROM hotels
+          WHERE name LIKE ? OR city LIKE ? OR district LIKE ? OR type LIKE ?
+        `).get(term, term, term, term).count
+      : db.prepare('SELECT COUNT(*) AS count FROM hotels').get().count;
+    const rows = keyword
+      ? db.prepare(`
+          SELECT * FROM hotels
+          WHERE name LIKE ? OR city LIKE ? OR district LIKE ? OR type LIKE ?
+          ORDER BY name LIMIT ? OFFSET ?
+        `).all(term, term, term, term, size, offset)
+      : db.prepare('SELECT * FROM hotels ORDER BY name LIMIT ? OFFSET ?').all(size, offset);
+    sendData(response, { page, size, total, list: rows.map(formatHotel) });
+    return;
+  }
+
+  if (pathname === '/api/admin/hotels' && method === 'POST') {
+    requireAdmin(request);
+    const body = await readBody(request);
+    const name = String(body.name || '').trim();
+    const city = String(body.city || '').trim();
+    const district = String(body.district || '').trim();
+    const type = String(body.type || '').trim();
+    const price = Math.max(1, Number(body.price || 0));
+    if (!name || !city || !district || !type) throw new ApiError(422, '酒店名称、城市、区域和类型不能为空');
+    const id = `jiahotel-${Date.now()}`;
+    const image = String(body.image || 'images/hotel-waitan.svg');
+    db.prepare(`
+      INSERT INTO hotels (
+        id,name,city,district,type,stars,rating,rating_label,review_count,
+        price,original_price,image,distance,description,featured
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(
+      id, name, city, district, type, Number(body.stars || 4), Number(body.rating || 8.8),
+      String(body.ratingLabel || '很好'), 0, price, Math.max(price, Number(body.originalPrice || price)),
+      image, String(body.distance || '距市中心 1 公里'), String(body.description || `${name}是一家位于${city}的${type}。`),
+      body.featured ? 1 : 0
+    );
+    db.prepare('INSERT INTO hotel_gallery (hotel_id,image,sort_order) VALUES (?,?,0)').run(id, image);
+    db.prepare('INSERT INTO hotel_tags (hotel_id,tag) VALUES (?,?)').run(id, '新上架');
+    db.prepare('INSERT INTO hotel_amenities (hotel_id,amenity) VALUES (?,?)').run(id, '免费高速 Wi-Fi');
+    db.prepare(`
+      INSERT INTO rooms (id,hotel_id,name,beds,size,breakfast,price,left_count)
+      VALUES (?,?,?,?,?,?,?,?)
+    `).run(`${id}-room`, id, '标准大床房', '1 张大床', '32 m²', '含双早', price, 5);
+    sendData(response, getHotel(id), 201, '酒店已创建');
+    return;
+  }
+
+  const adminHotelMatch = pathname.match(/^\/api\/admin\/hotels\/([^/]+)$/);
+  if (adminHotelMatch && method === 'PUT') {
+    requireAdmin(request);
+    const id = decodeURIComponent(adminHotelMatch[1]);
+    if (!getHotel(id)) throw new ApiError(404, '酒店不存在');
+    const body = await readBody(request);
+    const price = Math.max(1, Number(body.price || 0));
+    db.prepare(`
+      UPDATE hotels SET name = ?, city = ?, district = ?, type = ?, stars = ?,
+        rating = ?, price = ?, original_price = ?, image = ?, distance = ?,
+        description = ?, featured = ? WHERE id = ?
+    `).run(
+      String(body.name || '').trim(), String(body.city || '').trim(), String(body.district || '').trim(),
+      String(body.type || '').trim(), Number(body.stars || 4), Number(body.rating || 8.8),
+      price, Math.max(price, Number(body.originalPrice || price)), String(body.image || 'images/hotel-waitan.svg'),
+      String(body.distance || '距市中心 1 公里'), String(body.description || ''), body.featured ? 1 : 0, id
+    );
+    sendData(response, getHotel(id), 200, '酒店已更新');
+    return;
+  }
+
+  if (adminHotelMatch && method === 'DELETE') {
+    requireAdmin(request);
+    const id = decodeURIComponent(adminHotelMatch[1]);
+    const used = db.prepare('SELECT COUNT(*) AS count FROM orders WHERE hotel_id = ?').get(id).count;
+    if (used) throw new ApiError(409, '该酒店存在订单，不能删除');
+    const result = db.prepare('DELETE FROM hotels WHERE id = ?').run(id);
+    if (!result.changes) throw new ApiError(404, '酒店不存在');
+    sendData(response, { id }, 200, '酒店已删除');
+    return;
+  }
+
+  if (pathname === '/api/admin/orders' && method === 'GET') {
+    requireAdmin(request);
+    const { page, size, offset } = getPagination(url);
+    const keyword = String(url.searchParams.get('q') || '').trim();
+    const status = String(url.searchParams.get('status') || '').trim();
+    const where = [];
+    const params = [];
+    if (keyword) {
+      where.push('(o.id LIKE ? OR o.guest_name LIKE ? OR o.email LIKE ? OR h.name LIKE ?)');
+      params.push(`%${keyword}%`, `%${keyword}%`, `%${keyword}%`, `%${keyword}%`);
+    }
+    if (['upcoming', 'completed', 'cancelled'].includes(status)) {
+      where.push('o.status = ?');
+      params.push(status);
+    }
+    const suffix = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const total = db.prepare(`
+      SELECT COUNT(*) AS count FROM orders o JOIN hotels h ON h.id = o.hotel_id ${suffix}
+    `).get(...params).count;
+    const rows = db.prepare(`
+      ${orderSelect} ${suffix}
+      ORDER BY o.created_at DESC LIMIT ? OFFSET ?
+    `).all(...params, size, offset);
+    sendData(response, { page, size, total, list: rows.map(formatOrder) });
+    return;
+  }
+
+  if (pathname === '/api/admin/orders' && method === 'POST') {
+    requireAdmin(request);
+    const body = await readBody(request);
+    const user = db.prepare('SELECT id FROM users WHERE id = ?').get(Number(body.userId));
+    if (!user) throw new ApiError(422, '请选择有效用户');
+    const hotel = getHotel(String(body.hotelId || ''));
+    if (!hotel) throw new ApiError(422, '请选择有效酒店');
+    const room = hotel.rooms.find((item) => item.id === body.roomId) || hotel.rooms[0];
+    const checkin = String(body.checkin || '');
+    const checkout = String(body.checkout || '');
+    const nights = calculateDates(checkin, checkout);
+    const subtotal = room.price * nights;
+    const fees = Math.round(subtotal * .12);
+    const discount = Math.round(subtotal * .05);
+    const total = subtotal + fees - discount;
+    const orderId = `BKJHY${String(Date.now()).slice(-10)}`;
+    db.prepare(`
+      INSERT INTO orders (
+        id,user_id,hotel_id,room_id,checkin,checkout,guests,guest_name,email,phone,
+        arrival_time,special_request,nights,subtotal,fees,discount,total,status,created_at
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(
+      orderId, user.id, hotel.id, room.id, checkin, checkout,
+      Math.max(1, Number(body.guests || 1)), String(body.guestName || '后台用户').trim(),
+      normalizeEmail(body.email), String(body.phone || '').trim(), String(body.arrivalTime || '16:00–18:00'),
+      String(body.specialRequest || ''), nights, subtotal, fees, discount, total,
+      ['upcoming', 'completed', 'cancelled'].includes(body.status) ? body.status : 'upcoming',
+      new Date().toISOString()
+    );
+    sendData(response, getOrder(orderId, user.id), 201, '订单已创建');
+    return;
+  }
+
+  const adminOrderMatch = pathname.match(/^\/api\/admin\/orders\/([^/]+)$/);
+  if (adminOrderMatch && method === 'PUT') {
+    requireAdmin(request);
+    const id = decodeURIComponent(adminOrderMatch[1]);
+    const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+    if (!existing) throw new ApiError(404, '订单不存在');
+    const body = await readBody(request);
+    const status = ['upcoming', 'completed', 'cancelled'].includes(body.status) ? body.status : existing.status;
+    db.prepare(`
+      UPDATE orders SET guest_name = ?, email = ?, phone = ?, arrival_time = ?,
+        special_request = ?, guests = ?, status = ? WHERE id = ?
+    `).run(
+      String(body.guestName || existing.guest_name).trim(), normalizeEmail(body.email || existing.email),
+      String(body.phone || existing.phone).trim(), String(body.arrivalTime || existing.arrival_time),
+      String(body.specialRequest ?? existing.special_request), Math.max(1, Number(body.guests || existing.guests)),
+      status, id
+    );
+    const ownerId = db.prepare('SELECT user_id FROM orders WHERE id = ?').get(id).user_id;
+    sendData(response, getOrder(id, ownerId), 200, '订单已更新');
+    return;
+  }
+
+  if (adminOrderMatch && method === 'DELETE') {
+    requireAdmin(request);
+    const result = db.prepare('DELETE FROM orders WHERE id = ?').run(decodeURIComponent(adminOrderMatch[1]));
+    if (!result.changes) throw new ApiError(404, '订单不存在');
+    sendData(response, { id: decodeURIComponent(adminOrderMatch[1]) }, 200, '订单已删除');
+    return;
+  }
+
+  if (pathname === '/api/admin/users' && method === 'GET') {
+    requireAdmin(request);
+    const { page, size, offset } = getPagination(url);
+    const keyword = String(url.searchParams.get('q') || '').trim();
+    const term = `%${keyword}%`;
+    const total = keyword
+      ? db.prepare(`
+          SELECT COUNT(*) AS count FROM users
+          WHERE name LIKE ? OR email LIKE ? OR phone LIKE ?
+        `).get(term, term, term).count
+      : db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
+    const rows = keyword
+      ? db.prepare(`
+          SELECT id,name,initials,email,phone,role,created_at FROM users
+          WHERE name LIKE ? OR email LIKE ? OR phone LIKE ?
+          ORDER BY id LIMIT ? OFFSET ?
+        `).all(term, term, term, size, offset)
+      : db.prepare(`
+          SELECT id,name,initials,email,phone,role,created_at FROM users
+          ORDER BY id LIMIT ? OFFSET ?
+        `).all(size, offset);
+    sendData(response, { page, size, total, list: rows.map(publicUser) });
+    return;
+  }
+
+  if (pathname === '/api/admin/users' && method === 'POST') {
+    requireAdmin(request);
+    const body = await readBody(request);
+    const name = String(body.name || '').trim();
+    const email = normalizeEmail(body.email);
+    const phone = String(body.phone || '').trim();
+    const password = String(body.password || '');
+    if (name.length < 2 || !isValidEmail(email) || !isValidPhone(phone) || password.length < 6) {
+      throw new ApiError(422, '用户姓名、邮箱、手机号或密码格式错误');
+    }
+    if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) throw new ApiError(409, '邮箱已存在');
+    const initials = name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'JHY';
+    const role = body.role === 'admin' ? 'admin' : 'user';
+    const result = db.prepare(`
+      INSERT INTO users (name,initials,email,phone,password_hash,role,created_at)
+      VALUES (?,?,?,?,?,?,?)
+    `).run(name, initials, email, phone, hashPassword(password), role, new Date().toISOString());
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(result.lastInsertRowid));
+    sendData(response, publicUser(user), 201, '用户已创建');
+    return;
+  }
+
+  const adminUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (adminUserMatch && method === 'PUT') {
+    const admin = requireAdmin(request);
+    const userId = Number(adminUserMatch[1]);
+    const existing = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    if (!existing) throw new ApiError(404, '用户不存在');
+    const body = await readBody(request);
+    const email = normalizeEmail(body.email || existing.email);
+    const role = body.role === 'admin' ? 'admin' : 'user';
+    if (userId === admin.id && role !== 'admin') throw new ApiError(409, '不能取消当前管理员权限');
+    const duplicate = db.prepare('SELECT id FROM users WHERE email = ? AND id <> ?').get(email, userId);
+    if (duplicate) throw new ApiError(409, '邮箱已被其他用户使用');
+    const name = String(body.name || existing.name).trim();
+    db.prepare(`
+      UPDATE users SET name = ?, email = ?, phone = ?, role = ? WHERE id = ?
+    `).run(name, email, String(body.phone || existing.phone).trim(), role, userId);
+    if (body.password) {
+      if (String(body.password).length < 6) throw new ApiError(422, '新密码至少需要 6 位字符');
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(String(body.password)), userId);
+    }
+    const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    sendData(response, publicUser(updated), 200, '用户已更新');
+    return;
+  }
+
+  if (adminUserMatch && method === 'DELETE') {
+    const admin = requireAdmin(request);
+    const userId = Number(adminUserMatch[1]);
+    if (userId === admin.id) throw new ApiError(409, '不能删除当前登录管理员');
+    const result = db.prepare('DELETE FROM users WHERE id = ?').run(userId);
+    if (!result.changes) throw new ApiError(404, '用户不存在');
+    sendData(response, { id: userId }, 200, '用户已删除');
     return;
   }
 

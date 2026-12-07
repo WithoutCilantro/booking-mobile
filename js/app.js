@@ -236,6 +236,35 @@
     }
   }
 
+  function updateAuthUI() {
+    const auth = getAuth();
+    $$('.avatar-button').forEach((avatar) => {
+      if (auth?.user) {
+        avatar.textContent = auth.user.initials || 'JHY';
+        avatar.href = 'account.html';
+        avatar.setAttribute('aria-label', `${auth.user.name}的个人中心`);
+      } else {
+        avatar.textContent = '登';
+        avatar.href = 'login.html';
+        avatar.setAttribute('aria-label', '登录账户');
+      }
+    });
+    const memberStrip = $('.member-strip');
+    if (memberStrip) {
+      const title = $('.member-strip strong', memberStrip);
+      const copy = $('.member-strip small', memberStrip);
+      if (auth?.user) {
+        title.textContent = `${auth.user.name}，欢迎回来`;
+        copy.textContent = '已登录，可查看订单、评价和收藏';
+        memberStrip.href = 'account.html';
+      } else {
+        title.textContent = '登录会员，享额外 15% 折扣';
+        copy.textContent = '登录后可查看订单、评价和收藏';
+        memberStrip.href = 'login.html';
+      }
+    }
+  }
+
   function showToast(message) {
     let toast = $('#toast');
     if (!toast) {
@@ -312,6 +341,7 @@
     initBackButtons();
     initReveal();
     await loadFavorites();
+    updateAuthUI();
 
     document.addEventListener('click', (event) => {
       const favorite = event.target.closest('[data-favorite-id]');
@@ -566,16 +596,23 @@
 
     const reviewList = $('#homeReviews');
     if (reviewList) {
-      reviewList.innerHTML = reviews.slice(0, 4).map((review) => `
-        <article class="review-card">
-          <div class="rating-row"><span class="score">${escapeHTML(review.score)}</span><span>${escapeHTML(review.tripType)}</span></div>
-          <blockquote>“${escapeHTML(review.content)}”</blockquote>
-          <div class="review-author">
-            <span class="review-author__avatar">${escapeHTML(review.initial)}</span>
-            <span><strong>${escapeHTML(review.name)}</strong><small>${escapeHTML(review.location)} · ${escapeHTML(formatShortDate(review.date))}</small></span>
-          </div>
-        </article>
-      `).join('');
+      reviewList.innerHTML = reviews.length
+        ? reviews.slice(0, 4).map((review) => `
+          <article class="review-card">
+            <div class="rating-row"><span class="score">${escapeHTML(review.score)}</span><span>${escapeHTML(review.tripType)}</span></div>
+            <blockquote>“${escapeHTML(review.content)}”</blockquote>
+            <div class="review-author">
+              <span class="review-author__avatar">${escapeHTML(review.initial)}</span>
+              <span><strong>${escapeHTML(review.name)}</strong><small>${escapeHTML(review.location)} · ${escapeHTML(formatShortDate(review.date))}</small></span>
+            </div>
+          </article>
+        `).join('')
+        : `<article class="review-card">
+            <div class="empty-state__icon">${icon('lock', 'icon-lg')}</div>
+            <h3>登录后查看住客评价</h3>
+            <p class="text-muted">完整评价和个人订单仅对登录用户开放。</p>
+            <a class="button button--blue button--small" href="login.html">立即登录</a>
+          </article>`;
     }
     updateFavoriteButtons();
   }
@@ -787,6 +824,45 @@
     return 'check';
   }
 
+  async function loadHotelReviews(hotelId) {
+    const list = $('#hotelReviewList');
+    const writeButton = $('#toggleReviewForm');
+    const form = $('#hotelReviewForm');
+    const hint = $('#reviewLoginHint');
+    if (!list) return;
+    if (!authToken()) {
+      list.innerHTML = `<div class="empty-state">
+        <div class="empty-state__icon">${icon('lock', 'icon-lg')}</div>
+        <h3>登录后查看评价</h3>
+        <p>住客评价和订单记录属于登录可见内容。</p>
+        <a class="button button--blue button--small" href="login.html">立即登录</a>
+      </div>`;
+      if (writeButton) writeButton.hidden = true;
+      if (form) form.hidden = true;
+      if (hint) hint.textContent = '登录后可查看完整评价并发布入住体验。';
+      return;
+    }
+    try {
+      const reviews = await apiRequest(`/api/reviews?hotelId=${encodeURIComponent(hotelId)}`);
+      list.innerHTML = reviews.length
+        ? reviews.map((review) => `<article class="admin-entity-card">
+            <div class="admin-entity-card__top">
+              <div><h3>${escapeHTML(review.name)}</h3><p>${escapeHTML(review.tripType)} · ${escapeHTML(formatShortDate(review.date))}</p></div>
+              <span class="score">${escapeHTML(review.score)}</span>
+            </div>
+            <p>${escapeHTML(review.content)}</p>
+          </article>`).join('')
+        : `<p class="field-help">这家酒店还没有评价，登录用户可发布第一条评价。</p>`;
+      if (writeButton) writeButton.hidden = false;
+      if (hint) hint.textContent = '已登录，可查看或发布评价。';
+    } catch (error) {
+      if (error.status === 401) clearAuth();
+      list.innerHTML = `<p class="field-help">${escapeHTML(error.message)}</p>`;
+      if (writeButton) writeButton.hidden = true;
+      if (form) form.hidden = true;
+    }
+  }
+
   async function initHotelPage() {
     const query = new URLSearchParams(location.search);
     const hotelId = query.get('id') || 'waitan-cloud';
@@ -841,9 +917,50 @@
         renderRooms();
       });
 
+      const reviewButton = $('#toggleReviewForm');
+      const reviewForm = $('#hotelReviewForm');
+      reviewButton?.addEventListener('click', () => {
+        reviewForm.hidden = !reviewForm.hidden;
+        if (!reviewForm.hidden) {
+          reviewButton.textContent = '收起评价表单';
+          $('#reviewScore').focus();
+        } else {
+          reviewButton.textContent = '写评价';
+        }
+      });
+      reviewForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearFormMessage($('#reviewMessage'));
+        const score = Number($('#reviewScore').value);
+        const content = $('#reviewContent').value.trim();
+        if (!Number.isFinite(score) || score < 1 || score > 10 || content.length < 5) {
+          setFormMessage($('#reviewMessage'), '请填写有效评分和至少 5 个字符的评价。');
+          return;
+        }
+        try {
+          await apiRequest('/api/reviews', {
+            method: 'POST',
+            body: {
+              hotelId: hotel.id,
+              score,
+              content,
+              tripType: $('#reviewTripType').value
+            }
+          });
+          reviewForm.reset();
+          reviewForm.hidden = true;
+          reviewButton.textContent = '写评价';
+          showToast('评价已发布');
+          await loadHotelReviews(hotel.id);
+        } catch (error) {
+          setFormMessage($('#reviewMessage'), error.message);
+        }
+      });
+
       const favorite = $('[data-favorite-button]');
       favorite.dataset.favoriteId = hotel.id;
       updateFavoriteButtons();
+      await loadHotelReviews(hotel.id);
 
       $('#reserveButton').addEventListener('click', () => {
         const search = getSearchState();
@@ -1079,9 +1196,14 @@
       $('.account-user h1').textContent = summary.user.name;
       $('.account-user p').textContent = `尊享会员 · ${summary.user.email}`;
       $('.account-avatar').textContent = summary.user.initials;
+      $('[data-admin-entry]').hidden = summary.user.role !== 'admin';
     } catch (error) {
       $('#accountTrips').textContent = '—';
       $('#accountFavorites').textContent = '—';
+      $('.account-user h1').textContent = '访客';
+      $('.account-user p').textContent = '登录后可查看订单、评价与收藏';
+      $('.account-avatar').textContent = '登录';
+      $('[data-admin-entry]').hidden = true;
       if (error.status !== 401) showToast(error.message);
     }
 
@@ -1267,6 +1389,319 @@
     });
   }
 
+  async function initAdminPage() {
+    if (!authToken()) {
+      location.href = 'login.html';
+      return;
+    }
+
+    const state = {
+      entity: 'hotels',
+      page: 1,
+      size: 5,
+      keyword: '',
+      total: 0,
+      editing: null,
+      items: []
+    };
+    const labels = {
+      hotels: { singular: '酒店', search: '搜索酒店名称、城市或类型' },
+      orders: { singular: '订单', search: '搜索订单号、住客或酒店' },
+      users: { singular: '用户', search: '搜索姓名、邮箱或手机号' }
+    };
+    const list = $('#adminList');
+    const modal = $('#adminModal');
+    const form = $('#adminEntityForm');
+    const fields = $('#adminFormFields');
+    const searchInput = $('#adminSearchInput');
+
+    function field(name, label, value = '', type = 'text', extra = '') {
+      return `<div class="admin-form-field ${extra}">
+        <label class="field-label" for="adminField-${name}">${label}</label>
+        <input class="input" id="adminField-${name}" name="${name}" type="${type}" value="${escapeHTML(value)}" ${type === 'number' ? 'step="any"' : ''}>
+      </div>`;
+    }
+
+    function selectField(name, label, options, selected = '', extra = '') {
+      return `<div class="admin-form-field ${extra}">
+        <label class="field-label" for="adminField-${name}">${label}</label>
+        <select class="select" id="adminField-${name}" name="${name}">
+          ${options.map((option) => `<option value="${escapeHTML(option.value)}" ${String(option.value) === String(selected) ? 'selected' : ''}>${escapeHTML(option.label)}</option>`).join('')}
+        </select>
+      </div>`;
+    }
+
+    function modalFields() {
+      const item = state.editing || {};
+      if (state.entity === 'hotels') {
+        return [
+          field('name', '酒店名称', item.name || '', 'text', ''),
+          field('city', '城市', item.city || '上海'),
+          field('district', '区域', item.district || ''),
+          selectField('type', '类型', [
+            ['豪华酒店', '豪华酒店'], ['精品酒店', '精品酒店'], ['度假酒店', '度假酒店'],
+            ['海滨酒店', '海滨酒店'], ['高档酒店', '高档酒店']
+          ].map(([value, label]) => ({ value, label })), item.type || '精品酒店'),
+          field('stars', '星级', item.stars || 4, 'number'),
+          field('rating', '评分', item.rating || 8.8, 'number'),
+          field('price', '每晚价格', item.price || 399, 'number'),
+          field('originalPrice', '原价', item.originalPrice || 499, 'number'),
+          field('image', '本地图片路径', item.image || 'images/hotel-waitan.svg', 'text', 'admin-form-field--full'),
+          field('distance', '距离说明', item.distance || '距市中心 1 公里', 'text', 'admin-form-field--full'),
+          `<div class="admin-form-field admin-form-field--full">
+            <label class="field-label" for="adminField-description">酒店介绍</label>
+            <textarea class="textarea" id="adminField-description" name="description">${escapeHTML(item.description || '')}</textarea>
+          </div>`,
+          selectField('featured', '首页推荐', [{ value: '1', label: '推荐' }, { value: '0', label: '普通' }], item.featured ? '1' : '0')
+        ].join('');
+      }
+      if (state.entity === 'orders') {
+        const editMode = Boolean(item.id);
+        return [
+          ...(!editMode ? [
+            field('userId', '用户 ID', 1, 'number'),
+            field('hotelId', '酒店 ID', 'waitan-cloud'),
+            field('roomId', '房型 ID', 'deluxe-river'),
+            field('checkin', '入住日期', toISODate(addDays(new Date(), 1)), 'date'),
+            field('checkout', '退房日期', toISODate(addDays(new Date(), 3)), 'date')
+          ] : []),
+          field('guestName', '住客姓名', item.guestName || ''),
+          field('guests', '住客人数', item.guests || 2, 'number'),
+          field('email', '电子邮箱', item.email || ''),
+          field('phone', '手机号码', item.phone || ''),
+          field('arrivalTime', '预计到店', item.arrivalTime || '16:00–18:00'),
+          selectField('status', '订单状态', [
+            { value: 'upcoming', label: '即将入住' },
+            { value: 'completed', label: '已完成' },
+            { value: 'cancelled', label: '已取消' }
+          ], item.status || 'upcoming'),
+          `<div class="admin-form-field admin-form-field--full">
+            <label class="field-label" for="adminField-specialRequest">特殊需求</label>
+            <textarea class="textarea" id="adminField-specialRequest" name="specialRequest">${escapeHTML(item.request || '')}</textarea>
+          </div>`
+        ].join('');
+      }
+      return [
+        field('name', '用户姓名', item.name || ''),
+        field('email', '电子邮箱', item.email || '', 'email'),
+        field('phone', '手机号码', item.phone || '', 'tel'),
+        field('password', item.id ? '新密码（留空不变）' : '登录密码', '', 'password'),
+        selectField('role', '用户角色', [
+          { value: 'user', label: '普通用户' },
+          { value: 'admin', label: '管理员' }
+        ], item.role || 'user')
+      ].join('');
+    }
+
+    function openModal(item = null) {
+      state.editing = item;
+      $('#adminModalTitle').textContent = `${item ? '编辑' : '新增'}${labels[state.entity].singular}`;
+      fields.innerHTML = modalFields();
+      clearFormMessage($('#adminFormMessage'));
+      modal.hidden = false;
+      document.body.classList.add('is-locked');
+      fields.querySelector('input,select,textarea')?.focus();
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      state.editing = null;
+      document.body.classList.remove('is-locked');
+    }
+
+    async function loadStats() {
+      try {
+        const stats = await apiRequest('/api/admin/stats');
+        $('#adminHotelCount').textContent = stats.hotels;
+        $('#adminOrderCount').textContent = stats.orders;
+        $('#adminUserCount').textContent = stats.users;
+        $('#adminRevenue').textContent = `¥${Number(stats.revenue).toLocaleString('zh-CN')}`;
+        const max = Math.max(1, ...stats.hotelTypes.map((item) => item.count));
+        $('#adminChart').innerHTML = stats.hotelTypes.map((item) => `
+          <div class="admin-chart-row">
+            <span>${escapeHTML(item.label)}</span>
+            <div class="admin-chart-track"><div class="admin-chart-fill" style="width:${Math.max(8, item.count / max * 100)}%"></div></div>
+            <strong>${item.count}</strong>
+          </div>
+        `).join('');
+      } catch (error) {
+        if ([401, 403].includes(error.status)) {
+          showToast(error.status === 403 ? '当前账户不是管理员' : '登录状态已失效');
+          window.setTimeout(() => { location.href = error.status === 403 ? 'account.html' : 'login.html'; }, 500);
+          return false;
+        }
+        showToast(error.message);
+        return false;
+      }
+      return true;
+    }
+
+    function cardFor(item) {
+      if (state.entity === 'hotels') {
+        return `<article class="admin-entity-card">
+          <div class="admin-entity-card__top">
+            <div><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.city)} · ${escapeHTML(item.district)} · ${escapeHTML(item.type)}</p></div>
+            <span class="admin-entity-card__id">${escapeHTML(item.id)}</span>
+          </div>
+          <div class="admin-entity-card__meta">
+            <span>评分 ${escapeHTML(item.rating)}</span><span>¥${Number(item.price).toLocaleString('zh-CN')}/晚</span>
+            <span>${item.featured ? '首页推荐' : '普通展示'}</span>
+          </div>
+          <div class="admin-entity-card__actions">
+            <button class="button button--small button--secondary" type="button" data-admin-edit="${escapeHTML(item.id)}">编辑</button>
+            <button class="button button--small button--danger" type="button" data-admin-delete="${escapeHTML(item.id)}">删除</button>
+          </div>
+        </article>`;
+      }
+      if (state.entity === 'orders') {
+        return `<article class="admin-entity-card">
+          <div class="admin-entity-card__top">
+            <div><h3>${escapeHTML(item.hotelName)}</h3><p>${escapeHTML(item.guestName)} · ${escapeHTML(item.email)}</p></div>
+            <span class="admin-entity-card__id">${escapeHTML(item.id)}</span>
+          </div>
+          <div class="admin-entity-card__meta">
+            <span>${escapeHTML(item.status)}</span><span>${formatShortDate(item.checkin)}–${formatShortDate(item.checkout)}</span>
+            <span>¥${Number(item.total).toLocaleString('zh-CN')}</span>
+          </div>
+          <div class="admin-entity-card__actions">
+            <button class="button button--small button--secondary" type="button" data-admin-edit="${escapeHTML(item.id)}">编辑</button>
+            <button class="button button--small button--danger" type="button" data-admin-delete="${escapeHTML(item.id)}">删除</button>
+          </div>
+        </article>`;
+      }
+      return `<article class="admin-entity-card">
+        <div class="admin-entity-card__top">
+          <div><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.email)} · ${escapeHTML(item.phone)}</p></div>
+          <span class="admin-entity-card__id">#${item.id}</span>
+        </div>
+        <div class="admin-entity-card__meta"><span>${item.role === 'admin' ? '管理员' : '普通用户'}</span><span>${escapeHTML(item.initials)}</span></div>
+        <div class="admin-entity-card__actions">
+          <button class="button button--small button--secondary" type="button" data-admin-edit="${item.id}">编辑</button>
+          <button class="button button--small button--danger" type="button" data-admin-delete="${item.id}">删除</button>
+        </div>
+      </article>`;
+    }
+
+    async function loadEntity() {
+      list.innerHTML = '<div class="admin-loading">正在从数据库加载…</div>';
+      const query = new URLSearchParams({
+        page: String(state.page),
+        size: String(state.size),
+        q: state.keyword
+      });
+      try {
+        const result = await apiRequest(`/api/admin/${state.entity}?${query}`);
+        state.items = result.list;
+        state.total = result.total;
+        list.innerHTML = result.list.length
+          ? result.list.map(cardFor).join('')
+          : `<div class="admin-loading">没有找到匹配数据</div>`;
+        const pages = Math.max(1, Math.ceil(result.total / state.size));
+        $('#adminPageInfo').textContent = `第 ${state.page} / ${pages} 页 · 共 ${result.total} 条`;
+        $('#adminPrev').disabled = state.page <= 1;
+        $('#adminNext').disabled = state.page >= pages;
+      } catch (error) {
+        if ([401, 403].includes(error.status)) {
+          showToast('需要管理员登录');
+          window.setTimeout(() => { location.href = error.status === 403 ? 'account.html' : 'login.html'; }, 400);
+        } else {
+          list.innerHTML = `<div class="admin-loading">${escapeHTML(error.message)}</div>`;
+        }
+      }
+    }
+
+    $$('[data-admin-entity]').forEach((button) => {
+      button.addEventListener('click', () => {
+        state.entity = button.dataset.adminEntity;
+        state.page = 1;
+        state.keyword = '';
+        searchInput.value = '';
+        searchInput.placeholder = labels[state.entity].search;
+        $$('[data-admin-entity]').forEach((item) => {
+          item.classList.toggle('is-active', item === button);
+          item.setAttribute('aria-selected', String(item === button));
+        });
+        loadEntity();
+      });
+    });
+
+    $('#adminSearchForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      state.keyword = searchInput.value.trim();
+      state.page = 1;
+      loadEntity();
+    });
+    $('#adminPrev').addEventListener('click', () => {
+      if (state.page > 1) {
+        state.page -= 1;
+        loadEntity();
+      }
+    });
+    $('#adminNext').addEventListener('click', () => {
+      const pages = Math.max(1, Math.ceil(state.total / state.size));
+      if (state.page < pages) {
+        state.page += 1;
+        loadEntity();
+      }
+    });
+    $('#adminCreate').addEventListener('click', () => openModal());
+    $('#adminModalClose').addEventListener('click', closeModal);
+    $('#adminFormCancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    list.addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-admin-edit]');
+      const remove = event.target.closest('[data-admin-delete]');
+      if (edit) {
+        const item = state.items.find((entry) => String(entry.id) === edit.dataset.adminEdit);
+        if (item) openModal(item);
+        return;
+      }
+      if (remove) {
+        if (!window.confirm(`确认删除这条${labels[state.entity].singular}数据吗？`)) return;
+        try {
+          await apiRequest(`/api/admin/${state.entity}/${encodeURIComponent(remove.dataset.adminDelete)}`, { method: 'DELETE' });
+          showToast('删除成功');
+          await Promise.all([loadEntity(), loadStats()]);
+        } catch (error) {
+          showToast(error.message);
+        }
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearFormMessage($('#adminFormMessage'));
+      const body = Object.fromEntries(new FormData(form).entries());
+      if (state.entity === 'hotels') {
+        body.featured = body.featured === '1';
+        body.stars = Number(body.stars);
+        body.rating = Number(body.rating);
+        body.price = Number(body.price);
+        body.originalPrice = Number(body.originalPrice);
+      }
+      if (state.entity === 'orders') {
+        body.guests = Number(body.guests);
+        body.userId = Number(body.userId);
+      }
+      const method = state.editing ? 'PUT' : 'POST';
+      const suffix = state.editing ? `/${encodeURIComponent(state.editing.id)}` : '';
+      try {
+        await apiRequest(`/api/admin/${state.entity}${suffix}`, { method, body });
+        closeModal();
+        showToast('保存成功');
+        await Promise.all([loadEntity(), loadStats()]);
+      } catch (error) {
+        setFormMessage($('#adminFormMessage'), error.message);
+      }
+    });
+
+    if (!(await loadStats())) return;
+    await loadEntity();
+  }
+
   async function init() {
     await initGlobalActions();
     if (PAGE === 'home') await initHomePage();
@@ -1279,6 +1714,7 @@
     if (PAGE === 'login') initLoginPage();
     if (PAGE === 'register') initRegisterPage();
     if (PAGE === 'help') await initHelpPage();
+    if (PAGE === 'admin') await initAdminPage();
   }
 
   document.addEventListener('DOMContentLoaded', init);

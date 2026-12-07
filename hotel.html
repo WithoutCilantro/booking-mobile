@@ -77,6 +77,40 @@
           <div id="roomList"></div>
         </section>
 
+        <section class="detail-section" aria-labelledby="reviewSectionTitle">
+          <div class="admin-card-head">
+            <div>
+              <h2 id="reviewSectionTitle">住客评价</h2>
+              <p id="reviewLoginHint">登录后可查看完整评价并发布入住体验。</p>
+            </div>
+            <span class="badge">登录可见</span>
+          </div>
+          <div class="admin-list" id="hotelReviewList"></div>
+          <button class="button button--secondary button--block" type="button" id="toggleReviewForm" hidden>写评价</button>
+          <form class="form-card" id="hotelReviewForm" hidden>
+            <h3>发布评价</h3>
+            <div class="field">
+              <label class="field-label" for="reviewScore">评分（1–10）</label>
+              <input class="input" id="reviewScore" name="score" type="number" min="1" max="10" step="0.1" value="9" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="reviewTripType">出行类型</label>
+              <select class="select" id="reviewTripType" name="tripType">
+                <option>休闲旅行</option>
+                <option>情侣出游</option>
+                <option>家庭旅行</option>
+                <option>商务出行</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="reviewContent">评价内容</label>
+              <textarea class="textarea" id="reviewContent" name="content" minlength="5" maxlength="500" placeholder="分享住宿体验" required></textarea>
+            </div>
+            <button class="button button--blue button--block" type="submit">发布评价</button>
+            <p class="form-message" id="reviewMessage" role="alert"></p>
+          </form>
+        </section>
+
         <section class="detail-section" aria-labelledby="mapTitle">
           <h2 id="mapTitle">周边位置</h2>
           <div class="hotel-mini-map" aria-label="酒店位置示意图">

@@ -1,6 +1,6 @@
 {
   "name": "booking-mobile-jhy",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "贾皓尧 JHY 的 Booking 移动端全栈课程项目（Node.js + SQLite）",
   "engines": {

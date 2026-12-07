@@ -45,7 +45,7 @@ export function getSessionUser(request) {
   if (!token) return null;
   const now = new Date().toISOString();
   return db.prepare(`
-    SELECT u.id, u.name, u.initials, u.email, u.phone, u.created_at
+    SELECT u.id, u.name, u.initials, u.email, u.phone, u.role, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ? AND s.expires_at > ?
@@ -65,6 +65,7 @@ export function publicUser(user) {
     initials: user.initials,
     email: user.email,
     phone: user.phone,
+    role: user.role,
     createdAt: user.created_at
   };
 }

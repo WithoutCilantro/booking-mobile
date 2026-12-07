@@ -103,6 +103,7 @@ db.exec(`
     email TEXT NOT NULL UNIQUE COLLATE NOCASE,
     phone TEXT NOT NULL,
     password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     created_at TEXT NOT NULL
   );
 
@@ -154,5 +155,14 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id, created_at DESC);
   CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
 `);
+
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map((column) => column.name);
+if (!userColumns.includes('role')) {
+  db.exec(`ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))`);
+}
+
+db.prepare(`
+  UPDATE users SET role = 'admin' WHERE email = 'jhy24001011116@student.example.com'
+`).run();
 
 export { databasePath };
