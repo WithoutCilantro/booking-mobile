@@ -1,0 +1,15 @@
+# Local runtime and browser-test artifacts
+.server.pid
+.edge-mobile-test-*/
+.edge-cdp-profile/
+node_modules/
+
+# Local logs and temporary test output
+docs/server.log
+docs/server-error.log
+docs/mobile-test-console.json
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini

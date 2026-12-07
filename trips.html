@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#003b95">
+  <meta name="description" content="贾皓尧 JHY 的移动端行程页，支持按订单状态筛选并取消演示订单。">
+  <title>我的行程 | Booking 移动端 | JHY 24001011116</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/booking.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="trips">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <header class="topbar topbar--white">
+      <a class="brand" href="index.html" aria-label="Booking 首页">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>Booking.com</span>
+      </a>
+      <a class="avatar-button" href="account.html" aria-label="个人中心 JHY">JHY</a>
+    </header>
+
+    <main id="main" class="page-main">
+      <div class="page-intro">
+        <h1>我的行程</h1>
+        <p>管理即将入住和已经完成的旅程。</p>
+      </div>
+
+      <div class="tab-switcher" role="tablist" aria-label="行程状态">
+        <button class="pill is-active" type="button" role="tab" aria-selected="true" data-trip-filter="all">全部</button>
+        <button class="pill" type="button" role="tab" aria-selected="false" data-trip-filter="upcoming">即将入住</button>
+        <button class="pill" type="button" role="tab" aria-selected="false" data-trip-filter="completed">已完成</button>
+        <button class="pill" type="button" role="tab" aria-selected="false" data-trip-filter="cancelled">已取消</button>
+      </div>
+
+      <section class="trips-list" id="tripList" aria-live="polite">
+        <article class="trip-card skeleton"></article>
+        <article class="trip-card skeleton"></article>
+      </section>
+
+      <div class="empty-state" id="tripEmpty" hidden>
+        <div class="empty-state__icon">
+          <svg class="icon icon-lg" aria-hidden="true"><use href="images/icon-sprite.svg#bag"></use></svg>
+        </div>
+        <h2>这个分类还没有订单</h2>
+        <p>去发现适合下一次出发的住宿吧。</p>
+        <a class="button button--blue" href="search.html">搜索住宿</a>
+      </div>
+
+      <footer class="app-footer">
+        <strong>贾皓尧 · JHY</strong>
+        24001011116 · 我的行程页<br>
+        订单保存在 localStorage，刷新页面后仍可查看
+      </footer>
+    </main>
+
+    <nav class="tabbar" aria-label="底部主导航">
+      <a class="tab-link" href="index.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+      </a>
+      <a class="tab-link" href="search.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      </a>
+      <a class="tab-link is-active" href="trips.html" aria-current="page">
+        <svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
+      </a>
+      <a class="tab-link" href="search.html?favorites=1">
+        <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
+        <span class="tab-link__badge" data-favorite-count hidden>0</span>
+      </a>
+      <a class="tab-link" href="account.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+      </a>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#003b95">
+  <meta name="description" content="贾皓尧 JHY 的移动端订单填写页，包含住客校验、价格计算和本地订单保存。">
+  <title>填写订单 | Booking 移动端 | JHY 24001011116</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/booking.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="booking">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <header class="topbar topbar--white">
+      <button class="icon-button" type="button" data-back aria-label="返回">
+        <svg class="icon"><use href="images/icon-sprite.svg#back"></use></svg>
+      </button>
+      <div class="topbar-main">
+        <p class="topbar-kicker">您的订单</p>
+        <h1 class="topbar-title">填写预订信息</h1>
+      </div>
+      <span class="icon-button" aria-hidden="true">
+        <svg class="icon"><use href="images/icon-sprite.svg#lock"></use></svg>
+      </span>
+    </header>
+
+    <div class="progress-steps" aria-label="预订进度">
+      <div class="progress-step is-done"><span>1 选择住宿</span></div>
+      <div class="progress-step is-current"><span>2 填写信息</span></div>
+      <div class="progress-step"><span>3 完成预订</span></div>
+    </div>
+
+    <main id="main" class="page-main">
+      <div class="booking-content">
+        <div class="booking-title">
+          <h1>只需再确认一步</h1>
+          <p>订单信息将保存在本机浏览器，用于课程交互演示。</p>
+        </div>
+
+        <form id="bookingForm" novalidate>
+          <section class="form-card" aria-labelledby="guestInfoTitle">
+            <h2 id="guestInfoTitle">住客信息</h2>
+            <div class="field">
+              <label class="field-label" for="guestName">姓名 *</label>
+              <input class="input" id="guestName" name="guestName" type="text" autocomplete="name" placeholder="请输入姓名" required>
+              <p class="field-error" data-error-for="guestName">请输入 2–20 个字符的姓名</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="guestEmail">电子邮箱 *</label>
+              <input class="input" id="guestEmail" name="guestEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
+              <p class="field-error" data-error-for="guestEmail">请输入有效的电子邮箱</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="guestPhone">手机号码 *</label>
+              <input class="input" id="guestPhone" name="guestPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="请输入手机号码" required>
+              <p class="field-error" data-error-for="guestPhone">请输入 11 位手机号码</p>
+            </div>
+          </section>
+
+          <section class="form-card" aria-labelledby="arrivalTitle">
+            <h2 id="arrivalTitle">入住信息</h2>
+            <div class="field">
+              <label class="field-label" for="arrivalTime">预计到店时间</label>
+              <select class="select" id="arrivalTime" name="arrivalTime">
+                <option value="14:00–16:00">14:00–16:00</option>
+                <option value="16:00–18:00" selected>16:00–18:00</option>
+                <option value="18:00–20:00">18:00–20:00</option>
+                <option value="20:00 以后">20:00 以后</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="specialRequest">特殊需求（选填）</label>
+              <textarea class="textarea" id="specialRequest" name="specialRequest" maxlength="160" placeholder="例如：高楼层、无烟房"></textarea>
+              <p class="field-help"><span data-request-count>0</span>/160 字</p>
+            </div>
+            <label class="checkbox-line">
+              <input type="checkbox" id="bookingTerms" name="terms" required>
+              <span>我已阅读并同意课程演示预订条款与隐私说明。</span>
+            </label>
+            <p class="field-error" data-error-for="bookingTerms">请先同意预订条款</p>
+          </section>
+
+          <section class="summary-card" aria-labelledby="summaryTitle">
+            <div class="summary-hotel">
+              <img id="summaryImage" src="images/hotel-waitan.svg" alt="">
+              <div>
+                <h2 id="summaryTitle">正在读取订单…</h2>
+                <p id="summaryRoom">豪华江景大床房</p>
+                <small id="summaryDates">2 晚 · 2 位成人</small>
+              </div>
+            </div>
+            <div class="summary-lines">
+              <div class="summary-line">
+                <span>房费</span>
+                <strong id="roomSubtotal">¥0</strong>
+              </div>
+              <div class="summary-line">
+                <span>税费与服务费</span>
+                <strong id="feesTotal">¥0</strong>
+              </div>
+              <div class="summary-line summary-line--discount">
+                <span>JHY 会员优惠</span>
+                <strong id="discountTotal">−¥0</strong>
+              </div>
+              <div class="summary-line summary-line--total">
+                <span>总价</span>
+                <strong id="bookingTotal">¥0</strong>
+              </div>
+            </div>
+          </section>
+
+          <button class="button button--yellow button--block" type="submit" id="bookingSubmit">确认预订</button>
+          <p class="secure-note">
+            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#shield"></use></svg>
+            无预付款 · 演示订单可随时取消
+          </p>
+          <p class="form-message" id="bookingMessage" role="alert"></p>
+        </form>
+      </div>
+
+      <footer class="app-footer">
+        <strong>贾皓尧 · JHY</strong>
+        24001011116 · 订单填写页 · 学号与姓名缩写已写入代码
+      </footer>
+    </main>
+
+    <nav class="tabbar" aria-label="底部主导航">
+      <a class="tab-link" href="index.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+      </a>
+      <a class="tab-link" href="search.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      </a>
+      <a class="tab-link is-active" href="trips.html" aria-current="page">
+        <svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
+      </a>
+      <a class="tab-link" href="search.html?favorites=1">
+        <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
+        <span class="tab-link__badge" data-favorite-count hidden>0</span>
+      </a>
+      <a class="tab-link" href="account.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+      </a>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#003b95">
+  <meta name="description" content="贾皓尧 JHY 的移动端个人中心，展示学号缩写、行程、收藏和旅行偏好。">
+  <title>个人中心 | Booking 移动端 | JHY 24001011116</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/booking.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="account">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <main id="main" class="page-main">
+      <header class="account-head">
+        <div class="account-user">
+          <span class="account-avatar">JHY</span>
+          <div>
+            <h1>贾皓尧</h1>
+            <p>尊享会员 · 24001011116</p>
+            <span class="account-badge">Genius 一级 · 省 10%</span>
+          </div>
+        </div>
+        <div class="account-stats">
+          <a class="account-stat" href="trips.html"><strong id="accountTrips">0</strong><small>行程</small></a>
+          <a class="account-stat" href="search.html?favorites=1"><strong id="accountFavorites">0</strong><small>收藏</small></a>
+          <button class="account-stat" type="button" data-toast="课程演示积分共 680 分"><strong>680</strong><small>积分</small></button>
+        </div>
+      </header>
+
+      <div class="account-content">
+        <div class="account-tabs" role="tablist" aria-label="个人中心分类">
+          <button class="account-tab is-active" type="button" role="tab" aria-selected="true" data-account-tab="overview">账户</button>
+          <button class="account-tab" type="button" role="tab" aria-selected="false" data-account-tab="preferences">偏好</button>
+          <button class="account-tab" type="button" role="tab" aria-selected="false" data-account-tab="security">安全</button>
+        </div>
+
+        <section class="account-panel" data-account-panel="overview">
+          <div class="menu-list">
+            <a class="menu-row" href="trips.html">
+              <span class="menu-row__icon"><svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg></span>
+              <span class="menu-row__copy"><strong>我的行程</strong><small>查看、管理或取消住宿订单</small></span>
+              <svg class="icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <a class="menu-row" href="search.html?favorites=1">
+              <span class="menu-row__icon"><svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg></span>
+              <span class="menu-row__copy"><strong>我的收藏</strong><small>随时查看感兴趣的住宿</small></span>
+              <svg class="icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <a class="menu-row" href="login.html">
+              <span class="menu-row__icon"><svg class="icon"><use href="images/icon-sprite.svg#user"></use></svg></span>
+              <span class="menu-row__copy"><strong>登录与账户</strong><small>演示登录后可保存会员状态</small></span>
+              <svg class="icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <a class="menu-row" href="help.html">
+              <span class="menu-row__icon"><svg class="icon"><use href="images/icon-sprite.svg#question"></use></svg></span>
+              <span class="menu-row__copy"><strong>客户服务</strong><small>查看常见问题与帮助入口</small></span>
+              <svg class="icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <button class="menu-row" type="button" data-logout>
+              <span class="menu-row__icon"><svg class="icon"><use href="images/icon-sprite.svg#lock"></use></svg></span>
+              <span class="menu-row__copy"><strong>退出演示账户</strong><small>清除本机登录状态</small></span>
+              <svg class="icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
+          </div>
+          <div class="personal-card">
+            课程项目个人信息：<strong>贾皓尧 · JHY · 24001011116</strong><br>
+            HTML 与 CSS 已分离，页面结构和样式分别维护。
+          </div>
+        </section>
+
+        <section class="account-panel" data-account-panel="preferences" hidden>
+          <div class="form-card">
+            <h2>旅行偏好</h2>
+            <div class="preference-row">
+              <div><strong>语言</strong><small>界面显示语言</small></div>
+              <button class="button button--small button--secondary" type="button" data-toast="当前语言：简体中文">简体中文</button>
+            </div>
+            <div class="preference-row">
+              <div><strong>货币</strong><small>价格显示货币</small></div>
+              <button class="button button--small button--secondary" type="button" data-toast="当前货币：人民币 CNY">CNY</button>
+            </div>
+            <div class="preference-row">
+              <div><strong>无烟客房提醒</strong><small>搜索时优先标记无烟房</small></div>
+              <label class="switch"><input type="checkbox" data-preference="smokeFree" checked><span></span><span class="sr-only">无烟客房提醒</span></label>
+            </div>
+            <div class="preference-row">
+              <div><strong>价格变动通知</strong><small>收藏酒店降价时提醒</small></div>
+              <label class="switch"><input type="checkbox" data-preference="priceAlert"><span></span><span class="sr-only">价格变动通知</span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="account-panel" data-account-panel="security" hidden>
+          <div class="form-card">
+            <h2>账户安全</h2>
+            <div class="field">
+              <label class="field-label" for="accountEmail">绑定邮箱</label>
+              <input class="input" id="accountEmail" type="email" value="jhy24001011116@student.example.com">
+            </div>
+            <div class="field">
+              <label class="field-label" for="accountPhone">绑定手机</label>
+              <input class="input" id="accountPhone" type="tel" value="138****1116">
+            </div>
+            <button class="button button--blue button--block" type="button" data-save-security>保存安全信息</button>
+          </div>
+          <div class="personal-card">
+            演示环境不会上传或发送任何真实账户信息。
+          </div>
+        </section>
+      </div>
+
+      <footer class="app-footer">
+        <strong>贾皓尧 · JHY</strong>
+        24001011116 · 个人中心<br>
+        高级网页设计 I · Booking 移动端课程项目
+      </footer>
+    </main>
+
+    <nav class="tabbar" aria-label="底部主导航">
+      <a class="tab-link" href="index.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+      </a>
+      <a class="tab-link" href="search.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      </a>
+      <a class="tab-link" href="trips.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
+      </a>
+      <a class="tab-link" href="search.html?favorites=1">
+        <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
+        <span class="tab-link__badge" data-favorite-count hidden>0</span>
+      </a>
+      <a class="tab-link is-active" href="account.html" aria-current="page">
+        <svg class="icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+      </a>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

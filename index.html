@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#003b95">
+  <meta name="description" content="贾皓尧 JHY 的 Booking 移动端酒店预订课程项目，支持搜索、筛选、酒店详情、预订与行程管理。">
+  <title>首页 | Booking 移动端 | JHY 24001011116</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/booking.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <main id="main" class="page-main">
+      <section class="hero" aria-labelledby="heroTitle">
+        <canvas class="route-canvas" id="routeCanvas" aria-hidden="true"></canvas>
+        <header class="topbar topbar--transparent">
+          <a class="brand" href="index.html" aria-label="Booking 移动端首页">
+            <span class="brand-mark" aria-hidden="true">B</span>
+            <span>Booking.com</span>
+          </a>
+          <div class="topbar-row">
+            <a class="icon-button" href="help.html" aria-label="消息与帮助">
+              <svg class="icon"><use href="images/icon-sprite.svg#message"></use></svg>
+            </a>
+            <a class="avatar-button" href="account.html" aria-label="个人中心 JHY">JHY</a>
+          </div>
+        </header>
+
+        <div class="hero-content">
+          <span class="hero-kicker">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="images/icon-sprite.svg#compass"></use></svg>
+            发现下一段旅程
+          </span>
+          <h1 id="heroTitle">住进城市的故事里</h1>
+          <p class="hero-copy">从江畔灯火到海岛微风，找到让你愿意多停留一晚的住处。</p>
+          <div class="hero-chips" aria-label="热门标签">
+            <span class="pill pill--glass">上海热门</span>
+            <span class="pill pill--glass">免费取消</span>
+            <span class="pill pill--glass">会员省 15%</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="search-shell">
+        <form class="search-card" data-search-form>
+          <div class="search-card__title">
+            <span>搜索住宿</span>
+            <span class="badge">课程演示</span>
+          </div>
+          <div class="field">
+            <label class="sr-only" for="homeDestination">目的地或酒店名称</label>
+            <svg class="field-icon" aria-hidden="true"><use href="images/icon-sprite.svg#pin"></use></svg>
+            <input class="input has-icon" id="homeDestination" name="destination" type="search" value="上海" placeholder="想去哪里？" autocomplete="off" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="homeCheckin">入住</label>
+              <input class="input" id="homeCheckin" name="checkin" type="date" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="homeCheckout">退房</label>
+              <input class="input" id="homeCheckout" name="checkout" type="date" required>
+            </div>
+          </div>
+          <button class="search-options" type="button" id="guestToggle" aria-expanded="false" aria-controls="guestPopover">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="images/icon-sprite.svg#people"></use></svg>
+            <span class="search-options__text" data-guest-summary>2 位成人 · 1 间客房</span>
+            <svg class="icon search-options__chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+          </button>
+          <div class="guest-popover" id="guestPopover">
+            <div class="counter-row">
+              <div><strong>成人</strong><small>18 岁及以上</small></div>
+              <div class="counter-actions">
+                <button class="counter-button" type="button" data-counter="adults" data-action="minus" aria-label="减少成人">−</button>
+                <span class="counter-value" data-counter-value="adults">2</span>
+                <button class="counter-button" type="button" data-counter="adults" data-action="plus" aria-label="增加成人">+</button>
+              </div>
+            </div>
+            <div class="counter-row">
+              <div><strong>儿童</strong><small>0–17 岁</small></div>
+              <div class="counter-actions">
+                <button class="counter-button" type="button" data-counter="children" data-action="minus" aria-label="减少儿童">−</button>
+                <span class="counter-value" data-counter-value="children">0</span>
+                <button class="counter-button" type="button" data-counter="children" data-action="plus" aria-label="增加儿童">+</button>
+              </div>
+            </div>
+            <div class="counter-row">
+              <div><strong>客房</strong><small>每间可住 2 位成人</small></div>
+              <div class="counter-actions">
+                <button class="counter-button" type="button" data-counter="rooms" data-action="minus" aria-label="减少客房">−</button>
+                <span class="counter-value" data-counter-value="rooms">1</span>
+                <button class="counter-button" type="button" data-counter="rooms" data-action="plus" aria-label="增加客房">+</button>
+              </div>
+            </div>
+          </div>
+          <button class="button button--yellow" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#search"></use></svg>
+            搜索
+          </button>
+        </form>
+      </div>
+
+      <a class="member-strip" href="account.html">
+        <span class="member-strip__icon">JHY</span>
+        <span class="member-strip__copy">
+          <strong>登录会员，享额外 15% 折扣</strong>
+          <small>住得越多，解锁的优惠越多</small>
+        </span>
+        <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#arrow"></use></svg>
+      </a>
+
+      <section class="section" aria-labelledby="stayTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="stayTitle">为你精选的住法</h2>
+            <p>住进城市，也住进当地的生活</p>
+          </div>
+          <a class="section-link" href="search.html">查看全部
+            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#arrow"></use></svg>
+          </a>
+        </div>
+        <ul class="stay-carousel" id="homeStays" aria-label="精选酒店">
+          <li class="stay-slide skeleton skeleton-card"></li>
+          <li class="stay-slide skeleton skeleton-card"></li>
+          <li class="stay-slide skeleton skeleton-card"></li>
+        </ul>
+      </section>
+
+      <section class="section section--soft reveal" aria-labelledby="cityTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="cityTitle">正在发生的目的地</h2>
+            <p>八座城市，八种打开周末的方式</p>
+          </div>
+        </div>
+        <div class="city-grid" id="homeCities"></div>
+      </section>
+
+      <section class="section reveal" aria-labelledby="inspirationTitle">
+        <div class="inspiration-card">
+          <div class="inspiration-content">
+            <h2 id="inspirationTitle">让灵感先出发</h2>
+            <p>选择一种旅行方式，获取适合你的住宿推荐。</p>
+            <div class="inspiration-actions">
+              <button class="pill pill--glass" type="button" data-inspiration="couple">情侣出游</button>
+              <button class="pill pill--glass" type="button" data-inspiration="family">亲子度假</button>
+              <button class="pill pill--glass" type="button" data-inspiration="business">商务停留</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" aria-labelledby="reviewTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="reviewTitle">住客喜欢这里</h2>
+            <p>来自真实旅程灵感的体验分享</p>
+          </div>
+        </div>
+        <div class="review-scroll" id="homeReviews">
+          <div class="review-card skeleton"></div>
+          <div class="review-card skeleton"></div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <strong>贾皓尧 · JHY</strong>
+        24001011116 · 高级网页设计 I 三级项目<br>
+        <a href="help.html">帮助中心</a> · <a href="account.html">个人信息</a> · 2026
+      </footer>
+    </main>
+
+    <nav class="tabbar" aria-label="底部主导航">
+      <a class="tab-link is-active" href="index.html" aria-current="page">
+        <svg class="icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+      </a>
+      <a class="tab-link" href="search.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      </a>
+      <a class="tab-link" href="trips.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
+      </a>
+      <a class="tab-link" href="search.html?favorites=1">
+        <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
+        <span class="tab-link__badge" data-favorite-count hidden>0</span>
+      </a>
+      <a class="tab-link" href="account.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+      </a>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

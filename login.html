@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#003b95">
+  <meta name="description" content="贾皓尧 JHY 的移动端登录页，包含邮箱与密码校验、登录状态持久化。">
+  <title>登录 | Booking 移动端 | JHY 24001011116</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/booking.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <header class="topbar topbar--white">
+      <a class="icon-button" href="account.html" aria-label="返回账户页">
+        <svg class="icon"><use href="images/icon-sprite.svg#back"></use></svg>
+      </a>
+      <div class="topbar-main"><h1 class="topbar-title">登录</h1></div>
+      <span class="icon-button" aria-hidden="true"></span>
+    </header>
+
+    <main id="main" class="page-main">
+      <div class="auth-main">
+        <div class="auth-logo">
+          <span class="brand"><span class="brand-mark">B</span><span>Booking.com</span></span>
+        </div>
+        <h1>欢迎回来</h1>
+        <p>登录后可查看行程、收藏和专属会员优惠。</p>
+
+        <form class="auth-form" id="loginForm" novalidate>
+          <div class="field">
+            <label class="field-label" for="loginEmail">电子邮箱</label>
+            <input class="input" id="loginEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
+            <p class="field-error" data-error-for="loginEmail">请输入有效的电子邮箱</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="loginPassword">密码</label>
+            <div class="password-wrap">
+              <input class="input" id="loginPassword" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 位字符" required>
+              <button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="显示密码">
+                <svg class="icon"><use href="images/icon-sprite.svg#eye"></use></svg>
+              </button>
+            </div>
+            <p class="field-error" data-error-for="loginPassword">密码至少需要 6 位字符</p>
+          </div>
+          <label class="checkbox-line">
+            <input type="checkbox" name="remember" checked>
+            <span>在此设备上保持登录状态</span>
+          </label>
+          <button class="button button--blue button--block" type="submit">登录</button>
+          <p class="form-message" id="loginMessage" role="alert"></p>
+          <div class="auth-divider">演示账户</div>
+          <button class="button button--secondary button--block" type="button" id="demoLogin">使用 JHY 演示账户</button>
+        </form>
+
+        <p class="auth-switch">还没有账户？<a href="register.html">立即注册</a></p>
+        <p class="auth-switch"><a href="help.html">登录遇到问题？</a></p>
+      </div>
+
+      <footer class="app-footer">
+        <strong>贾皓尧 · JHY</strong>
+        24001011116 · 登录页 · 2026-12-03<br>
+        演示表单不会提交到真实服务器
+      </footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

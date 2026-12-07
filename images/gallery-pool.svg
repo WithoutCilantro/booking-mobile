@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img"><defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8e5fa"/><stop offset="1" stop-color="#f8e4c8"/></linearGradient><linearGradient id="pool" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3bb5d9"/><stop offset="1" stop-color="#0f6d9d"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <g fill="#213e5c" opacity=".9"><rect x="80" y="140" width="90" height="320"/><rect x="200" y="210" width="120" height="250"/><rect x="850" y="110" width="100" height="350"/><rect x="980" y="190" width="130" height="270"/></g>
+  <rect y="500" width="1200" height="300" fill="#e8eef0"/>
+  <path d="M70 610 Q320 545 630 585 T1130 610 V800 H70Z" fill="url(#pool)"/>
+  <g stroke="#c5f1ff" stroke-width="5" opacity=".55"><path d="M130 680 Q300 640 500 692 T840 688 T1100 670"/><path d="M110 745 Q300 705 520 752 T880 740 T1130 722"/></g>
+  <g fill="#fff"><rect x="60" y="585" width="8" height="65"/><rect x="1132" y="585" width="8" height="65"/></g>
+</svg>

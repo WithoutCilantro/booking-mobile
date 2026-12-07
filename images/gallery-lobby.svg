@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img"><defs></defs>
+  <rect width="1200" height="800" fill="#d8c4a8"/>
+  <rect y="560" width="1200" height="240" fill="#b69b7a"/>
+  <g fill="#783c32"><rect x="320" y="340" width="560" height="230" rx="24"/><rect x="350" y="300" width="160" height="110" rx="18"/><rect x="690" y="300" width="160" height="110" rx="18"/></g>
+  <g fill="#f1d9b5"><rect x="355" y="330" width="150" height="70" rx="12"/><rect x="695" y="330" width="150" height="70" rx="12"/></g>
+  <g fill="#6b4b34"><rect x="580" y="430" width="40" height="140"/><rect x="530" y="560" width="140" height="20"/></g>
+  <g fill="none" stroke="#4a382b" stroke-width="5"><path d="M270 0V150"/><path d="M920 0V185"/></g>
+  <g fill="#f4cf7d"><circle cx="270" cy="185" r="46" opacity=".72"/><circle cx="920" cy="220" r="58" opacity=".72"/></g>
+  <g fill="#2c6b58"><rect x="80" y="400" width="90" height="170"/><ellipse cx="125" cy="370" rx="80" ry="50"/></g>
+  <rect y="700" width="1200" height="100" fill="#9d8264" opacity=".5"/>
+</svg>

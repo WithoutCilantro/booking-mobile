@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#003b95">
+  <meta name="description" content="贾皓尧 JHY 的酒店搜索结果页，支持价格、星级、类型、评分筛选和排序。">
+  <title>搜索住宿 | Booking 移动端 | JHY 24001011116</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/booking.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="search">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <header class="topbar topbar--white">
+      <button class="icon-button" type="button" data-back aria-label="返回上一页">
+        <svg class="icon"><use href="images/icon-sprite.svg#back"></use></svg>
+      </button>
+      <div class="topbar-main">
+        <p class="topbar-kicker">目的地</p>
+        <h1 class="topbar-title" id="searchCityTitle">上海</h1>
+      </div>
+      <a class="avatar-button" href="account.html" aria-label="个人中心 JHY">JHY</a>
+    </header>
+
+    <main id="main" class="page-main">
+      <form class="search-summary" data-search-form>
+        <div class="search-summary__row">
+          <label class="sr-only" for="searchDestination">目的地或酒店名称</label>
+          <input class="search-input" id="searchDestination" name="destination" type="search" placeholder="目的地或酒店名称" required>
+          <button class="filter-button" type="button" id="filterToggle">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="images/icon-sprite.svg#sliders"></use></svg>
+            筛选
+          </button>
+        </div>
+        <div class="search-dates">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="images/icon-sprite.svg#calendar"></use></svg>
+          <span data-search-dates>选择日期</span>
+          <span aria-hidden="true">·</span>
+          <span data-guest-summary>2 位成人 · 1 间客房</span>
+        </div>
+        <div class="search-chips">
+          <button class="pill is-active" type="button" data-quick-filter="all">全部</button>
+          <button class="pill" type="button" data-quick-filter="free">免费取消</button>
+          <button class="pill" type="button" data-quick-filter="breakfast">含早餐</button>
+          <button class="pill" type="button" data-quick-filter="family">家庭房</button>
+          <button class="pill" type="button" data-quick-filter="favorites">我的收藏</button>
+        </div>
+      </form>
+
+      <div class="results-head">
+        <div>
+          <h1>上海住宿</h1>
+          <small data-result-count>正在查找优质住宿…</small>
+        </div>
+        <label>
+          <span class="sr-only">排序方式</span>
+          <select class="results-sort" id="sortSelect">
+            <option value="recommended">推荐排序</option>
+            <option value="price-asc">价格从低到高</option>
+            <option value="rating-desc">评分从高到低</option>
+          </select>
+        </label>
+      </div>
+
+      <section class="property-list" id="propertyList" aria-live="polite">
+        <article class="property-card skeleton"></article>
+        <article class="property-card skeleton"></article>
+        <article class="property-card skeleton"></article>
+      </section>
+      <div class="no-results" id="noResults">
+        <div class="empty-state">
+          <div class="empty-state__icon">
+            <svg class="icon icon-lg" aria-hidden="true"><use href="images/icon-sprite.svg#search"></use></svg>
+          </div>
+          <h2>没有找到匹配住宿</h2>
+          <p>试试减少筛选条件，或搜索其他目的地。</p>
+          <button class="button button--secondary" type="button" id="resetFilters">清除全部筛选</button>
+        </div>
+      </div>
+
+      <button class="map-toggle" type="button" id="mapToggle">
+        <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#map"></use></svg>
+        在地图中查看
+      </button>
+
+      <footer class="app-footer">
+        <strong>贾皓尧 · JHY</strong>
+        学号 24001011116 · 搜索结果页 · 2026-12-03
+      </footer>
+    </main>
+
+    <nav class="tabbar" aria-label="底部主导航">
+      <a class="tab-link" href="index.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+      </a>
+      <a class="tab-link is-active" href="search.html" aria-current="page">
+        <svg class="icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      </a>
+      <a class="tab-link" href="trips.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
+      </a>
+      <a class="tab-link" href="search.html?favorites=1">
+        <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
+        <span class="tab-link__badge" data-favorite-count hidden>0</span>
+      </a>
+      <a class="tab-link" href="account.html">
+        <svg class="icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+      </a>
+    </nav>
+
+    <div class="sheet-backdrop" id="filterBackdrop">
+      <section class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h2 id="filterTitle">筛选条件</h2>
+          <button class="icon-button" type="button" id="filterClose" aria-label="关闭筛选">
+            <svg class="icon"><use href="images/icon-sprite.svg#close"></use></svg>
+          </button>
+        </div>
+        <div class="filter-section">
+          <h3>每晚最高价格：<span id="priceValue">¥1,000</span></h3>
+          <input class="price-range" id="priceRange" type="range" min="300" max="1500" step="50" value="1000">
+        </div>
+        <div class="filter-section">
+          <h3>住宿类型</h3>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" name="type" value="豪华酒店">豪华酒店</label>
+            <label class="check-item"><input type="checkbox" name="type" value="精品酒店">精品酒店</label>
+            <label class="check-item"><input type="checkbox" name="type" value="度假酒店">度假酒店</label>
+            <label class="check-item"><input type="checkbox" name="type" value="海滨酒店">海滨酒店</label>
+            <label class="check-item"><input type="checkbox" name="type" value="高档酒店">高档酒店</label>
+          </div>
+        </div>
+        <div class="filter-section">
+          <h3>住客评分</h3>
+          <div class="check-list">
+            <label class="check-item"><input type="radio" name="rating" value="0" checked>不限</label>
+            <label class="check-item"><input type="radio" name="rating" value="9">9 分以上</label>
+            <label class="check-item"><input type="radio" name="rating" value="8">8 分以上</label>
+          </div>
+        </div>
+        <div class="sheet-actions">
+          <button class="button button--secondary" type="button" id="clearSheetFilters">重置</button>
+          <button class="button button--blue" type="button" id="applyFilters">查看住宿</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
