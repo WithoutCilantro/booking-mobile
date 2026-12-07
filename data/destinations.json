@@ -1,0 +1,10 @@
+[
+  {"id":"shanghai","name":"上海","subtitle":"江畔灯火与梧桐街区","count":1286,"image":"images/hero-shanghai.svg","tag":"城市漫游"},
+  {"id":"hangzhou","name":"杭州","subtitle":"湖光山色，慢慢生活","count":842,"image":"images/hotel-hangzhou.svg","tag":"湖景度假"},
+  {"id":"sanya","name":"三亚","subtitle":"住进海风与椰林之间","count":968,"image":"images/hotel-sanya.svg","tag":"海滨度假"},
+  {"id":"chengdu","name":"成都","subtitle":"茶馆、巷子与烟火气","count":1104,"image":"images/hotel-chengdu.svg","tag":"美食之旅"},
+  {"id":"xian","name":"西安","subtitle":"城墙内外，古今相遇","count":736,"image":"images/hotel-xian.svg","tag":"历史文化"},
+  {"id":"beijing","name":"北京","subtitle":"胡同深处的城市故事","count":1620,"image":"images/hotel-waitan.svg","tag":"城市经典"},
+  {"id":"guangzhou","name":"广州","subtitle":"早茶与珠江夜色","count":997,"image":"images/hotel-lujiazui.svg","tag":"周末短途"},
+  {"id":"xiamen","name":"厦门","subtitle":"海风穿过老别墅","count":684,"image":"images/hotel-zhujiajiao.svg","tag":"海岛慢游"}
+]

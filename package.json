@@ -1,0 +1,10 @@
+{
+  "name": "booking-mobile-jhy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "贾皓尧 JHY 的 Booking 移动端课程项目",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tools/mobile-test.mjs"
+  }
+}

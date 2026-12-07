@@ -1,0 +1,13 @@
+{
+  "revenue": 48260,
+  "orders": 36,
+  "occupancy": 82,
+  "satisfaction": 9.3,
+  "trend": [38, 52, 46, 68, 61, 79, 88, 73, 92, 86, 104, 118],
+  "channels": [
+    {"name": "首页推荐", "value": 42},
+    {"name": "搜索筛选", "value": 31},
+    {"name": "活动专题", "value": 17},
+    {"name": "其他入口", "value": 10}
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  {"id":"BK20261018001","hotelId":"waitan-cloud","hotelName":"上海外滩云栖酒店","city":"上海 · 黄浦区","image":"images/hotel-waitan.svg","checkin":"2026-10-24","checkout":"2026-10-26","guests":2,"room":"豪华江景大床房","status":"upcoming","total":1786,"createdAt":"2026-10-18"},
+  {"id":"BK20261012008","hotelId":"hangzhou-lake","hotelName":"西湖听澜度假酒店","city":"杭州 · 西湖区","image":"images/hotel-hangzhou.svg","checkin":"2026-11-06","checkout":"2026-11-08","guests":2,"room":"湖景大床房","status":"upcoming","total":1426,"createdAt":"2026-10-12"},
+  {"id":"BK20260928016","hotelId":"sanya-bay","hotelName":"三亚椰风海岸酒店","city":"三亚 · 亚龙湾","image":"images/hotel-sanya.svg","checkin":"2026-10-02","checkout":"2026-10-05","guests":3,"room":"亲子海景套房","status":"completed","total":3204,"createdAt":"2026-09-28"},
+  {"id":"BK20260915003","hotelId":"chengdu-teahouse","hotelName":"宽窄巷子里酒店","city":"成都 · 青羊区","image":"images/hotel-chengdu.svg","checkin":"2026-09-20","checkout":"2026-09-22","guests":1,"room":"茶香庭院房","status":"completed","total":856,"createdAt":"2026-09-15"},
+  {"id":"BK20260822009","hotelId":"xian-wall","hotelName":"西安城墙悦居酒店","city":"西安 · 碑林区","image":"images/hotel-xian.svg","checkin":"2026-08-28","checkout":"2026-08-30","guests":2,"room":"城墙景观大床房","status":"cancelled","total":772,"createdAt":"2026-08-22"}
+]
