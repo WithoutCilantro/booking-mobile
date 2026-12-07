@@ -1,10 +1,14 @@
 {
   "name": "booking-mobile-jhy",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "贾皓尧 JHY 的 Booking 移动端课程项目",
+  "description": "贾皓尧 JHY 的 Booking 移动端全栈课程项目（Node.js + SQLite）",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node tools/mobile-test.mjs"
+    "test": "node tools/mobile-test.mjs",
+    "test:api": "node tools/api-test.mjs"
   }
 }
