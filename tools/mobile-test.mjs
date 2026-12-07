@@ -46,6 +46,7 @@ let nextId = 0;
 const pending = new Map();
 let consoleErrors = [];
 let networkErrors = [];
+let dataJSONRequests = [];
 
 try {
   const target = await findTarget();
@@ -72,6 +73,10 @@ try {
     }
     if (message.method === 'Network.loadingFailed') {
       networkErrors.push(message.params.errorText);
+    }
+    if (message.method === 'Network.requestWillBeSent') {
+      const requestUrl = message.params.request.url;
+      if (/\/data\/.*\.json(?:\?|$)/.test(requestUrl)) dataJSONRequests.push(requestUrl);
     }
     if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) {
       networkErrors.push(`${message.params.response.status} ${message.params.response.url}`);
@@ -103,6 +108,26 @@ try {
   });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', { url: baseUrl + '/login.html' });
+  await delay(500);
+  const authenticated = await evaluate(`(async () => {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'jhy24001011116@student.example.com',
+        password: 'JHY240010'
+      })
+    });
+    const payload = await response.json();
+    if (!response.ok || payload.code !== 0) return false;
+    localStorage.setItem('jhy_booking_auth', JSON.stringify(payload.data));
+    return true;
+  })()`);
+  if (!authenticated) throw new Error('演示账户登录失败，移动端测试无法继续');
+
   const pages = [
     ['home', '/index.html'],
     ['search', '/search.html?destination=%E4%B8%8A%E6%B5%B7'],
@@ -120,6 +145,7 @@ try {
   for (const [name, path] of pages) {
     consoleErrors = [];
     networkErrors = [];
+    dataJSONRequests = [];
     await send('Page.navigate', { url: baseUrl + path });
     await delay(1500);
 
@@ -150,14 +176,20 @@ try {
     })()`);
 
     if (name === 'home') {
-      metrics.favoriteToggle = await evaluate(`(() => {
+      metrics.favoriteToggle = await evaluate(`(async () => {
         const button = document.querySelector('[data-favorite-id]');
         if (!button) return false;
         const before = button.getAttribute('aria-pressed');
         button.click();
+        await new Promise((resolve) => setTimeout(resolve, 650));
         const changed = before !== button.getAttribute('aria-pressed');
         button.click();
-        document.querySelector('#toast')?.classList.remove('is-visible');
+        await new Promise((resolve) => setTimeout(resolve, 650));
+        const toast = document.querySelector('#toast');
+        if (toast) {
+          toast.classList.remove('is-visible');
+          toast.hidden = true;
+        }
         return changed;
       })()`);
     }
@@ -180,8 +212,33 @@ try {
 
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     writeFileSync(join(screenshots, `${name}-390x844.png`), Buffer.from(shot.data, 'base64'));
-    results.push({ name, path, ...metrics, consoleErrors: [...consoleErrors], networkErrors: [...networkErrors] });
+    results.push({
+      name,
+      path,
+      ...metrics,
+      dataJSONRequests: [...dataJSONRequests],
+      consoleErrors: [...consoleErrors],
+      networkErrors: [...networkErrors]
+    });
   }
+
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', { url: baseUrl + '/login.html' });
+  await delay(500);
+  await evaluate(`(() => {
+    localStorage.removeItem('jhy_booking_auth');
+    sessionStorage.removeItem('jhy_booking_auth');
+    document.querySelector('#demoLogin').click();
+    document.querySelector('#loginForm').requestSubmit();
+    return true;
+  })()`);
+  await delay(1000);
+  const loginFlow = await evaluate(`(() => ({
+    pathname: location.pathname,
+    hasToken: Boolean(JSON.parse(localStorage.getItem('jhy_booking_auth') || 'null')?.token)
+  }))()`);
+  results.push({ name: 'login-flow', ...loginFlow, consoleErrors: [...consoleErrors], networkErrors: [...networkErrors] });
 
   await send('Emulation.setDeviceMetricsOverride', {
     width: 320,
@@ -233,7 +290,7 @@ try {
     pathname: location.pathname,
     bookingNumber: document.querySelector('#bookingNumber')?.textContent || '',
     confirmedTotal: document.querySelector('#confirmedTotal')?.textContent || '',
-    savedOrder: Boolean(localStorage.getItem('jhy_booking_current_order'))
+    savedOrder: Boolean(new URLSearchParams(location.search).get('id'))
   }))()`);
   results.push({ name: 'booking-flow', ...flow, consoleErrors: [...consoleErrors], networkErrors: [...networkErrors] });
 
