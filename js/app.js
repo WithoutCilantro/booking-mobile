@@ -1,4 +1,4 @@
-/* Booking 移动端交互 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 */
+/* Booking 全栈前端交互 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-07 */
 (() => {
   'use strict';
 
@@ -11,15 +11,13 @@
 
   const STORAGE = Object.freeze({
     search: 'jhy_booking_search',
-    favorites: 'jhy_booking_favorites',
-    orders: 'jhy_booking_orders',
-    currentOrder: 'jhy_booking_current_order',
-    tripOverrides: 'jhy_booking_trip_overrides',
     auth: 'jhy_booking_auth',
     preferences: 'jhy_booking_preferences'
   });
 
   const PAGE = document.body.dataset.page || '';
+  let favoriteIds = [];
+  let authCache;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const icon = (name, classes = '') =>
@@ -53,12 +51,60 @@
       .replaceAll("'", '&#039;');
   }
 
-  async function fetchJSON(path) {
-    const response = await fetch(path, { cache: 'no-store' });
-    if (!response.ok) {
-      throw new Error(`本地数据读取失败：${path}`);
+  class ApiRequestError extends Error {
+    constructor(message, status = 0) {
+      super(message);
+      this.status = status;
     }
-    return response.json();
+  }
+
+  function getAuth() {
+    if (authCache !== undefined) return authCache;
+    authCache = readStorage(STORAGE.auth, null) || (() => {
+      try {
+        const value = sessionStorage.getItem(STORAGE.auth);
+        return value ? JSON.parse(value) : null;
+      } catch {
+        return null;
+      }
+    })();
+    return authCache;
+  }
+
+  function authToken() {
+    return getAuth()?.token || '';
+  }
+
+  function clearAuth() {
+    localStorage.removeItem(STORAGE.auth);
+    sessionStorage.removeItem(STORAGE.auth);
+    authCache = null;
+    favoriteIds = [];
+  }
+
+  async function apiRequest(path, options = {}) {
+    const headers = { Accept: 'application/json', ...(options.headers || {}) };
+    const token = authToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const response = await fetch(path, {
+      cache: 'no-store',
+      ...options,
+      headers,
+      body: options.body && typeof options.body !== 'string'
+        ? JSON.stringify(options.body)
+        : options.body
+    });
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new ApiRequestError('服务器返回了无法解析的响应', response.status);
+    }
+    if (!response.ok || payload.code !== 0) {
+      throw new ApiRequestError(payload.message || '请求失败', response.status);
+    }
+    return payload.data;
   }
 
   function toISODate(date) {
@@ -141,37 +187,52 @@
     return `${adultText}${childText} · ${state.rooms || 1} 间客房`;
   }
 
-  function getFavorites() {
-    const ids = readStorage(STORAGE.favorites, []);
-    return Array.isArray(ids) ? ids : [];
-  }
-
   function isFavorite(id) {
-    return getFavorites().includes(id);
+    return favoriteIds.includes(id);
   }
 
-  function toggleFavorite(id) {
-    const favorites = getFavorites();
-    const index = favorites.indexOf(id);
-    if (index >= 0) favorites.splice(index, 1);
-    else favorites.push(id);
-    writeStorage(STORAGE.favorites, favorites);
+  async function loadFavorites() {
+    if (!authToken()) {
+      favoriteIds = [];
+      updateFavoriteButtons();
+      return;
+    }
+    try {
+      const data = await apiRequest('/api/favorites');
+      favoriteIds = data.ids || [];
+    } catch (error) {
+      if (error.status === 401) clearAuth();
+      favoriteIds = [];
+    }
     updateFavoriteButtons();
-    return index < 0;
+  }
+
+  async function toggleFavorite(id) {
+    if (!authToken()) {
+      showToast('请先登录后收藏酒店');
+      return null;
+    }
+    const active = isFavorite(id);
+    await apiRequest(`/api/favorites/${encodeURIComponent(id)}`, {
+      method: active ? 'DELETE' : 'POST'
+    });
+    if (active) favoriteIds = favoriteIds.filter((item) => item !== id);
+    else favoriteIds = [id, ...favoriteIds.filter((item) => item !== id)];
+    updateFavoriteButtons();
+    return !active;
   }
 
   function updateFavoriteButtons() {
-    const favorites = getFavorites();
     $$('[data-favorite-id]').forEach((button) => {
-      const active = favorites.includes(button.dataset.favoriteId);
+      const active = favoriteIds.includes(button.dataset.favoriteId);
       button.classList.toggle('is-saved', active);
       button.setAttribute('aria-pressed', String(active));
       button.setAttribute('aria-label', active ? '取消收藏酒店' : '收藏酒店');
     });
     const favoritesLink = $('a[href="search.html?favorites=1"] .tab-link__badge');
     if (favoritesLink) {
-      favoritesLink.textContent = String(favorites.length);
-      favoritesLink.hidden = favorites.length === 0;
+      favoritesLink.textContent = String(favoriteIds.length);
+      favoritesLink.hidden = favoriteIds.length === 0;
     }
   }
 
@@ -246,26 +307,33 @@
     items.forEach((item) => observer.observe(item));
   }
 
-  function initGlobalActions() {
+  async function initGlobalActions() {
     updateFavoriteButtons();
     initBackButtons();
     initReveal();
+    await loadFavorites();
 
     document.addEventListener('click', (event) => {
       const favorite = event.target.closest('[data-favorite-id]');
       if (favorite) {
         event.preventDefault();
         event.stopPropagation();
-        const saved = toggleFavorite(favorite.dataset.favoriteId);
-        showToast(saved ? '已加入收藏' : '已取消收藏');
+        toggleFavorite(favorite.dataset.favoriteId)
+          .then((saved) => {
+            if (saved !== null) showToast(saved ? '已加入收藏' : '已取消收藏');
+          })
+          .catch((error) => showToast(error.message));
         return;
       }
 
       const favoriteTarget = event.target.closest('[data-favorite-button]');
       if (favoriteTarget?.dataset.favoriteId) {
         event.preventDefault();
-        const saved = toggleFavorite(favoriteTarget.dataset.favoriteId);
-        showToast(saved ? '已加入收藏' : '已取消收藏');
+        toggleFavorite(favoriteTarget.dataset.favoriteId)
+          .then((saved) => {
+            if (saved !== null) showToast(saved ? '已加入收藏' : '已取消收藏');
+          })
+          .catch((error) => showToast(error.message));
         return;
       }
 
@@ -273,9 +341,9 @@
       if (toastButton) showToast(toastButton.dataset.toast);
     });
 
-    const auth = readStorage(STORAGE.auth, null);
-    if (auth?.name) {
-      $$('.avatar-button').forEach((avatar) => avatar.setAttribute('aria-label', `${auth.name}的个人中心`));
+    const auth = getAuth();
+    if (auth?.user?.name) {
+      $$('.avatar-button').forEach((avatar) => avatar.setAttribute('aria-label', `${auth.user.name}的个人中心`));
     }
   }
 
@@ -533,12 +601,8 @@
     initHomeSearch();
     initInspiration();
     try {
-      const [hotels, destinations, reviews] = await Promise.all([
-        fetchJSON('data/hotels.json'),
-        fetchJSON('data/destinations.json'),
-        fetchJSON('data/reviews.json')
-      ]);
-      renderHome(hotels, destinations, reviews);
+      const data = await apiRequest('/api/home');
+      renderHome(data.hotels, data.destinations, data.reviews);
     } catch (error) {
       showToast(error.message);
     }
@@ -605,7 +669,7 @@
     applyFilterState(filter);
 
     function matchesQuick(hotel, quick) {
-      if (quick === 'favorites') return getFavorites().includes(hotel.id);
+      if (quick === 'favorites') return isFavorite(hotel.id);
       if (quick === 'free') return hotel.tags.includes('免费取消');
       if (quick === 'breakfast') return hotel.tags.some((tag) => tag.includes('早餐')) || hotel.rooms.some((room) => room.breakfast.includes('含'));
       if (quick === 'family') return hotel.tags.some((tag) => tag.includes('亲子')) || hotel.amenities.includes('家庭房');
@@ -707,7 +771,7 @@
     $('#mapToggle').addEventListener('click', () => showToast('地图功能为课程演示入口，正式发布时可接入地图服务'));
 
     try {
-      hotels = await fetchJSON('data/hotels.json');
+      hotels = await apiRequest('/api/hotels');
       renderResults();
     } catch (error) {
       propertyList.innerHTML = '';
@@ -727,9 +791,7 @@
     const query = new URLSearchParams(location.search);
     const hotelId = query.get('id') || 'waitan-cloud';
     try {
-      const hotels = await fetchJSON('data/hotels.json');
-      const hotel = hotels.find((item) => item.id === hotelId) || hotels[0];
-      if (hotel.id !== hotelId) showToast('未找到指定酒店，已显示推荐住宿');
+      const hotel = await apiRequest(`/api/hotels/${encodeURIComponent(hotelId)}`);
       document.title = `${hotel.name} | JHY 24001011116`;
 
       const gallery = $('#galleryTrack');
@@ -824,8 +886,7 @@
     let totals;
 
     try {
-      const hotels = await fetchJSON('data/hotels.json');
-      activeHotel = hotels.find((hotel) => hotel.id === hotelId) || hotels[0];
+      activeHotel = await apiRequest(`/api/hotels/${encodeURIComponent(hotelId)}`);
       activeRoom = activeHotel.rooms.find((room) => room.id === query.get('room')) || activeHotel.rooms[0];
       totals = renderBookingSummary(activeHotel, activeRoom, state);
     } catch (error) {
@@ -833,16 +894,17 @@
       return;
     }
 
-    const auth = readStorage(STORAGE.auth, null);
-    if (auth?.name) $('#guestName').value = auth.name;
-    if (auth?.email) $('#guestEmail').value = auth.email;
+    const auth = getAuth();
+    if (auth?.user?.name) $('#guestName').value = auth.user.name;
+    if (auth?.user?.email) $('#guestEmail').value = auth.user.email;
+    if (auth?.user?.phone) $('#guestPhone').value = auth.user.phone;
 
     const request = $('#specialRequest');
     request.addEventListener('input', () => {
       $('[data-request-count]').textContent = String(request.value.length);
     });
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       clearFormMessage($('#bookingMessage'));
       const name = $('#guestName').value.trim();
@@ -858,50 +920,54 @@
         return;
       }
 
-      const createdAt = new Date();
-      const order = {
-        id: `BKJHY${String(createdAt.getTime()).slice(-10)}`,
+      const orderInput = {
         hotelId: activeHotel.id,
-        hotelName: activeHotel.name,
-        city: `${activeHotel.city} · ${activeHotel.district}`,
-        image: activeHotel.image,
-        room: activeRoom.name,
+        roomId: activeRoom.id,
         checkin: state.checkin,
         checkout: state.checkout,
-        guests: state.adults + state.children,
+        guests: Number(state.adults || 2) + Number(state.children || 0),
         guestName: name,
         email,
         phone,
         arrivalTime: $('#arrivalTime').value,
-        request: request.value.trim(),
-        status: 'upcoming',
-        nights: totals.nights,
-        subtotal: totals.subtotal,
-        fees: totals.fees,
-        discount: totals.discount,
-        total: totals.total,
-        createdAt: toISODate(createdAt)
+        specialRequest: request.value.trim()
       };
-      const existing = readStorage(STORAGE.orders, []);
-      writeStorage(STORAGE.orders, [Array.isArray(existing) ? existing : [], order].flat());
-      writeStorage(STORAGE.currentOrder, order);
-      setFormMessage($('#bookingMessage'), '预订成功，正在打开确认页…', true);
-      $('#bookingSubmit').disabled = true;
-      window.setTimeout(() => { location.href = 'confirmation.html'; }, 450);
+      try {
+        $('#bookingSubmit').disabled = true;
+        const order = await apiRequest('/api/orders', { method: 'POST', body: orderInput });
+        setFormMessage($('#bookingMessage'), '预订成功，正在打开确认页…', true);
+        window.setTimeout(() => {
+          location.href = `confirmation.html?id=${encodeURIComponent(order.id)}`;
+        }, 450);
+      } catch (error) {
+        $('#bookingSubmit').disabled = false;
+        if (error.status === 401) {
+          setFormMessage($('#bookingMessage'), '请先登录后再提交订单。');
+          window.setTimeout(() => { location.href = 'login.html'; }, 700);
+        } else {
+          setFormMessage($('#bookingMessage'), error.message);
+        }
+      }
     });
   }
 
   async function initConfirmationPage() {
-    const current = readStorage(STORAGE.currentOrder, null);
     const query = new URLSearchParams(location.search);
-    let order = current;
-    if (!order) {
-      try {
-        const samples = await fetchJSON('data/orders.json');
-        order = samples.find((item) => item.id === query.get('id')) || samples[0];
-      } catch {
-        order = null;
+    let order = null;
+    try {
+      if (query.get('id')) {
+        order = await apiRequest(`/api/orders/${encodeURIComponent(query.get('id'))}`);
+      } else {
+        const orders = await apiRequest('/api/orders');
+        order = orders[0] || null;
       }
+    } catch (error) {
+      if (error.status === 401) {
+        showToast('请登录后查看订单');
+        location.href = 'login.html';
+        return;
+      }
+      showToast(error.message);
     }
     if (!order) {
       showToast('没有找到确认订单');
@@ -918,17 +984,6 @@
     $('#confirmedGuest').textContent = order.guestName || `${order.guests} 位住客`;
     $('#confirmedTotal').textContent = `¥${Number(order.total).toLocaleString('zh-CN')}`;
     $('#confirmedArrival').textContent = order.arrivalTime || '16:00–18:00';
-  }
-
-  function mergedTrips(samples) {
-    const overrides = readStorage(STORAGE.tripOverrides, {});
-    const localOrders = readStorage(STORAGE.orders, []);
-    const all = [...(Array.isArray(localOrders) ? localOrders : []), ...samples];
-    const unique = new Map(all.map((order) => [order.id, order]));
-    return [...unique.values()].map((order) => ({
-      ...order,
-      status: overrides[order.id] || order.status
-    }));
   }
 
   function tripCard(order) {
@@ -978,32 +1033,57 @@
       });
     });
 
-    list.addEventListener('click', (event) => {
+    list.addEventListener('click', async (event) => {
       const cancel = event.target.closest('[data-cancel-order]');
       if (!cancel) return;
       const orderId = cancel.dataset.cancelOrder;
       if (!window.confirm('确认取消这笔演示订单吗？')) return;
-      const overrides = readStorage(STORAGE.tripOverrides, {});
-      overrides[orderId] = 'cancelled';
-      writeStorage(STORAGE.tripOverrides, overrides);
-      trips = trips.map((trip) => trip.id === orderId ? { ...trip, status: 'cancelled' } : trip);
-      renderTrips();
-      showToast('订单已取消，可在“已取消”中查看');
+      cancel.disabled = true;
+      try {
+        const updated = await apiRequest(`/api/orders/${encodeURIComponent(orderId)}/status`, {
+          method: 'PATCH',
+          body: { status: 'cancelled' }
+        });
+        trips = trips.map((trip) => trip.id === orderId ? updated : trip);
+        renderTrips();
+        showToast('订单已取消，可在“已取消”中查看');
+      } catch (error) {
+        cancel.disabled = false;
+        showToast(error.message);
+      }
     });
 
     try {
-      const samples = await fetchJSON('data/orders.json');
-      trips = mergedTrips(samples);
+      trips = await apiRequest('/api/orders');
       renderTrips();
     } catch (error) {
-      showToast(error.message);
+      if (error.status === 401) {
+        list.innerHTML = `<div class="empty-state">
+          <div class="empty-state__icon">${icon('lock', 'icon-lg')}</div>
+          <h2>登录后查看行程</h2>
+          <p>订单由服务器数据库保存，需要登录才能访问。</p>
+          <a class="button button--blue" href="login.html">立即登录</a>
+        </div>`;
+        $('#tripEmpty').hidden = true;
+      } else {
+        showToast(error.message);
+      }
     }
   }
 
-  function initAccountPage() {
-    const localOrders = readStorage(STORAGE.orders, []);
-    $('#accountTrips').textContent = String((Array.isArray(localOrders) ? localOrders.length : 0) + 5);
-    $('#accountFavorites').textContent = String(getFavorites().length);
+  async function initAccountPage() {
+    try {
+      const summary = await apiRequest('/api/account/summary');
+      $('#accountTrips').textContent = String(summary.orderCount);
+      $('#accountFavorites').textContent = String(summary.favoriteCount);
+      $('.account-user h1').textContent = summary.user.name;
+      $('.account-user p').textContent = `尊享会员 · ${summary.user.email}`;
+      $('.account-avatar').textContent = summary.user.initials;
+    } catch (error) {
+      $('#accountTrips').textContent = '—';
+      $('#accountFavorites').textContent = '—';
+      if (error.status !== 401) showToast(error.message);
+    }
 
     $$('[data-account-tab]').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -1028,10 +1108,15 @@
     });
 
     $('[data-save-security]')?.addEventListener('click', () => showToast('安全信息已在本地保存'));
-    $('[data-logout]')?.addEventListener('click', () => {
-      localStorage.removeItem(STORAGE.auth);
-      sessionStorage.removeItem(STORAGE.auth);
-      showToast('已退出演示账户');
+    $('[data-logout]')?.addEventListener('click', async () => {
+      try {
+        if (authToken()) await apiRequest('/api/auth/logout', { method: 'DELETE' });
+      } catch {
+        // Local logout still clears stale client sessions.
+      }
+      clearAuth();
+      showToast('已退出账户');
+      window.setTimeout(() => { location.href = 'login.html'; }, 450);
     });
   }
 
@@ -1051,13 +1136,15 @@
     const target = remember ? localStorage : sessionStorage;
     target.setItem(STORAGE.auth, JSON.stringify(auth));
     if (remember) sessionStorage.removeItem(STORAGE.auth);
+    else localStorage.removeItem(STORAGE.auth);
+    authCache = auth;
   }
 
   function initLoginPage() {
     const form = $('#loginForm');
     if (!form) return;
     initPasswordToggles();
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       clearFormMessage($('#loginMessage'));
       const email = $('#loginEmail').value.trim();
@@ -1068,9 +1155,21 @@
         setFormMessage($('#loginMessage'), '请检查邮箱和密码格式。');
         return;
       }
-      saveAuth({ name: '贾皓尧', initials: 'JHY', email }, $('input[name="remember"]').checked);
-      setFormMessage($('#loginMessage'), '登录成功，正在返回个人中心…', true);
-      window.setTimeout(() => { location.href = 'account.html'; }, 450);
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        const result = await apiRequest('/api/auth/login', {
+          method: 'POST',
+          body: { email, password }
+        });
+        saveAuth(result, $('input[name="remember"]').checked);
+        favoriteIds = [];
+        setFormMessage($('#loginMessage'), '登录成功，正在返回个人中心…', true);
+        window.setTimeout(() => { location.href = 'account.html'; }, 450);
+      } catch (error) {
+        submit.disabled = false;
+        setFormMessage($('#loginMessage'), error.message);
+      }
     });
     $('#demoLogin').addEventListener('click', () => {
       $('#loginEmail').value = 'jhy24001011116@student.example.com';
@@ -1083,7 +1182,7 @@
     const form = $('#registerForm');
     if (!form) return;
     initPasswordToggles();
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       clearFormMessage($('#registerMessage'));
       const name = $('#registerName').value.trim();
@@ -1100,9 +1199,19 @@
         form.querySelector('.is-invalid')?.focus();
         return;
       }
-      writeStorage(STORAGE.auth, { name, initials: JHY_PROFILE.initials, email, phone });
-      setFormMessage($('#registerMessage'), '账户创建成功，正在前往登录页…', true);
-      window.setTimeout(() => { location.href = 'login.html'; }, 600);
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      try {
+        await apiRequest('/api/auth/register', {
+          method: 'POST',
+          body: { name, email, phone, password }
+        });
+        setFormMessage($('#registerMessage'), '账户创建成功，正在前往登录页…', true);
+        window.setTimeout(() => { location.href = 'login.html'; }, 600);
+      } catch (error) {
+        submit.disabled = false;
+        setFormMessage($('#registerMessage'), error.message);
+      }
     });
   }
 
@@ -1132,7 +1241,7 @@
     if (!list) return;
     let faqs = [];
     try {
-      faqs = await fetchJSON('data/faqs.json');
+      faqs = await apiRequest('/api/faqs');
       renderFaqs(faqs);
     } catch (error) {
       showToast(error.message);
@@ -1159,14 +1268,14 @@
   }
 
   async function init() {
-    initGlobalActions();
+    await initGlobalActions();
     if (PAGE === 'home') await initHomePage();
     if (PAGE === 'search') await initSearchPage();
     if (PAGE === 'hotel') await initHotelPage();
     if (PAGE === 'booking') await initBookingPage();
     if (PAGE === 'confirmation') await initConfirmationPage();
     if (PAGE === 'trips') await initTripsPage();
-    if (PAGE === 'account') initAccountPage();
+    if (PAGE === 'account') await initAccountPage();
     if (PAGE === 'login') initLoginPage();
     if (PAGE === 'register') initRegisterPage();
     if (PAGE === 'help') await initHelpPage();

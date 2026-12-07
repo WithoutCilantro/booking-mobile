@@ -8,6 +8,10 @@ node_modules/
 docs/server.log
 docs/server-error.log
 docs/mobile-test-console.json
+docs/api-test-console.json
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
 
 # Operating-system files
 .DS_Store

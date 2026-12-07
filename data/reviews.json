@@ -1,8 +1,0 @@
-[
-  {"id":"r1","hotelId":"waitan-cloud","name":"林女士","initial":"林","location":"杭州","tripType":"情侣出游","score":9.6,"date":"2026-09-18","content":"位置太好了，窗外就是江景。前台还帮我们提前办理入住，惊喜的一晚。"},
-  {"id":"r2","hotelId":"wutong-design","name":"陈先生","initial":"陈","location":"广州","tripType":"商务出行","score":9.3,"date":"2026-09-12","content":"房间设计很舒服，早餐选择也比预期多，步行去地铁站只要几分钟。"},
-  {"id":"r3","hotelId":"sanya-bay","name":"周女士","initial":"周","location":"成都","tripType":"家庭旅行","score":9.5,"date":"2026-08-29","content":"带着孩子入住也很方便，工作人员准备了儿童用品，整体体验非常友好。"},
-  {"id":"r4","hotelId":"waitan-cloud","name":"赵先生","initial":"赵","location":"北京","tripType":"独自旅行","score":9.4,"date":"2026-08-16","content":"房间安静，床品舒适，早晨在高层看江面慢慢亮起来，是很特别的体验。"},
-  {"id":"r5","hotelId":"hangzhou-lake","name":"许女士","initial":"许","location":"南京","tripType":"朋友出游","score":9.2,"date":"2026-07-30","content":"园林里的早餐很用心，离西湖也近。工作人员推荐的散步路线很值得。"},
-  {"id":"r6","hotelId":"lujiazui-sky","name":"王先生","initial":"王","location":"深圳","tripType":"商务出行","score":9.1,"date":"2026-07-21","content":"会议结束后去高空泳池游了一会儿，城市夜景很震撼，整体服务也很利落。"}
-]
