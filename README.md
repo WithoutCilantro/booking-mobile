@@ -5,6 +5,8 @@
 
 Gitee 仓库：<https://gitee.com/rampantjiahaoyao/booking-mobile>
 
+GitHub 仓库：<https://github.com/WithoutCilantro/booking-mobile>
+
 本项目采用 **原生 HTML/CSS/JavaScript + Node.js REST API + SQLite**。前端不再读取本地 JSON，酒店、目的地、评价、FAQ、用户、收藏和订单均通过 API 从服务器数据库读取或写入。
 
 后端路线明确选择指导书中的 **路径 A：真实后端 + 真实数据库**。未使用路径 B 的 BaaS，也未使用路径 C 的本地 JSON/mock。
