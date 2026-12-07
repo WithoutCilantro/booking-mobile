@@ -3,6 +3,7 @@
 作者：贾皓尧 · 24001011116 · JHY  
 数据库：SQLite  
 数据库文件：`data/booking.sqlite`  
+建表脚本：`backend/schema.sql`
 首次启动初始化：`backend/seed.sql`
 
 ## 数据表
@@ -17,7 +18,7 @@
 | `destinations` | 热门目的地 |
 | `reviews` | 住客评价 |
 | `faqs` | 帮助中心常见问题 |
-| `users` | 用户、邮箱和加盐密码摘要 |
+| `users` | 用户、邮箱、角色和加盐密码摘要 |
 | `sessions` | 登录会话 Token 摘要与过期时间 |
 | `favorites` | 用户与酒店的多对多收藏关系 |
 | `orders` | 用户订单、价格明细与状态 |
@@ -40,6 +41,7 @@ orders N ─── 1 rooms
 - 用户密码使用随机盐和 `scrypt` 派生，不保存明文。
 - 登录 Token 使用 32 字节随机数生成，数据库只保存其 SHA-256 摘要。
 - 订单与收藏接口必须携带 `Authorization: Bearer <token>`。
+- 后台接口还要求 `users.role = 'admin'`，普通用户访问返回 `403`。
 - SQLite 文件、后端源码和 SQL 种子文件均被静态服务器阻止直接访问。
 
 ## 持久化

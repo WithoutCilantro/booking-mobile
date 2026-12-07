@@ -7,6 +7,8 @@ Gitee 仓库：<https://gitee.com/rampantjiahaoyao/booking-mobile>
 
 本项目采用 **原生 HTML/CSS/JavaScript + Node.js REST API + SQLite**。前端不再读取本地 JSON，酒店、目的地、评价、FAQ、用户、收藏和订单均通过 API 从服务器数据库读取或写入。
 
+后端路线明确选择指导书中的 **路径 A：真实后端 + 真实数据库**。未使用路径 B 的 BaaS，也未使用路径 C 的本地 JSON/mock。
+
 ## 技术架构
 
 ```text
@@ -40,6 +42,7 @@ SQLite 数据库（data/booking.sqlite）
 | 登录 | `login.html` | `POST /api/auth/login` |
 | 注册 | `register.html` | `POST /api/auth/register` |
 | 帮助 | `help.html` | `/api/faqs` |
+| 后台 | `admin.html` | 酒店、订单、用户 CRUD 与统计数据 |
 
 ## 目录结构
 
@@ -58,7 +61,7 @@ booking-mobile/
 ├─ *.html
 ├─ server.mjs
 ├─ package.json
-├─ AGENTS.md
+├─ agents.md
 └─ README.md
 ```
 
@@ -92,6 +95,26 @@ booking-mobile/
 | PATCH | `/api/orders/:id/status` | 修改订单状态 | Bearer |
 | GET | `/api/account/summary` | 账户统计 | Bearer |
 | GET | `/api/admin/stats` | 后台汇总数据 | Bearer |
+
+后台管理接口还需要管理员角色，普通用户访问返回 `403`：
+
+```text
+GET|POST        /api/admin/hotels
+PUT|DELETE      /api/admin/hotels/:id
+GET|POST        /api/admin/orders
+PUT|DELETE      /api/admin/orders/:id
+GET|POST        /api/admin/users
+PUT|DELETE      /api/admin/users/:id
+```
+
+## 登录内容差异
+
+- 游客可以浏览首页、搜索住宿、查看酒店详情和帮助中心。
+- 游客不能查看完整评价、个人订单、收藏或后台，相关位置会显示登录提示。
+- 登录用户可以查看订单、评价与收藏，并可以预订和发布评价。
+- 管理员额外可以进入后台，对酒店、订单和用户执行搜索、分页及增删改查。
+
+详细权限说明见 `docs/ACCESS.md`。
 
 鉴权请求头：
 
@@ -145,4 +168,5 @@ npm run test:api
 - 前端源码不包含对 `data/*.json` 的读取。
 - SQLite 文件和 SQL 种子文件不会通过静态服务器公开下载。
 - 密码不会以明文保存，登录 Token 在数据库中只保存 SHA-256 摘要。
+- 后台管理接口同时校验登录 Token 和管理员角色。
 - 所有酒店、用户和订单均为课程演示数据。
