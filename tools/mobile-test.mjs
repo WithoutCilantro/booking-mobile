@@ -1,0 +1,251 @@
+// Booking 移动端浏览器验收脚本 | 贾皓尧 | 24001011116 | JHY | 2026-12-03
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const screenshots = join(root, 'docs', 'screenshots');
+const profile = join(root, `.edge-mobile-test-${process.pid}`);
+const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const baseUrl = process.env.TEST_URL || 'http://127.0.0.1:4173';
+
+rmSync(profile, { recursive: true, force: true });
+mkdirSync(profile, { recursive: true });
+mkdirSync(screenshots, { recursive: true });
+
+const child = spawn(edge, [
+  '--headless=new',
+  '--no-sandbox',
+  '--disable-gpu',
+  '--disable-dev-shm-usage',
+  '--hide-scrollbars',
+  '--remote-debugging-port=9333',
+  `--user-data-dir=${profile}`,
+  '--window-size=390,844',
+  'about:blank'
+], { stdio: 'ignore', windowsHide: true });
+
+async function findTarget() {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      const targets = await (await fetch('http://127.0.0.1:9333/json')).json();
+      const target = targets.find((item) => item.type === 'page');
+      if (target) return target;
+    } catch {
+      // Edge may need a moment to expose its debugging target.
+    }
+    await delay(150);
+  }
+  throw new Error('无法连接 Edge DevTools');
+}
+
+let socket;
+let nextId = 0;
+const pending = new Map();
+let consoleErrors = [];
+let networkErrors = [];
+
+try {
+  const target = await findTarget();
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolveOpen, rejectOpen) => {
+    socket.addEventListener('open', resolveOpen, { once: true });
+    socket.addEventListener('error', rejectOpen, { once: true });
+  });
+
+  socket.addEventListener('message', (event) => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      const handlers = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) handlers.reject(new Error(message.error.message));
+      else handlers.resolve(message.result);
+      return;
+    }
+    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
+      consoleErrors.push(message.params.args.map((arg) => arg.value ?? arg.description ?? '').join(' '));
+    }
+    if (message.method === 'Runtime.exceptionThrown') {
+      consoleErrors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
+    }
+    if (message.method === 'Network.loadingFailed') {
+      networkErrors.push(message.params.errorText);
+    }
+    if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) {
+      networkErrors.push(`${message.params.response.status} ${message.params.response.url}`);
+    }
+  });
+
+  function send(method, params = {}) {
+    const id = ++nextId;
+    return new Promise((resolveSend, rejectSend) => {
+      pending.set(id, { resolve: resolveSend, reject: rejectSend });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async function evaluate(expression) {
+    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+    return result.result.value;
+  }
+
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Network.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 2,
+    mobile: true
+  });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+
+  const pages = [
+    ['home', '/index.html'],
+    ['search', '/search.html?destination=%E4%B8%8A%E6%B5%B7'],
+    ['hotel', '/hotel.html?id=waitan-cloud'],
+    ['booking', '/booking.html?id=waitan-cloud&room=deluxe-river'],
+    ['confirmation', '/confirmation.html'],
+    ['trips', '/trips.html'],
+    ['account', '/account.html'],
+    ['login', '/login.html'],
+    ['register', '/register.html'],
+    ['help', '/help.html']
+  ];
+  const results = [];
+
+  for (const [name, path] of pages) {
+    consoleErrors = [];
+    networkErrors = [];
+    await send('Page.navigate', { url: baseUrl + path });
+    await delay(1500);
+
+    const metrics = await evaluate(`(() => {
+      const missingImages = [...document.images]
+        .filter((img) => {
+          const rect = img.getBoundingClientRect();
+          const inViewport =
+            rect.bottom > -100 &&
+            rect.top < innerHeight + 100 &&
+            rect.right > -100 &&
+            rect.left < innerWidth + 100;
+          return img.loading !== 'lazy' || inViewport;
+        })
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.getAttribute('src'));
+      return {
+        title: document.title,
+        h1: document.querySelector('h1')?.textContent.trim() || '',
+        mainTextLength: document.querySelector('main')?.innerText.trim().length || 0,
+        missingImages,
+        overflowX: document.documentElement.scrollWidth > innerWidth + 2,
+        scrollWidth: document.documentElement.scrollWidth,
+        viewportWidth: innerWidth,
+        skeletons: document.querySelectorAll('.skeleton').length,
+        cardCount: document.querySelectorAll('.stay-card, .property-card, .trip-card, .faq-item').length
+      };
+    })()`);
+
+    if (name === 'home') {
+      metrics.favoriteToggle = await evaluate(`(() => {
+        const button = document.querySelector('[data-favorite-id]');
+        if (!button) return false;
+        const before = button.getAttribute('aria-pressed');
+        button.click();
+        const changed = before !== button.getAttribute('aria-pressed');
+        button.click();
+        document.querySelector('#toast')?.classList.remove('is-visible');
+        return changed;
+      })()`);
+    }
+    if (name === 'hotel') {
+      metrics.roomSelection = await evaluate(`(() => {
+        const buttons = document.querySelectorAll('[data-select-room]');
+        if (buttons.length < 2) return false;
+        buttons[1].click();
+        return document.querySelectorAll('.room-card.is-selected').length === 1;
+      })()`);
+    }
+    if (name === 'help') {
+      metrics.faqToggle = await evaluate(`(() => {
+        const button = document.querySelector('.faq-question');
+        if (!button) return false;
+        button.click();
+        return button.getAttribute('aria-expanded') === 'true';
+      })()`);
+    }
+
+    const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    writeFileSync(join(screenshots, `${name}-390x844.png`), Buffer.from(shot.data, 'base64'));
+    results.push({ name, path, ...metrics, consoleErrors: [...consoleErrors], networkErrors: [...networkErrors] });
+  }
+
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 320,
+    height: 700,
+    deviceScaleFactor: 2,
+    mobile: true
+  });
+  for (const [name, path] of pages) {
+    consoleErrors = [];
+    networkErrors = [];
+    await send('Page.navigate', { url: baseUrl + path });
+    await delay(550);
+    const narrow = await evaluate(`(() => ({
+      overflowX: document.documentElement.scrollWidth > innerWidth + 2,
+      scrollWidth: document.documentElement.scrollWidth,
+      viewportWidth: innerWidth
+    }))()`);
+    results.push({
+      name: `${name}-320`,
+      path,
+      ...narrow,
+      consoleErrors: [...consoleErrors],
+      networkErrors: [...networkErrors]
+    });
+  }
+
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 2,
+    mobile: true
+  });
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', {
+    url: baseUrl + '/booking.html?id=waitan-cloud&room=deluxe-river&checkin=2026-12-04&checkout=2026-12-06'
+  });
+  await delay(900);
+  await evaluate(`(() => {
+    document.querySelector('#guestName').value = 'JHY 测试用户';
+    document.querySelector('#guestEmail').value = 'jhy@example.com';
+    document.querySelector('#guestPhone').value = '13800138000';
+    document.querySelector('#bookingTerms').checked = true;
+    document.querySelector('#bookingForm').requestSubmit();
+    return true;
+  })()`);
+  await delay(900);
+  const flow = await evaluate(`(() => ({
+    pathname: location.pathname,
+    bookingNumber: document.querySelector('#bookingNumber')?.textContent || '',
+    confirmedTotal: document.querySelector('#confirmedTotal')?.textContent || '',
+    savedOrder: Boolean(localStorage.getItem('jhy_booking_current_order'))
+  }))()`);
+  results.push({ name: 'booking-flow', ...flow, consoleErrors: [...consoleErrors], networkErrors: [...networkErrors] });
+
+  writeFileSync(join(root, 'docs', 'mobile-test-report.json'), JSON.stringify(results, null, 2));
+  console.log(JSON.stringify(results, null, 2));
+} finally {
+  socket?.close();
+  spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+  await delay(900);
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch {
+    // Edge may keep a profile handle briefly after shutdown; the test result is already written.
+  }
+}
