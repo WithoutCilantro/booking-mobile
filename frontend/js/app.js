@@ -1,1401 +1,1327 @@
-/* Booking 全栈前端交互 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-07 */
+/* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
+   时间：2026-12-10 | 大模型：【GPT-5】 */
 (() => {
   'use strict';
 
-  const JHY_PROFILE = Object.freeze({
+  const jhy_JHY_PROFILE = Object.freeze({
     name: '贾皓尧',
     initials: 'JHY',
     studentId: '24001011116',
     major: '高级网页设计 I'
   });
-
-  const STORAGE = Object.freeze({
+  const jhy_STORAGE = Object.freeze({
     search: 'jhy_booking_search',
     auth: 'jhy_booking_auth',
     preferences: 'jhy_booking_preferences'
   });
-
-  const PAGE = document.body.dataset.page || '';
-  let favoriteIds = [];
-  let authCache;
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const icon = (name, classes = '') =>
-    `<svg class="icon ${classes}" aria-hidden="true"><use href="images/icon-sprite.svg#${name}"></use></svg>`;
-
-  function readStorage(key, fallback) {
+  const jhy_PAGE = document.body.dataset.page || '';
+  let jhy_favoriteIds = [];
+  let jhy_authCache;
+  const jhy_$ = (jhy_selector, jhy_root = document) => jhy_root.querySelector(jhy_selector);
+  const jhy_$$ = (jhy_selector, jhy_root = document) => [...jhy_root.querySelectorAll(jhy_selector)];
+  function jhy_prefixClasses(jhy_classes) {
+    return String(jhy_classes || '').split(/\s+/).filter(Boolean)
+      .map((jhy_className) => jhy_className.startsWith('jhy_') ? jhy_className : `jhy_${jhy_className}`)
+      .join(' ');
+  }
+  const jhy_icon = (jhy_name, jhy_classes = '') => `<svg class="jhy_icon ${jhy_prefixClasses(jhy_classes)}" aria-hidden="true"><use href="images/icon-sprite.svg#${jhy_name}"></use></svg>`;
+  function jhy_readStorage(jhy_key, jhy_fallback) {
     try {
-      const value = localStorage.getItem(key);
-      return value ? JSON.parse(value) : fallback;
+      const jhy_value = localStorage.getItem(jhy_key);
+      return jhy_value ? JSON.parse(jhy_value) : jhy_fallback;
     } catch {
-      return fallback;
+      return jhy_fallback;
     }
   }
-
-  function writeStorage(key, value) {
+  function jhy_writeStorage(jhy_key, jhy_value) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(jhy_key, JSON.stringify(jhy_value));
       return true;
     } catch {
-      showToast('浏览器存储不可用，本次修改仅在当前页面生效');
+      jhy_showToast('浏览器存储不可用，本次修改仅在当前页面生效');
       return false;
     }
   }
-
-  function escapeHTML(value) {
-    return String(value ?? '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
+  function jhy_escapeHTML(jhy_value) {
+    return String(jhy_value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
   }
-
-  class ApiRequestError extends Error {
-    constructor(message, status = 0) {
-      super(message);
-      this.status = status;
+  class jhy_ApiRequestError extends Error {
+    constructor(jhy_message, jhy_status = 0) {
+      super(jhy_message);
+      this.status = jhy_status;
     }
   }
-
-  function getAuth() {
-    if (authCache !== undefined) return authCache;
-    authCache = readStorage(STORAGE.auth, null) || (() => {
+  function jhy_getAuth() {
+    if (jhy_authCache !== undefined) return jhy_authCache;
+    jhy_authCache = jhy_readStorage(jhy_STORAGE.auth, null) || (() => {
       try {
-        const value = sessionStorage.getItem(STORAGE.auth);
-        return value ? JSON.parse(value) : null;
+        const jhy_value = sessionStorage.getItem(jhy_STORAGE.auth);
+        return jhy_value ? JSON.parse(jhy_value) : null;
       } catch {
         return null;
       }
     })();
-    return authCache;
+    return jhy_authCache;
   }
-
-  function authToken() {
-    return getAuth()?.token || '';
+  function jhy_authToken() {
+    return jhy_getAuth()?.token || '';
   }
-
-  function clearAuth() {
-    localStorage.removeItem(STORAGE.auth);
-    sessionStorage.removeItem(STORAGE.auth);
-    authCache = null;
-    favoriteIds = [];
+  function jhy_clearAuth() {
+    localStorage.removeItem(jhy_STORAGE.auth);
+    sessionStorage.removeItem(jhy_STORAGE.auth);
+    jhy_authCache = null;
+    jhy_favoriteIds = [];
   }
-
-  async function apiRequest(path, options = {}) {
-    const headers = { Accept: 'application/json', ...(options.headers || {}) };
-    const token = authToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-    if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-    const response = await fetch(path, {
+  async function jhy_apiRequest(jhy_path, jhy_options = {}) {
+    const jhy_headers = {
+      Accept: 'application/json',
+      ...(jhy_options.headers || {})
+    };
+    const jhy_token = jhy_authToken();
+    if (jhy_token) jhy_headers.Authorization = `Bearer ${jhy_token}`;
+    if (jhy_options.body && !jhy_headers['Content-Type']) jhy_headers['Content-Type'] = 'application/json';
+    const jhy_response = await fetch(jhy_path, {
       cache: 'no-store',
-      ...options,
-      headers,
-      body: options.body && typeof options.body !== 'string'
-        ? JSON.stringify(options.body)
-        : options.body
+      ...jhy_options,
+      headers: jhy_headers,
+      body: jhy_options.body && typeof jhy_options.body !== 'string' ? JSON.stringify(jhy_options.body) : jhy_options.body
     });
-    let payload;
+    let jhy_payload;
     try {
-      payload = await response.json();
+      jhy_payload = await jhy_response.json();
     } catch {
-      throw new ApiRequestError('服务器返回了无法解析的响应', response.status);
+      console.error(jhy_path, '服务器响应解析失败');
+      throw new jhy_ApiRequestError('服务器返回了无法解析的响应', jhy_response.status);
     }
-    if (!response.ok || payload.code !== 0) {
-      throw new ApiRequestError(payload.message || '请求失败', response.status);
+    if (!jhy_response.ok || jhy_payload.code !== 0) {
+      console.error(jhy_path, jhy_payload);
+      throw new jhy_ApiRequestError(jhy_payload.msg || '请求失败', jhy_response.status);
     }
-    return payload.data;
+    console.log(jhy_path, jhy_payload.data);
+    return jhy_payload.data;
   }
-
-  function toISODate(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+  function jhy_toISODate(jhy_date) {
+    const jhy_year = jhy_date.getFullYear();
+    const jhy_month = String(jhy_date.getMonth() + 1).padStart(2, '0');
+    const jhy_day = String(jhy_date.getDate()).padStart(2, '0');
+    return `${jhy_year}-${jhy_month}-${jhy_day}`;
   }
-
-  function fromISODate(value) {
-    const parts = String(value || '').split('-').map(Number);
-    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
-    const date = new Date(parts[0], parts[1] - 1, parts[2]);
-    return Number.isNaN(date.getTime()) ? null : date;
+  function jhy_fromISODate(jhy_value) {
+    const jhy_parts = String(jhy_value || '').split('-').map(Number);
+    if (jhy_parts.length !== 3 || jhy_parts.some(Number.isNaN)) return null;
+    const jhy_date = new Date(jhy_parts[0], jhy_parts[1] - 1, jhy_parts[2]);
+    return Number.isNaN(jhy_date.getTime()) ? null : jhy_date;
   }
-
-  function addDays(date, amount) {
-    const copy = new Date(date);
-    copy.setDate(copy.getDate() + amount);
-    return copy;
+  function jhy_addDays(jhy_date, jhy_amount) {
+    const jhy_copy = new Date(jhy_date);
+    jhy_copy.setDate(jhy_copy.getDate() + jhy_amount);
+    return jhy_copy;
   }
-
-  function formatDate(value, withWeekday = true) {
-    const date = typeof value === 'string' ? fromISODate(value) : value;
-    if (!date) return '未选择';
+  function jhy_formatDate(jhy_value, jhy_withWeekday = true) {
+    const jhy_date = typeof jhy_value === 'string' ? jhy_fromISODate(jhy_value) : jhy_value;
+    if (!jhy_date) return '未选择';
     return new Intl.DateTimeFormat('zh-CN', {
       month: 'long',
       day: 'numeric',
-      ...(withWeekday ? { weekday: 'short' } : {})
-    }).format(date);
+      ...(jhy_withWeekday ? {
+        weekday: 'short'
+      } : {})
+    }).format(jhy_date);
   }
-
-  function formatShortDate(value) {
-    const date = fromISODate(value);
-    if (!date) return '未选择';
-    return `${date.getMonth() + 1}月${date.getDate()}日`;
+  function jhy_formatShortDate(jhy_value) {
+    const jhy_date = jhy_fromISODate(jhy_value);
+    if (!jhy_date) return '未选择';
+    return `${jhy_date.getMonth() + 1}月${jhy_date.getDate()}日`;
   }
-
-  function nightsBetween(checkin, checkout) {
-    const start = fromISODate(checkin);
-    const end = fromISODate(checkout);
-    if (!start || !end) return 1;
-    return Math.max(1, Math.round((end - start) / 86400000));
+  function jhy_nightsBetween(jhy_checkin, jhy_checkout) {
+    const jhy_start = jhy_fromISODate(jhy_checkin);
+    const jhy_end = jhy_fromISODate(jhy_checkout);
+    if (!jhy_start || !jhy_end) return 1;
+    return Math.max(1, Math.round((jhy_end - jhy_start) / 86400000));
   }
-
-  function defaultSearchState() {
-    const today = new Date();
+  function jhy_defaultSearchState() {
+    const jhy_today = new Date();
     return {
       destination: '上海',
-      checkin: toISODate(addDays(today, 1)),
-      checkout: toISODate(addDays(today, 3)),
+      checkin: jhy_toISODate(jhy_addDays(jhy_today, 1)),
+      checkout: jhy_toISODate(jhy_addDays(jhy_today, 3)),
       adults: 2,
       children: 0,
       rooms: 1
     };
   }
-
-  function getSearchState() {
-    const defaults = defaultSearchState();
-    const saved = readStorage(STORAGE.search, {});
-    const query = new URLSearchParams(location.search);
+  function jhy_getSearchState() {
+    const jhy_defaults = jhy_defaultSearchState();
+    const jhy_saved = jhy_readStorage(jhy_STORAGE.search, {});
+    const jhy_query = new URLSearchParams(location.search);
     return {
-      destination: query.get('destination') || saved.destination || defaults.destination,
-      checkin: query.get('checkin') || saved.checkin || defaults.checkin,
-      checkout: query.get('checkout') || saved.checkout || defaults.checkout,
-      adults: Number(query.get('adults') || saved.adults || defaults.adults),
-      children: Number(query.get('children') ?? saved.children ?? defaults.children),
-      rooms: Number(query.get('rooms') || saved.rooms || defaults.rooms)
+      destination: jhy_query.get('destination') || jhy_saved.destination || jhy_defaults.destination,
+      checkin: jhy_query.get('checkin') || jhy_saved.checkin || jhy_defaults.checkin,
+      checkout: jhy_query.get('checkout') || jhy_saved.checkout || jhy_defaults.checkout,
+      adults: Number(jhy_query.get('adults') || jhy_saved.adults || jhy_defaults.adults),
+      children: Number(jhy_query.get('children') ?? jhy_saved.children ?? jhy_defaults.children),
+      rooms: Number(jhy_query.get('rooms') || jhy_saved.rooms || jhy_defaults.rooms)
     };
   }
-
-  function saveSearchState(state) {
-    writeStorage(STORAGE.search, state);
+  function jhy_saveSearchState(jhy_state) {
+    jhy_writeStorage(jhy_STORAGE.search, jhy_state);
   }
-
-  function guestSummary(state) {
-    const children = Number(state.children || 0);
-    const adultText = `${state.adults || 2} 位成人`;
-    const childText = children > 0 ? ` · ${children} 名儿童` : '';
-    return `${adultText}${childText} · ${state.rooms || 1} 间客房`;
+  function jhy_guestSummary(jhy_state) {
+    const jhy_children = Number(jhy_state.children || 0);
+    const jhy_adultText = `${jhy_state.adults || 2} 位成人`;
+    const jhy_childText = jhy_children > 0 ? ` · ${jhy_children} 名儿童` : '';
+    return `${jhy_adultText}${jhy_childText} · ${jhy_state.rooms || 1} 间客房`;
   }
-
-  function isFavorite(id) {
-    return favoriteIds.includes(id);
+  function jhy_isFavorite(jhy_id) {
+    return jhy_favoriteIds.includes(jhy_id);
   }
-
-  async function loadFavorites() {
-    if (!authToken()) {
-      favoriteIds = [];
-      updateFavoriteButtons();
+  async function jhy_loadFavorites() {
+    if (!jhy_authToken()) {
+      jhy_favoriteIds = [];
+      jhy_updateFavoriteButtons();
       return;
     }
     try {
-      const data = await apiRequest('/api/favorites');
-      favoriteIds = data.ids || [];
-    } catch (error) {
-      if (error.status === 401) clearAuth();
-      favoriteIds = [];
+      const jhy_data = await jhy_apiRequest('/api/favorites');
+      jhy_favoriteIds = jhy_data.ids || [];
+    } catch (jhy_error) {
+      if (jhy_error.status === 401) jhy_clearAuth();
+      jhy_favoriteIds = [];
     }
-    updateFavoriteButtons();
+    jhy_updateFavoriteButtons();
   }
-
-  async function toggleFavorite(id) {
-    if (!authToken()) {
-      showToast('请先登录后收藏酒店');
+  async function jhy_toggleFavorite(jhy_id) {
+    if (!jhy_authToken()) {
+      jhy_showToast('请先登录后收藏酒店');
       return null;
     }
-    const active = isFavorite(id);
-    await apiRequest(`/api/favorites/${encodeURIComponent(id)}`, {
-      method: active ? 'DELETE' : 'POST'
+    const jhy_active = jhy_isFavorite(jhy_id);
+    await jhy_apiRequest(`/api/favorites/${encodeURIComponent(jhy_id)}`, {
+      method: jhy_active ? 'DELETE' : 'POST'
     });
-    if (active) favoriteIds = favoriteIds.filter((item) => item !== id);
-    else favoriteIds = [id, ...favoriteIds.filter((item) => item !== id)];
-    updateFavoriteButtons();
-    return !active;
+    if (jhy_active) jhy_favoriteIds = jhy_favoriteIds.filter(jhy_item => jhy_item !== jhy_id);else jhy_favoriteIds = [jhy_id, ...jhy_favoriteIds.filter(jhy_item => jhy_item !== jhy_id)];
+    jhy_updateFavoriteButtons();
+    return !jhy_active;
   }
-
-  function updateFavoriteButtons() {
-    $$('[data-favorite-id]').forEach((button) => {
-      const active = favoriteIds.includes(button.dataset.favoriteId);
-      button.classList.toggle('is-saved', active);
-      button.setAttribute('aria-pressed', String(active));
-      button.setAttribute('aria-label', active ? '取消收藏酒店' : '收藏酒店');
+  function jhy_updateFavoriteButtons() {
+    jhy_$$('[data-favorite-id]').forEach(jhy_button => {
+      const jhy_active = jhy_favoriteIds.includes(jhy_button.dataset.favoriteId);
+      jhy_button.classList.toggle('jhy_is-saved', jhy_active);
+      jhy_button.setAttribute('aria-pressed', String(jhy_active));
+      jhy_button.setAttribute('aria-label', jhy_active ? '取消收藏酒店' : '收藏酒店');
     });
-    const favoritesLink = $('a[href="search.html?favorites=1"] .tab-link__badge');
-    if (favoritesLink) {
-      favoritesLink.textContent = String(favoriteIds.length);
-      favoritesLink.hidden = favoriteIds.length === 0;
+    const jhy_favoritesLink = jhy_$('a[href="search.html?favorites=1"] .jhy_tab-link__badge');
+    if (jhy_favoritesLink) {
+      jhy_favoritesLink.textContent = String(jhy_favoriteIds.length);
+      jhy_favoritesLink.hidden = jhy_favoriteIds.length === 0;
     }
   }
-
-  function updateAuthUI() {
-    const auth = getAuth();
-    $$('.avatar-button').forEach((avatar) => {
-      if (auth?.user) {
-        avatar.textContent = auth.user.initials || 'JHY';
-        avatar.href = 'account.html';
-        avatar.setAttribute('aria-label', `${auth.user.name}的个人中心`);
+  function jhy_updateAuthUI() {
+    const jhy_auth = jhy_getAuth();
+    jhy_$$('.jhy_avatar-button').forEach(jhy_avatar => {
+      if (jhy_auth?.user) {
+        jhy_avatar.textContent = jhy_auth.user.initials || 'JHY';
+        jhy_avatar.href = 'account.html';
+        jhy_avatar.setAttribute('aria-label', `${jhy_auth.user.name}的个人中心`);
       } else {
-        avatar.textContent = '登';
-        avatar.href = 'login.html';
-        avatar.setAttribute('aria-label', '登录账户');
+        jhy_avatar.textContent = '登';
+        jhy_avatar.href = 'login.html';
+        jhy_avatar.setAttribute('aria-label', '登录账户');
       }
     });
-    const memberStrip = $('.member-strip');
-    if (memberStrip) {
-      const title = $('.member-strip strong', memberStrip);
-      const copy = $('.member-strip small', memberStrip);
-      if (auth?.user) {
-        title.textContent = `${auth.user.name}，欢迎回来`;
-        copy.textContent = '已登录，可查看订单、评价和收藏';
-        memberStrip.href = 'account.html';
+    const jhy_memberStrip = jhy_$('.jhy_member-strip');
+    if (jhy_memberStrip) {
+      const jhy_title = jhy_$('.jhy_member-strip strong', jhy_memberStrip);
+      const jhy_copy = jhy_$('.jhy_member-strip small', jhy_memberStrip);
+      if (jhy_auth?.user) {
+        jhy_title.textContent = `${jhy_auth.user.name}，欢迎回来`;
+        jhy_copy.textContent = '已登录，可查看订单、评价和收藏';
+        jhy_memberStrip.href = 'account.html';
       } else {
-        title.textContent = '登录会员，享额外 15% 折扣';
-        copy.textContent = '登录后可查看订单、评价和收藏';
-        memberStrip.href = 'login.html';
+        jhy_title.textContent = '登录会员，享额外 15% 折扣';
+        jhy_copy.textContent = '登录后可查看订单、评价和收藏';
+        jhy_memberStrip.href = 'login.html';
       }
     }
   }
-
-  function showToast(message) {
-    let toast = $('#toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'toast';
-      toast.className = 'toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      document.body.append(toast);
+  function jhy_showToast(jhy_message) {
+    let jhy_toast = jhy_$('#toast');
+    if (!jhy_toast) {
+      jhy_toast = document.createElement('div');
+      jhy_toast.id = 'toast';
+      jhy_toast.className = 'toast';
+      jhy_toast.setAttribute('role', 'status');
+      jhy_toast.setAttribute('aria-live', 'polite');
+      document.body.append(jhy_toast);
     }
-    toast.textContent = message;
-    toast.classList.add('is-visible');
-    clearTimeout(showToast.timer);
-    showToast.timer = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+    jhy_toast.textContent = jhy_message;
+    jhy_toast.classList.add('jhy_is-visible');
+    clearTimeout(jhy_showToast.timer);
+    jhy_showToast.timer = window.setTimeout(() => jhy_toast.classList.remove('jhy_is-visible'), 2200);
   }
-
-  function setFormMessage(element, message, success = false) {
-    if (!element) return;
-    element.textContent = message;
-    element.classList.toggle('is-success', success);
-    element.classList.add('is-visible');
+  function jhy_setFormMessage(jhy_element, jhy_message, jhy_success = false) {
+    if (!jhy_element) return;
+    jhy_element.textContent = jhy_message;
+    jhy_element.classList.toggle('jhy_is-success', jhy_success);
+    jhy_element.classList.add('jhy_is-visible');
   }
-
-  function clearFormMessage(element) {
-    if (!element) return;
-    element.textContent = '';
-    element.classList.remove('is-visible', 'is-success');
+  function jhy_clearFormMessage(jhy_element) {
+    if (!jhy_element) return;
+    jhy_element.textContent = '';
+    jhy_element.classList.remove('jhy_is-visible', 'jhy_is-success');
   }
-
-  function setFieldError(id, invalid) {
-    const input = document.getElementById(id);
-    if (input) input.classList.toggle('is-invalid', invalid);
-    const error = $(`[data-error-for="${id}"]`);
-    if (error) error.classList.toggle('is-visible', invalid);
-    return !invalid;
+  function jhy_setFieldError(jhy_id, jhy_invalid) {
+    const jhy_input = document.getElementById(jhy_id);
+    if (jhy_input) jhy_input.classList.toggle('jhy_is-invalid', jhy_invalid);
+    const jhy_error = jhy_$(`[data-error-for="${jhy_id}"]`);
+    if (jhy_error) jhy_error.classList.toggle('jhy_is-visible', jhy_invalid);
+    return !jhy_invalid;
   }
-
-  function validateEmail(value) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+  function jhy_validateEmail(jhy_value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(jhy_value.trim());
   }
-
-  function validatePhone(value) {
-    return /^1\d{10}$/.test(value.replace(/\s/g, ''));
+  function jhy_validatePhone(jhy_value) {
+    return /^1\d{10}$/.test(jhy_value.replace(/\s/g, ''));
   }
-
-  function initBackButtons() {
-    $$('[data-back]').forEach((button) => {
-      button.addEventListener('click', () => {
-        if (history.length > 1) history.back();
-        else location.href = 'index.html';
+  function jhy_initBackButtons() {
+    jhy_$$('[data-back]').forEach(jhy_button => {
+      jhy_button.addEventListener('click', () => {
+        if (history.length > 1) history.back();else location.href = 'index.html';
       });
     });
   }
-
-  function initReveal() {
-    const items = $$('.reveal');
-    if (!items.length || !('IntersectionObserver' in window)) {
-      items.forEach((item) => item.classList.add('is-visible'));
+  function jhy_initReveal() {
+    const jhy_items = jhy_$$('.jhy_reveal');
+    if (!jhy_items.length || !('IntersectionObserver' in window)) {
+      jhy_items.forEach(jhy_item => jhy_item.classList.add('jhy_is-visible'));
       return;
     }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
+    const jhy_observer = new IntersectionObserver(jhy_entries => {
+      jhy_entries.forEach(jhy_entry => {
+        if (jhy_entry.isIntersecting) {
+          jhy_entry.target.classList.add('jhy_is-visible');
+          jhy_observer.unobserve(jhy_entry.target);
         }
       });
-    }, { threshold: .12 });
-    items.forEach((item) => observer.observe(item));
-  }
-
-  async function initGlobalActions() {
-    updateFavoriteButtons();
-    initBackButtons();
-    initReveal();
-    await loadFavorites();
-    updateAuthUI();
-
-    document.addEventListener('click', (event) => {
-      const favorite = event.target.closest('[data-favorite-id]');
-      if (favorite) {
-        event.preventDefault();
-        event.stopPropagation();
-        toggleFavorite(favorite.dataset.favoriteId)
-          .then((saved) => {
-            if (saved !== null) showToast(saved ? '已加入收藏' : '已取消收藏');
-          })
-          .catch((error) => showToast(error.message));
-        return;
-      }
-
-      const favoriteTarget = event.target.closest('[data-favorite-button]');
-      if (favoriteTarget?.dataset.favoriteId) {
-        event.preventDefault();
-        toggleFavorite(favoriteTarget.dataset.favoriteId)
-          .then((saved) => {
-            if (saved !== null) showToast(saved ? '已加入收藏' : '已取消收藏');
-          })
-          .catch((error) => showToast(error.message));
-        return;
-      }
-
-      const toastButton = event.target.closest('[data-toast]');
-      if (toastButton) showToast(toastButton.dataset.toast);
+    }, {
+      threshold: .12
     });
-
-    const auth = getAuth();
-    if (auth?.user?.name) {
-      $$('.avatar-button').forEach((avatar) => avatar.setAttribute('aria-label', `${auth.user.name}的个人中心`));
+    jhy_items.forEach(jhy_item => jhy_observer.observe(jhy_item));
+  }
+  async function jhy_initGlobalActions() {
+    jhy_updateFavoriteButtons();
+    jhy_initBackButtons();
+    jhy_initReveal();
+    await jhy_loadFavorites();
+    jhy_updateAuthUI();
+    document.addEventListener('click', jhy_event => {
+      const jhy_favorite = jhy_event.target.closest('[data-favorite-id]');
+      if (jhy_favorite) {
+        jhy_event.preventDefault();
+        jhy_event.stopPropagation();
+        jhy_toggleFavorite(jhy_favorite.dataset.favoriteId).then(jhy_saved => {
+          if (jhy_saved !== null) jhy_showToast(jhy_saved ? '已加入收藏' : '已取消收藏');
+        }).catch(jhy_error => jhy_showToast(jhy_error.message));
+        return;
+      }
+      const jhy_favoriteTarget = jhy_event.target.closest('[data-favorite-button]');
+      if (jhy_favoriteTarget?.dataset.favoriteId) {
+        jhy_event.preventDefault();
+        jhy_toggleFavorite(jhy_favoriteTarget.dataset.favoriteId).then(jhy_saved => {
+          if (jhy_saved !== null) jhy_showToast(jhy_saved ? '已加入收藏' : '已取消收藏');
+        }).catch(jhy_error => jhy_showToast(jhy_error.message));
+        return;
+      }
+      const jhy_toastButton = jhy_event.target.closest('[data-toast]');
+      if (jhy_toastButton) jhy_showToast(jhy_toastButton.dataset.jhy_toast);
+    });
+    const jhy_auth = jhy_getAuth();
+    if (jhy_auth?.user?.name) {
+      jhy_$$('.jhy_avatar-button').forEach(jhy_avatar => jhy_avatar.setAttribute('aria-label', `${jhy_auth.user.name}的个人中心`));
     }
   }
-
-  function initCanvasRoute() {
-    const canvas = $('#routeCanvas');
-    if (!canvas) return;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let width = 0;
-    let height = 0;
-    let ratio = 1;
-    let points = [];
-    let frame = 0;
-
-    const resize = () => {
-      const bounds = canvas.getBoundingClientRect();
-      ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = bounds.width;
-      height = bounds.height;
-      canvas.width = Math.max(1, Math.floor(width * ratio));
-      canvas.height = Math.max(1, Math.floor(height * ratio));
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      points = Array.from({ length: Math.max(12, Math.floor(width / 24)) }, (_, index) => ({
-        x: (index * 67) % width,
-        y: 48 + ((index * 41) % Math.max(1, height - 80)),
-        phase: index * .62,
-        size: index % 3 === 0 ? 2.2 : 1.3
+  function jhy_initCanvasRoute() {
+    const jhy_canvas = jhy_$('#routeCanvas');
+    if (!jhy_canvas) return;
+    const jhy_context = jhy_canvas.getContext('2d');
+    if (!jhy_context) return;
+    const jhy_reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let jhy_width = 0;
+    let jhy_height = 0;
+    let jhy_ratio = 1;
+    let jhy_points = [];
+    let jhy_frame = 0;
+    const jhy_resize = () => {
+      const jhy_bounds = jhy_canvas.getBoundingClientRect();
+      jhy_ratio = Math.min(window.devicePixelRatio || 1, 2);
+      jhy_width = jhy_bounds.width;
+      jhy_height = jhy_bounds.height;
+      jhy_canvas.width = Math.max(1, Math.floor(jhy_width * jhy_ratio));
+      jhy_canvas.height = Math.max(1, Math.floor(jhy_height * jhy_ratio));
+      jhy_context.setTransform(jhy_ratio, 0, 0, jhy_ratio, 0, 0);
+      jhy_points = Array.from({
+        length: Math.max(12, Math.floor(jhy_width / 24))
+      }, (jhy__, jhy_index) => ({
+        x: jhy_index * 67 % jhy_width,
+        y: 48 + jhy_index * 41 % Math.max(1, jhy_height - 80),
+        phase: jhy_index * .62,
+        size: jhy_index % 3 === 0 ? 2.2 : 1.3
       }));
     };
-
-    const draw = (time = 0) => {
-      context.clearRect(0, 0, width, height);
-      context.strokeStyle = 'rgba(255,255,255,.16)';
-      context.lineWidth = 1;
-      context.setLineDash([5, 7]);
-      context.beginPath();
-      context.moveTo(-10, height * .56);
-      context.bezierCurveTo(width * .26, height * .25, width * .56, height * .83, width + 20, height * .37);
-      context.stroke();
-      context.setLineDash([]);
-
-      points.forEach((point) => {
-        const wave = reduceMotion ? 0 : Math.sin(time / 1300 + point.phase) * 2.5;
-        context.beginPath();
-        context.fillStyle = point.size > 2 ? 'rgba(255,183,0,.85)' : 'rgba(255,255,255,.42)';
-        context.arc(point.x, point.y + wave, point.size, 0, Math.PI * 2);
-        context.fill();
+    const jhy_draw = (jhy_time = 0) => {
+      jhy_context.clearRect(0, 0, jhy_width, jhy_height);
+      jhy_context.strokeStyle = 'rgba(255,255,255,.16)';
+      jhy_context.lineWidth = 1;
+      jhy_context.setLineDash([5, 7]);
+      jhy_context.beginPath();
+      jhy_context.moveTo(-10, jhy_height * .56);
+      jhy_context.bezierCurveTo(jhy_width * .26, jhy_height * .25, jhy_width * .56, jhy_height * .83, jhy_width + 20, jhy_height * .37);
+      jhy_context.stroke();
+      jhy_context.setLineDash([]);
+      jhy_points.forEach(jhy_point => {
+        const jhy_wave = jhy_reduceMotion ? 0 : Math.sin(jhy_time / 1300 + jhy_point.phase) * 2.5;
+        jhy_context.beginPath();
+        jhy_context.fillStyle = jhy_point.size > 2 ? 'rgba(255,183,0,.85)' : 'rgba(255,255,255,.42)';
+        jhy_context.arc(jhy_point.x, jhy_point.y + jhy_wave, jhy_point.size, 0, Math.PI * 2);
+        jhy_context.fill();
       });
-      if (!reduceMotion) frame = requestAnimationFrame(draw);
+      if (!jhy_reduceMotion) jhy_frame = requestAnimationFrame(jhy_draw);
     };
-
-    resize();
-    draw();
+    jhy_resize();
+    jhy_draw();
     window.addEventListener('resize', () => {
-      cancelAnimationFrame(frame);
-      resize();
-      draw();
-    }, { passive: true });
-  }
-
-  function initDateInputs() {
-    const checkin = $('#homeCheckin');
-    const checkout = $('#homeCheckout');
-    if (!checkin || !checkout) return;
-    const state = getSearchState();
-    const today = toISODate(new Date());
-    checkin.min = today;
-    checkin.value = state.checkin;
-    checkout.min = toISODate(addDays(fromISODate(state.checkin) || new Date(), 1));
-    checkout.value = state.checkout;
-
-    checkin.addEventListener('change', () => {
-      if (!checkin.value) return;
-      const next = toISODate(addDays(fromISODate(checkin.value), 1));
-      checkout.min = next;
-      if (!checkout.value || checkout.value <= checkin.value) checkout.value = next;
+      cancelAnimationFrame(jhy_frame);
+      jhy_resize();
+      jhy_draw();
+    }, {
+      passive: true
     });
   }
-
-  function initGuestCounter() {
-    const button = $('#guestToggle');
-    const popover = $('#guestPopover');
-    if (!button || !popover) return;
-    const state = getSearchState();
-    const counts = {
-      adults: state.adults,
-      children: state.children,
-      rooms: state.rooms
+  function jhy_initDateInputs() {
+    const jhy_checkin = jhy_$('#homeCheckin');
+    const jhy_checkout = jhy_$('#homeCheckout');
+    if (!jhy_checkin || !jhy_checkout) return;
+    const jhy_state = jhy_getSearchState();
+    const jhy_today = jhy_toISODate(new Date());
+    jhy_checkin.min = jhy_today;
+    jhy_checkin.value = jhy_state.checkin;
+    jhy_checkout.min = jhy_toISODate(jhy_addDays(jhy_fromISODate(jhy_state.checkin) || new Date(), 1));
+    jhy_checkout.value = jhy_state.checkout;
+    jhy_checkin.addEventListener('change', () => {
+      if (!jhy_checkin.value) return;
+      const jhy_next = jhy_toISODate(jhy_addDays(jhy_fromISODate(jhy_checkin.value), 1));
+      jhy_checkout.min = jhy_next;
+      if (!jhy_checkout.value || jhy_checkout.value <= jhy_checkin.value) jhy_checkout.value = jhy_next;
+    });
+  }
+  function jhy_initGuestCounter() {
+    const jhy_button = jhy_$('#guestToggle');
+    const jhy_popover = jhy_$('#guestPopover');
+    if (!jhy_button || !jhy_popover) return;
+    const jhy_state = jhy_getSearchState();
+    const jhy_counts = {
+      adults: jhy_state.adults,
+      children: jhy_state.children,
+      rooms: jhy_state.rooms
     };
-
-    const render = () => {
-      Object.entries(counts).forEach(([key, value]) => {
-        const output = $(`[data-counter-value="${key}"]`);
-        if (output) output.textContent = String(value);
+    const jhy_render = () => {
+      Object.entries(jhy_counts).forEach(([jhy_key, jhy_value]) => {
+        const jhy_output = jhy_$(`[data-counter-value="${jhy_key}"]`);
+        if (jhy_output) jhy_output.textContent = String(jhy_value);
       });
-      $$('[data-counter]').forEach((counterButton) => {
-        const key = counterButton.dataset.counter;
-        const action = counterButton.dataset.action;
-        counterButton.disabled =
-          (key === 'adults' && action === 'minus' && counts.adults <= 1) ||
-          (key === 'rooms' && action === 'minus' && counts.rooms <= 1) ||
-          ((key === 'children' || key === 'rooms') && action === 'minus' && counts[key] <= 0);
+      jhy_$$('[data-counter]').forEach(jhy_counterButton => {
+        const jhy_key = jhy_counterButton.dataset.counter;
+        const jhy_action = jhy_counterButton.dataset.action;
+        jhy_counterButton.disabled = jhy_key === 'adults' && jhy_action === 'minus' && jhy_counts.adults <= 1 || jhy_key === 'rooms' && jhy_action === 'minus' && jhy_counts.rooms <= 1 || (jhy_key === 'children' || jhy_key === 'rooms') && jhy_action === 'minus' && jhy_counts[jhy_key] <= 0;
       });
-      $('[data-guest-summary]').textContent = guestSummary(counts);
+      jhy_$('[data-guest-summary]').textContent = jhy_guestSummary(jhy_counts);
     };
-
-    button.addEventListener('click', () => {
-      const open = !popover.classList.contains('is-open');
-      popover.classList.toggle('is-open', open);
-      button.setAttribute('aria-expanded', String(open));
+    jhy_button.addEventListener('click', () => {
+      const jhy_open = !jhy_popover.classList.contains('jhy_is-open');
+      jhy_popover.classList.toggle('jhy_is-open', jhy_open);
+      jhy_button.setAttribute('aria-expanded', String(jhy_open));
     });
-
-    popover.addEventListener('click', (event) => {
-      const counterButton = event.target.closest('[data-counter]');
-      if (!counterButton) return;
-      const key = counterButton.dataset.counter;
-      const delta = counterButton.dataset.action === 'plus' ? 1 : -1;
-      const minimum = key === 'children' ? 0 : 1;
-      counts[key] = Math.max(minimum, Math.min(9, counts[key] + delta));
-      render();
+    jhy_popover.addEventListener('click', jhy_event => {
+      const jhy_counterButton = jhy_event.target.closest('[data-counter]');
+      if (!jhy_counterButton) return;
+      const jhy_key = jhy_counterButton.dataset.counter;
+      const jhy_delta = jhy_counterButton.dataset.action === 'plus' ? 1 : -1;
+      const jhy_minimum = jhy_key === 'children' ? 0 : 1;
+      jhy_counts[jhy_key] = Math.max(jhy_minimum, Math.min(9, jhy_counts[jhy_key] + jhy_delta));
+      jhy_render();
     });
-
-    render();
+    jhy_render();
   }
-
-  function initHomeSearch() {
-    const form = $('[data-search-form]');
-    if (!form || PAGE === 'search') return;
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const destination = $('#homeDestination');
-      const checkin = $('#homeCheckin');
-      const checkout = $('#homeCheckout');
-      if (!destination.value.trim()) {
-        showToast('请输入目的地');
-        destination.focus();
+  function jhy_initHomeSearch() {
+    const jhy_form = jhy_$('[data-search-form]');
+    if (!jhy_form || jhy_PAGE === 'search') return;
+    jhy_form.addEventListener('submit', jhy_event => {
+      jhy_event.preventDefault();
+      const jhy_destination = jhy_$('#homeDestination');
+      const jhy_checkin = jhy_$('#homeCheckin');
+      const jhy_checkout = jhy_$('#homeCheckout');
+      if (!jhy_destination.value.trim()) {
+        jhy_showToast('请输入目的地');
+        jhy_destination.focus();
         return;
       }
-      if (!checkin.value || !checkout.value || checkout.value <= checkin.value) {
-        showToast('请选择正确的入住与退房日期');
-        checkout.focus();
+      if (!jhy_checkin.value || !jhy_checkout.value || jhy_checkout.value <= jhy_checkin.value) {
+        jhy_showToast('请选择正确的入住与退房日期');
+        jhy_checkout.focus();
         return;
       }
-      const adults = Number($('[data-counter-value="adults"]')?.textContent || 2);
-      const children = Number($('[data-counter-value="children"]')?.textContent || 0);
-      const rooms = Number($('[data-counter-value="rooms"]')?.textContent || 1);
-      const state = {
-        destination: destination.value.trim(),
-        checkin: checkin.value,
-        checkout: checkout.value,
-        adults,
-        children,
-        rooms
+      const jhy_adults = Number(jhy_$('[data-counter-value="adults"]')?.textContent || 2);
+      const jhy_children = Number(jhy_$('[data-counter-value="children"]')?.textContent || 0);
+      const jhy_rooms = Number(jhy_$('[data-counter-value="rooms"]')?.textContent || 1);
+      const jhy_state = {
+        destination: jhy_destination.value.trim(),
+        checkin: jhy_checkin.value,
+        checkout: jhy_checkout.value,
+        adults: jhy_adults,
+        children: jhy_children,
+        rooms: jhy_rooms
       };
-      saveSearchState(state);
-      const query = new URLSearchParams({
-        destination: state.destination,
-        checkin: state.checkin,
-        checkout: state.checkout,
-        adults,
-        children,
-        rooms
+      jhy_saveSearchState(jhy_state);
+      const jhy_query = new URLSearchParams({
+        destination: jhy_state.destination,
+        checkin: jhy_state.checkin,
+        checkout: jhy_state.checkout,
+        adults: jhy_adults,
+        children: jhy_children,
+        rooms: jhy_rooms
       });
-      location.href = `search.html?${query}`;
+      location.href = `search.html?${jhy_query}`;
     });
   }
-
-  function favoriteButton(hotelId, extraClass = '') {
-    const saved = isFavorite(hotelId);
-    return `<button class="favorite ${saved ? 'is-saved' : ''} ${extraClass}" type="button" data-favorite-id="${escapeHTML(hotelId)}" aria-label="${saved ? '取消收藏酒店' : '收藏酒店'}" aria-pressed="${saved}">
-      ${icon('heart')}
+  function jhy_favoriteButton(jhy_hotelId, jhy_extraClass = '') {
+    const jhy_saved = jhy_isFavorite(jhy_hotelId);
+    return `<button class="jhy_favorite ${jhy_saved ? 'jhy_is-saved' : ''} ${jhy_prefixClasses(jhy_extraClass)}" type="button" data-favorite-id="${jhy_escapeHTML(jhy_hotelId)}" aria-label="${jhy_saved ? '取消收藏酒店' : '收藏酒店'}" aria-pressed="${jhy_saved}">
+      ${jhy_icon('heart')}
     </button>`;
   }
-
-  function stayCard(hotel) {
-    return `<li class="stay-slide">
-      <article class="stay-card">
-        <div class="stay-media">
-          <a href="hotel.html?id=${encodeURIComponent(hotel.id)}" aria-label="查看${escapeHTML(hotel.name)}">
-            <img src="${escapeHTML(hotel.image)}" alt="${escapeHTML(hotel.name)}外观" loading="lazy">
+  function jhy_stayCard(jhy_hotel) {
+    return `<li class="jhy_stay-slide">
+      <article class="jhy_stay-card">
+        <div class="jhy_stay-media">
+          <a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}" aria-label="查看${jhy_escapeHTML(jhy_hotel.name)}">
+            <img src="${jhy_escapeHTML(jhy_hotel.image)}" alt="${jhy_escapeHTML(jhy_hotel.name)}外观" loading="lazy">
           </a>
-          ${favoriteButton(hotel.id)}
-          <span class="badge media-badge">会员价</span>
+          ${jhy_favoriteButton(jhy_hotel.id)}
+          <span class="jhy_badge jhy_media-badge">会员价</span>
         </div>
-        <div class="stay-body">
-          <div class="rating-row"><span class="score">${escapeHTML(hotel.rating)}</span><span>${escapeHTML(hotel.ratingLabel)}</span></div>
-          <a href="hotel.html?id=${encodeURIComponent(hotel.id)}">
-            <h3>${escapeHTML(hotel.name)}</h3>
+        <div class="jhy_stay-body">
+          <div class="jhy_rating-row"><span class="jhy_score">${jhy_escapeHTML(jhy_hotel.rating)}</span><span>${jhy_escapeHTML(jhy_hotel.ratingLabel)}</span></div>
+          <a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}">
+            <h3>${jhy_escapeHTML(jhy_hotel.name)}</h3>
           </a>
-          <p class="stay-meta">${escapeHTML(hotel.district)} · ${escapeHTML(hotel.distance)}</p>
-          <div class="stay-tags">${hotel.tags.slice(0, 2).map((tag) => `<span class="mini-tag">${escapeHTML(tag)}</span>`).join('')}</div>
-          <div class="price-row">
-            <div><small>每晚起</small><strong class="price">¥${Number(hotel.price).toLocaleString('zh-CN')}</strong><span class="old-price">¥${Number(hotel.originalPrice).toLocaleString('zh-CN')}</span></div>
-            <a class="section-link" href="hotel.html?id=${encodeURIComponent(hotel.id)}">查看${icon('arrow')}</a>
+          <p class="jhy_stay-meta">${jhy_escapeHTML(jhy_hotel.district)} · ${jhy_escapeHTML(jhy_hotel.distance)}</p>
+          <div class="jhy_stay-tags">${jhy_hotel.tags.slice(0, 2).map(jhy_tag => `<span class="jhy_mini-tag">${jhy_escapeHTML(jhy_tag)}</span>`).join('')}</div>
+          <div class="jhy_price-row">
+            <div><small>每晚起</small><strong class="jhy_price">¥${Number(jhy_hotel.jhy_price).toLocaleString('zh-CN')}</strong><span class="jhy_old-price">¥${Number(jhy_hotel.originalPrice).toLocaleString('zh-CN')}</span></div>
+            <a class="jhy_section-link" href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}">查看${jhy_icon('arrow')}</a>
           </div>
         </div>
       </article>
     </li>`;
   }
-
-  function renderHome(hotels, destinations, reviews) {
-    const stays = $('#homeStays');
-    if (stays) {
-      stays.innerHTML = hotels.filter((hotel) => hotel.featured).slice(0, 5).map(stayCard).join('');
+  function jhy_renderHome(jhy_hotels, jhy_destinations, jhy_reviews) {
+    const jhy_stays = jhy_$('#homeStays');
+    if (jhy_stays) {
+      jhy_stays.innerHTML = jhy_hotels.filter(jhy_hotel => jhy_hotel.featured).slice(0, 5).map(jhy_stayCard).join('');
     }
-
-    const cities = $('#homeCities');
-    if (cities) {
-      cities.innerHTML = destinations.slice(0, 5).map((city) => `
-        <a class="city-card" href="search.html?destination=${encodeURIComponent(city.name)}">
-          <img src="${escapeHTML(city.image)}" alt="${escapeHTML(city.name)}目的地" loading="lazy">
-          <div class="city-copy">
-            <h3>${escapeHTML(city.name)}</h3>
-            <p>${escapeHTML(city.count)} 家住宿 · ${escapeHTML(city.tag)}</p>
+    const jhy_cities = jhy_$('#homeCities');
+    if (jhy_cities) {
+      jhy_cities.innerHTML = jhy_destinations.slice(0, 5).map(jhy_city => `
+        <a class="jhy_city-card" href="search.html?destination=${encodeURIComponent(jhy_city.name)}">
+          <img src="${jhy_escapeHTML(jhy_city.image)}" alt="${jhy_escapeHTML(jhy_city.name)}目的地" loading="lazy">
+          <div class="jhy_city-copy">
+            <h3>${jhy_escapeHTML(jhy_city.name)}</h3>
+            <p>${jhy_escapeHTML(jhy_city.count)} 家住宿 · ${jhy_escapeHTML(jhy_city.tag)}</p>
           </div>
         </a>
       `).join('');
     }
-
-    const reviewList = $('#homeReviews');
-    if (reviewList) {
-      reviewList.innerHTML = reviews.length
-        ? reviews.slice(0, 4).map((review) => `
-          <article class="review-card">
-            <div class="rating-row"><span class="score">${escapeHTML(review.score)}</span><span>${escapeHTML(review.tripType)}</span></div>
-            <blockquote>“${escapeHTML(review.content)}”</blockquote>
-            <div class="review-author">
-              <span class="review-author__avatar">${escapeHTML(review.initial)}</span>
-              <span><strong>${escapeHTML(review.name)}</strong><small>${escapeHTML(review.location)} · ${escapeHTML(formatShortDate(review.date))}</small></span>
+    const jhy_reviewList = jhy_$('#homeReviews');
+    if (jhy_reviewList) {
+      jhy_reviewList.innerHTML = jhy_reviews.length ? jhy_reviews.slice(0, 4).map(jhy_review => `
+          <article class="jhy_review-card">
+            <div class="jhy_rating-row"><span class="jhy_score">${jhy_escapeHTML(jhy_review.jhy_score)}</span><span>${jhy_escapeHTML(jhy_review.tripType)}</span></div>
+            <blockquote>“${jhy_escapeHTML(jhy_review.content)}”</blockquote>
+            <div class="jhy_review-author">
+              <span class="jhy_review-author__avatar">${jhy_escapeHTML(jhy_review.initial)}</span>
+              <span><strong>${jhy_escapeHTML(jhy_review.name)}</strong><small>${jhy_escapeHTML(jhy_review.location)} · ${jhy_escapeHTML(jhy_formatShortDate(jhy_review.date))}</small></span>
             </div>
           </article>
-        `).join('')
-        : `<article class="review-card">
-            <div class="empty-state__icon">${icon('lock', 'icon-lg')}</div>
+        `).join('') : `<article class="jhy_review-card">
+            <div class="jhy_empty-state__icon">${jhy_icon('lock', 'icon-lg')}</div>
             <h3>登录后查看住客评价</h3>
-            <p class="text-muted">完整评价和个人订单仅对登录用户开放。</p>
-            <a class="button button--blue button--small" href="login.html">立即登录</a>
+            <p class="jhy_text-muted">完整评价和个人订单仅对登录用户开放。</p>
+            <a class="jhy_button jhy_button--blue jhy_button--small" href="login.html">立即登录</a>
           </article>`;
     }
-    updateFavoriteButtons();
+    jhy_updateFavoriteButtons();
   }
-
-  function initInspiration() {
-    const copy = {
+  function jhy_initInspiration() {
+    const jhy_copy = {
       couple: '为你推荐外滩江景与西湖园林住宿。',
       family: '优先推荐亲子友好、含早餐和家庭房住宿。',
       business: '优先推荐近地铁、带行政酒廊和健身中心的住宿。'
     };
-    $$('[data-inspiration]').forEach((button) => {
-      button.addEventListener('click', () => {
-        showToast(copy[button.dataset.inspiration] || '已为你更新推荐');
-        $('#homeStays')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    jhy_$$('[data-inspiration]').forEach(jhy_button => {
+      jhy_button.addEventListener('click', () => {
+        jhy_showToast(jhy_copy[jhy_button.dataset.inspiration] || '已为你更新推荐');
+        jhy_$('#homeStays')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
       });
     });
   }
-
-  async function initHomePage() {
-    initCanvasRoute();
-    initDateInputs();
-    initGuestCounter();
-    initHomeSearch();
-    initInspiration();
+  async function jhy_initHomePage() {
+    jhy_initCanvasRoute();
+    jhy_initDateInputs();
+    jhy_initGuestCounter();
+    jhy_initHomeSearch();
+    jhy_initInspiration();
     try {
-      const data = await apiRequest('/api/home');
-      renderHome(data.hotels, data.destinations, data.reviews);
-    } catch (error) {
-      showToast(error.message);
+      const jhy_data = await jhy_apiRequest('/api/home');
+      jhy_renderHome(jhy_data.hotels, jhy_data.destinations, jhy_data.reviews);
+    } catch (jhy_error) {
+      jhy_showToast(jhy_error.message);
     }
   }
-
-  function propertyCard(hotel) {
-    return `<article class="property-card">
-      <div class="property-media">
-        <a href="hotel.html?id=${encodeURIComponent(hotel.id)}" aria-label="查看${escapeHTML(hotel.name)}">
-          <img src="${escapeHTML(hotel.image)}" alt="${escapeHTML(hotel.name)}外观" loading="lazy">
+  function jhy_propertyCard(jhy_hotel) {
+    return `<article class="jhy_property-card">
+      <div class="jhy_property-media">
+        <a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}" aria-label="查看${jhy_escapeHTML(jhy_hotel.name)}">
+          <img src="${jhy_escapeHTML(jhy_hotel.image)}" alt="${jhy_escapeHTML(jhy_hotel.name)}外观" loading="lazy">
         </a>
-        ${favoriteButton(hotel.id)}
+        ${jhy_favoriteButton(jhy_hotel.id)}
       </div>
-      <div class="property-body">
-        <p class="property-type">${escapeHTML(hotel.type)} · ${'★'.repeat(hotel.stars)}</p>
-        <div class="rating-row"><span class="score">${escapeHTML(hotel.rating)}</span><span>${escapeHTML(hotel.ratingLabel)}</span></div>
-        <a href="hotel.html?id=${encodeURIComponent(hotel.id)}"><h2>${escapeHTML(hotel.name)}</h2></a>
-        <p class="property-meta">${escapeHTML(hotel.district)} · ${escapeHTML(hotel.distance)}</p>
-        <div class="property-tags">${hotel.tags.slice(0, 2).map((tag) => `<span class="mini-tag">${escapeHTML(tag)}</span>`).join('')}</div>
-        <div class="property-bottom">
-          <div><small class="text-muted">每晚起</small><strong class="price">¥${Number(hotel.price).toLocaleString('zh-CN')}</strong></div>
-          <a class="button button--small button--secondary" href="hotel.html?id=${encodeURIComponent(hotel.id)}">查看</a>
+      <div class="jhy_property-body">
+        <p class="jhy_property-type">${jhy_escapeHTML(jhy_hotel.type)} · ${'★'.repeat(jhy_hotel.stars)}</p>
+        <div class="jhy_rating-row"><span class="jhy_score">${jhy_escapeHTML(jhy_hotel.rating)}</span><span>${jhy_escapeHTML(jhy_hotel.ratingLabel)}</span></div>
+        <a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}"><h2>${jhy_escapeHTML(jhy_hotel.name)}</h2></a>
+        <p class="jhy_property-meta">${jhy_escapeHTML(jhy_hotel.district)} · ${jhy_escapeHTML(jhy_hotel.distance)}</p>
+        <div class="jhy_property-tags">${jhy_hotel.tags.slice(0, 2).map(jhy_tag => `<span class="jhy_mini-tag">${jhy_escapeHTML(jhy_tag)}</span>`).join('')}</div>
+        <div class="jhy_property-bottom">
+          <div><small class="jhy_text-muted">每晚起</small><strong class="jhy_price">¥${Number(jhy_hotel.jhy_price).toLocaleString('zh-CN')}</strong></div>
+          <a class="jhy_button jhy_button--small jhy_button--secondary" href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}">查看</a>
         </div>
       </div>
     </article>`;
   }
-
-  async function initSearchPage() {
-    const form = $('.search-summary');
-    const propertyList = $('#propertyList');
-    const noResults = $('#noResults');
-    if (!form || !propertyList) return;
-
-    const query = new URLSearchParams(location.search);
-    const state = getSearchState();
-    const destinationInput = $('#searchDestination');
-    destinationInput.value = state.destination;
-    $('[data-search-dates]').textContent = `${formatShortDate(state.checkin)}–${formatShortDate(state.checkout)}`;
-    $('[data-guest-summary]').textContent = guestSummary(state);
-
-    let hotels = [];
-    let filter = {
-      quick: query.get('favorites') === '1' ? 'favorites' : 'all',
+  async function jhy_initSearchPage() {
+    const jhy_form = jhy_$('.jhy_search-summary');
+    const jhy_propertyList = jhy_$('#propertyList');
+    const jhy_noResults = jhy_$('#noResults');
+    if (!jhy_form || !jhy_propertyList) return;
+    const jhy_query = new URLSearchParams(location.search);
+    const jhy_state = jhy_getSearchState();
+    const jhy_destinationInput = jhy_$('#searchDestination');
+    jhy_destinationInput.value = jhy_state.destination;
+    jhy_$('[data-search-dates]').textContent = `${jhy_formatShortDate(jhy_state.checkin)}–${jhy_formatShortDate(jhy_state.checkout)}`;
+    jhy_$('[data-guest-summary]').textContent = jhy_guestSummary(jhy_state);
+    let jhy_hotels = [];
+    let jhy_filter = {
+      quick: jhy_query.get('favorites') === '1' ? 'favorites' : 'all',
       maxPrice: 1000,
       types: new Set(),
       rating: 0,
       sort: 'recommended'
     };
-    let applied = { ...filter, types: new Set() };
-
-    if (filter.quick === 'favorites') {
-      $$('[data-quick-filter]').forEach((chip) => chip.classList.toggle('is-active', chip.dataset.quickFilter === 'favorites'));
+    let jhy_applied = {
+      ...jhy_filter,
+      types: new Set()
+    };
+    if (jhy_filter.quick === 'favorites') {
+      jhy_$$('[data-quick-filter]').forEach(jhy_chip => jhy_chip.classList.toggle('jhy_is-active', jhy_chip.dataset.quickFilter === 'favorites'));
     }
-
-    function applyFilterState(source) {
-      applied = {
-        quick: source.quick,
-        maxPrice: Number(source.maxPrice),
-        types: new Set(source.types),
-        rating: Number(source.rating),
-        sort: source.sort
+    function jhy_applyFilterState(jhy_source) {
+      jhy_applied = {
+        quick: jhy_source.quick,
+        maxPrice: Number(jhy_source.maxPrice),
+        types: new Set(jhy_source.types),
+        rating: Number(jhy_source.rating),
+        sort: jhy_source.sort
       };
     }
-    applyFilterState(filter);
-
-    function matchesQuick(hotel, quick) {
-      if (quick === 'favorites') return isFavorite(hotel.id);
-      if (quick === 'free') return hotel.tags.includes('免费取消');
-      if (quick === 'breakfast') return hotel.tags.some((tag) => tag.includes('早餐')) || hotel.rooms.some((room) => room.breakfast.includes('含'));
-      if (quick === 'family') return hotel.tags.some((tag) => tag.includes('亲子')) || hotel.amenities.includes('家庭房');
+    jhy_applyFilterState(jhy_filter);
+    function jhy_matchesQuick(jhy_hotel, jhy_quick) {
+      if (jhy_quick === 'favorites') return jhy_isFavorite(jhy_hotel.id);
+      if (jhy_quick === 'free') return jhy_hotel.tags.includes('免费取消');
+      if (jhy_quick === 'breakfast') return jhy_hotel.tags.some(jhy_tag => jhy_tag.includes('早餐')) || jhy_hotel.rooms.some(jhy_room => jhy_room.breakfast.includes('含'));
+      if (jhy_quick === 'family') return jhy_hotel.tags.some(jhy_tag => jhy_tag.includes('亲子')) || jhy_hotel.amenities.includes('家庭房');
       return true;
     }
-
-    function renderResults() {
-      const destination = destinationInput.value.trim();
-      let results = hotels.filter((hotel) => {
-        const inDestination = hotel.city.includes(destination) || hotel.name.includes(destination) || hotel.district.includes(destination);
-        return inDestination &&
-          matchesQuick(hotel, applied.quick) &&
-          hotel.price <= applied.maxPrice &&
-          (!applied.types.size || applied.types.has(hotel.type)) &&
-          hotel.rating >= applied.rating;
+    function jhy_renderResults() {
+      const jhy_destination = jhy_destinationInput.value.trim();
+      let jhy_results = jhy_hotels.filter(jhy_hotel => {
+        const jhy_inDestination = jhy_hotel.city.includes(jhy_destination) || jhy_hotel.name.includes(jhy_destination) || jhy_hotel.district.includes(jhy_destination);
+        return jhy_inDestination && jhy_matchesQuick(jhy_hotel, jhy_applied.quick) && jhy_hotel.jhy_price <= jhy_applied.maxPrice && (!jhy_applied.types.size || jhy_applied.types.has(jhy_hotel.type)) && jhy_hotel.rating >= jhy_applied.rating;
       });
-
-      if (applied.sort === 'price-asc') results.sort((a, b) => a.price - b.price);
-      else if (applied.sort === 'rating-desc') results.sort((a, b) => b.rating - a.rating);
-      else results.sort((a, b) => Number(b.featured) - Number(a.featured) || b.rating - a.rating);
-
-      const cityTitle = destination || '附近';
-      $('#searchCityTitle').textContent = cityTitle;
-      $('.results-head h1').textContent = `${cityTitle}住宿`;
-      $('[data-result-count]').textContent = `找到 ${results.length} 家住宿 · ${formatShortDate(state.checkin)}–${formatShortDate(state.checkout)}`;
-      propertyList.innerHTML = results.map(propertyCard).join('');
-      noResults.classList.toggle('is-visible', results.length === 0);
-      updateFavoriteButtons();
+      if (jhy_applied.sort === 'price-asc') jhy_results.sort((jhy_a, jhy_b) => jhy_a.jhy_price - jhy_b.jhy_price);else if (jhy_applied.sort === 'rating-desc') jhy_results.sort((jhy_a, jhy_b) => jhy_b.rating - jhy_a.rating);else jhy_results.sort((jhy_a, jhy_b) => Number(jhy_b.featured) - Number(jhy_a.featured) || jhy_b.rating - jhy_a.rating);
+      const jhy_cityTitle = jhy_destination || '附近';
+      jhy_$('#searchCityTitle').textContent = jhy_cityTitle;
+      jhy_$('.jhy_results-head h1').textContent = `${jhy_cityTitle}住宿`;
+      jhy_$('[data-result-count]').textContent = `找到 ${jhy_results.length} 家住宿 · ${jhy_formatShortDate(jhy_state.checkin)}–${jhy_formatShortDate(jhy_state.checkout)}`;
+      jhy_propertyList.innerHTML = jhy_results.map(jhy_propertyCard).join('');
+      jhy_noResults.classList.toggle('jhy_is-visible', jhy_results.length === 0);
+      jhy_updateFavoriteButtons();
     }
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!destinationInput.value.trim()) {
-        showToast('请输入目的地');
-        destinationInput.focus();
+    jhy_form.addEventListener('submit', jhy_event => {
+      jhy_event.preventDefault();
+      if (!jhy_destinationInput.value.trim()) {
+        jhy_showToast('请输入目的地');
+        jhy_destinationInput.focus();
         return;
       }
-      state.destination = destinationInput.value.trim();
-      saveSearchState(state);
-      renderResults();
+      jhy_state.destination = jhy_destinationInput.value.trim();
+      jhy_saveSearchState(jhy_state);
+      jhy_renderResults();
     });
-
-    $$('[data-quick-filter]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        $$('[data-quick-filter]').forEach((item) => {
-          item.classList.toggle('is-active', item === chip);
-          item.setAttribute('aria-pressed', String(item === chip));
+    jhy_$$('[data-quick-filter]').forEach(jhy_chip => {
+      jhy_chip.addEventListener('click', () => {
+        jhy_$$('[data-quick-filter]').forEach(jhy_item => {
+          jhy_item.classList.toggle('jhy_is-active', jhy_item === jhy_chip);
+          jhy_item.setAttribute('aria-pressed', String(jhy_item === jhy_chip));
         });
-        applied.quick = chip.dataset.quickFilter;
-        renderResults();
+        jhy_applied.quick = jhy_chip.dataset.quickFilter;
+        jhy_renderResults();
       });
     });
-
-    $('#sortSelect').addEventListener('change', (event) => {
-      applied.sort = event.target.value;
-      renderResults();
+    jhy_$('#sortSelect').addEventListener('change', jhy_event => {
+      jhy_applied.sort = jhy_event.target.value;
+      jhy_renderResults();
     });
-
-    const backdrop = $('#filterBackdrop');
-    const priceRange = $('#priceRange');
-    const openFilters = () => {
-      backdrop.classList.add('is-open');
-      document.body.classList.add('is-locked');
-      $('#filterClose').focus();
+    const jhy_backdrop = jhy_$('#filterBackdrop');
+    const jhy_priceRange = jhy_$('#priceRange');
+    const jhy_openFilters = () => {
+      jhy_backdrop.classList.add('jhy_is-open');
+      document.body.classList.add('jhy_is-locked');
+      jhy_$('#filterClose').focus();
     };
-    const closeFilters = () => {
-      backdrop.classList.remove('is-open');
-      document.body.classList.remove('is-locked');
-      $('#filterToggle').focus();
+    const jhy_closeFilters = () => {
+      jhy_backdrop.classList.remove('jhy_is-open');
+      document.body.classList.remove('jhy_is-locked');
+      jhy_$('#filterToggle').focus();
     };
-
-    $('#filterToggle').addEventListener('click', openFilters);
-    $('#filterClose').addEventListener('click', closeFilters);
-    backdrop.addEventListener('click', (event) => {
-      if (event.target === backdrop) closeFilters();
+    jhy_$('#filterToggle').addEventListener('click', jhy_openFilters);
+    jhy_$('#filterClose').addEventListener('click', jhy_closeFilters);
+    jhy_backdrop.addEventListener('click', jhy_event => {
+      if (jhy_event.target === jhy_backdrop) jhy_closeFilters();
     });
-    priceRange.addEventListener('input', () => {
-      $('#priceValue').textContent = `¥${Number(priceRange.value).toLocaleString('zh-CN')}`;
+    jhy_priceRange.addEventListener('input', () => {
+      jhy_$('#priceValue').textContent = `¥${Number(jhy_priceRange.value).toLocaleString('zh-CN')}`;
     });
-    $('#applyFilters').addEventListener('click', () => {
-      applied.maxPrice = Number(priceRange.value);
-      applied.types = new Set($$('input[name="type"]:checked').map((input) => input.value));
-      applied.rating = Number($('input[name="rating"]:checked')?.value || 0);
-      closeFilters();
-      renderResults();
+    jhy_$('#applyFilters').addEventListener('click', () => {
+      jhy_applied.maxPrice = Number(jhy_priceRange.value);
+      jhy_applied.types = new Set(jhy_$$('input[name="type"]:checked').map(jhy_input => jhy_input.value));
+      jhy_applied.rating = Number(jhy_$('input[name="rating"]:checked')?.value || 0);
+      jhy_closeFilters();
+      jhy_renderResults();
     });
-    $('#clearSheetFilters').addEventListener('click', () => {
-      priceRange.value = 1000;
-      $('#priceValue').textContent = '¥1,000';
-      $$('input[name="type"]').forEach((input) => { input.checked = false; });
-      $('input[name="rating"][value="0"]').checked = true;
+    jhy_$('#clearSheetFilters').addEventListener('click', () => {
+      jhy_priceRange.value = 1000;
+      jhy_$('#priceValue').textContent = '¥1,000';
+      jhy_$$('input[name="type"]').forEach(jhy_input => {
+        jhy_input.checked = false;
+      });
+      jhy_$('input[name="rating"][value="0"]').checked = true;
     });
-    $('#resetFilters').addEventListener('click', () => {
-      applied = { quick: 'all', maxPrice: 1000, types: new Set(), rating: 0, sort: 'recommended' };
-      $$('[data-quick-filter]').forEach((chip) => chip.classList.toggle('is-active', chip.dataset.quickFilter === 'all'));
-      $('#sortSelect').value = 'recommended';
-      renderResults();
+    jhy_$('#resetFilters').addEventListener('click', () => {
+      jhy_applied = {
+        quick: 'all',
+        maxPrice: 1000,
+        types: new Set(),
+        rating: 0,
+        sort: 'recommended'
+      };
+      jhy_$$('[data-quick-filter]').forEach(jhy_chip => jhy_chip.classList.toggle('jhy_is-active', jhy_chip.dataset.quickFilter === 'all'));
+      jhy_$('#sortSelect').value = 'recommended';
+      jhy_renderResults();
     });
-    $('#mapToggle').addEventListener('click', () => showToast('地图功能为课程演示入口，正式发布时可接入地图服务'));
-
+    jhy_$('#mapToggle').addEventListener('click', () => jhy_showToast('地图功能为课程演示入口，正式发布时可接入地图服务'));
     try {
-      hotels = await apiRequest('/api/hotels');
-      renderResults();
-    } catch (error) {
-      propertyList.innerHTML = '';
-      showToast(error.message);
+      jhy_hotels = await jhy_apiRequest('/api/hotels');
+      jhy_renderResults();
+    } catch (jhy_error) {
+      jhy_propertyList.innerHTML = '';
+      jhy_showToast(jhy_error.message);
     }
   }
-
-  function amenityIcon(name) {
-    if (/Wi-Fi/i.test(name)) return 'wifi';
-    if (/早餐|餐厅|茶室/.test(name)) return 'coffee';
-    if (/停车/.test(name)) return 'parking';
-    if (/泳池|健身/.test(name)) return 'compass';
+  function jhy_amenityIcon(jhy_name) {
+    if (/Wi-Fi/i.test(jhy_name)) return 'wifi';
+    if (/早餐|餐厅|茶室/.test(jhy_name)) return 'coffee';
+    if (/停车/.test(jhy_name)) return 'parking';
+    if (/泳池|健身/.test(jhy_name)) return 'compass';
     return 'check';
   }
-
-  async function loadHotelReviews(hotelId) {
-    const list = $('#hotelReviewList');
-    const writeButton = $('#toggleReviewForm');
-    const form = $('#hotelReviewForm');
-    const hint = $('#reviewLoginHint');
-    if (!list) return;
-    if (!authToken()) {
-      list.innerHTML = `<div class="empty-state">
-        <div class="empty-state__icon">${icon('lock', 'icon-lg')}</div>
+  async function jhy_loadHotelReviews(jhy_hotelId) {
+    const jhy_list = jhy_$('#hotelReviewList');
+    const jhy_writeButton = jhy_$('#toggleReviewForm');
+    const jhy_form = jhy_$('#hotelReviewForm');
+    const jhy_hint = jhy_$('#reviewLoginHint');
+    if (!jhy_list) return;
+    if (!jhy_authToken()) {
+      jhy_list.innerHTML = `<div class="jhy_empty-state">
+        <div class="jhy_empty-state__icon">${jhy_icon('lock', 'icon-lg')}</div>
         <h3>登录后查看评价</h3>
         <p>住客评价和订单记录属于登录可见内容。</p>
-        <a class="button button--blue button--small" href="login.html">立即登录</a>
+        <a class="jhy_button jhy_button--blue jhy_button--small" href="login.html">立即登录</a>
       </div>`;
-      if (writeButton) writeButton.hidden = true;
-      if (form) form.hidden = true;
-      if (hint) hint.textContent = '登录后可查看完整评价并发布入住体验。';
+      if (jhy_writeButton) jhy_writeButton.hidden = true;
+      if (jhy_form) jhy_form.hidden = true;
+      if (jhy_hint) jhy_hint.textContent = '登录后可查看完整评价并发布入住体验。';
       return;
     }
     try {
-      const reviews = await apiRequest(`/api/reviews?hotelId=${encodeURIComponent(hotelId)}`);
-      list.innerHTML = reviews.length
-        ? reviews.map((review) => `<article class="admin-entity-card">
-            <div class="admin-entity-card__top">
-              <div><h3>${escapeHTML(review.name)}</h3><p>${escapeHTML(review.tripType)} · ${escapeHTML(formatShortDate(review.date))}</p></div>
-              <span class="score">${escapeHTML(review.score)}</span>
+      const jhy_reviews = await jhy_apiRequest(`/api/reviews?hotelId=${encodeURIComponent(jhy_hotelId)}`);
+      jhy_list.innerHTML = jhy_reviews.length ? jhy_reviews.map(jhy_review => `<article class="jhy_admin-entity-card">
+            <div class="jhy_admin-entity-card__top">
+              <div><h3>${jhy_escapeHTML(jhy_review.name)}</h3><p>${jhy_escapeHTML(jhy_review.tripType)} · ${jhy_escapeHTML(jhy_formatShortDate(jhy_review.date))}</p></div>
+              <span class="jhy_score">${jhy_escapeHTML(jhy_review.jhy_score)}</span>
             </div>
-            <p>${escapeHTML(review.content)}</p>
-          </article>`).join('')
-        : `<p class="field-help">这家酒店还没有评价，登录用户可发布第一条评价。</p>`;
-      if (writeButton) writeButton.hidden = false;
-      if (hint) hint.textContent = '已登录，可查看或发布评价。';
-    } catch (error) {
-      if (error.status === 401) clearAuth();
-      list.innerHTML = `<p class="field-help">${escapeHTML(error.message)}</p>`;
-      if (writeButton) writeButton.hidden = true;
-      if (form) form.hidden = true;
+            <p>${jhy_escapeHTML(jhy_review.content)}</p>
+          </article>`).join('') : `<p class="jhy_field-help">这家酒店还没有评价，登录用户可发布第一条评价。</p>`;
+      if (jhy_writeButton) jhy_writeButton.hidden = false;
+      if (jhy_hint) jhy_hint.textContent = '已登录，可查看或发布评价。';
+    } catch (jhy_error) {
+      if (jhy_error.status === 401) jhy_clearAuth();
+      jhy_list.innerHTML = `<p class="jhy_field-help">${jhy_escapeHTML(jhy_error.message)}</p>`;
+      if (jhy_writeButton) jhy_writeButton.hidden = true;
+      if (jhy_form) jhy_form.hidden = true;
     }
   }
-
-  async function initHotelPage() {
-    const query = new URLSearchParams(location.search);
-    const hotelId = query.get('id') || 'waitan-cloud';
+  async function jhy_initHotelPage() {
+    const jhy_query = new URLSearchParams(location.search);
+    const jhy_hotelId = jhy_query.get('id') || 'waitan-cloud';
     try {
-      const hotel = await apiRequest(`/api/hotels/${encodeURIComponent(hotelId)}`);
-      document.title = `${hotel.name} | JHY 24001011116`;
-
-      const gallery = $('#galleryTrack');
-      gallery.innerHTML = hotel.gallery.map((image, index) =>
-        `<div class="gallery-slide"><img src="${escapeHTML(image)}" alt="${escapeHTML(hotel.name)}图片 ${index + 1}" ${index ? 'loading="lazy"' : ''}></div>`
-      ).join('');
-      gallery.addEventListener('scroll', () => {
-        const index = Math.round(gallery.scrollLeft / gallery.clientWidth);
-        $('#galleryCounter').textContent = `${Math.min(hotel.gallery.length, index + 1)} / ${hotel.gallery.length}`;
-      }, { passive: true });
-
-      $('#hotelName').textContent = hotel.name;
-      $('#hotelLocation').textContent = `${hotel.city} · ${hotel.district} · ${hotel.distance}`;
-      $('#hotelDescription').textContent = hotel.description;
-      $('#hotelScore').textContent = hotel.rating;
-      $('#hotelRatingLabel').textContent = hotel.ratingLabel;
-      $('#hotelReviews').textContent = `${hotel.reviewCount.toLocaleString('zh-CN')} 条住客评价`;
-      $('#hotelDistance').textContent = `${hotel.distance} · ${hotel.district}`;
-      document.querySelector('.gallery-slide')?.classList.remove('skeleton');
-
-      $('#hotelAmenities').innerHTML = hotel.amenities.map((amenity) =>
-        `<div class="amenity">${icon(amenityIcon(amenity))}<span>${escapeHTML(amenity)}</span></div>`
-      ).join('');
-
-      let selectedRoom = hotel.rooms[0];
-      const renderRooms = () => {
-        $('#roomList').innerHTML = hotel.rooms.map((room) => `
-          <article class="room-card ${selectedRoom?.id === room.id ? 'is-selected' : ''}" data-room-id="${escapeHTML(room.id)}">
-            <div class="room-card__top">
-              <div><h3>${escapeHTML(room.name)}</h3><p>${escapeHTML(room.beds)} · ${escapeHTML(room.size)} · ${escapeHTML(room.breakfast)}</p></div>
-              <span class="room-left">仅剩 ${room.left} 间</span>
+      const jhy_hotel = await jhy_apiRequest(`/api/hotels/${encodeURIComponent(jhy_hotelId)}`);
+      document.title = `${jhy_hotel.name} | JHY 24001011116`;
+      const jhy_gallery = jhy_$('#galleryTrack');
+      jhy_gallery.innerHTML = jhy_hotel.jhy_gallery.map((jhy_image, jhy_index) => `<div class="jhy_gallery-slide"><img src="${jhy_escapeHTML(jhy_image)}" alt="${jhy_escapeHTML(jhy_hotel.name)}图片 ${jhy_index + 1}" ${jhy_index ? 'loading="lazy"' : ''}></div>`).join('');
+      jhy_gallery.addEventListener('scroll', () => {
+        const jhy_index = Math.round(jhy_gallery.scrollLeft / jhy_gallery.clientWidth);
+        jhy_$('#galleryCounter').textContent = `${Math.min(jhy_hotel.jhy_gallery.length, jhy_index + 1)} / ${jhy_hotel.jhy_gallery.length}`;
+      }, {
+        passive: true
+      });
+      jhy_$('#hotelName').textContent = jhy_hotel.name;
+      jhy_$('#hotelLocation').textContent = `${jhy_hotel.city} · ${jhy_hotel.district} · ${jhy_hotel.distance}`;
+      jhy_$('#hotelDescription').textContent = jhy_hotel.description;
+      jhy_$('#hotelScore').textContent = jhy_hotel.rating;
+      jhy_$('#hotelRatingLabel').textContent = jhy_hotel.ratingLabel;
+      jhy_$('#hotelReviews').textContent = `${jhy_hotel.reviewCount.toLocaleString('zh-CN')} 条住客评价`;
+      jhy_$('#hotelDistance').textContent = `${jhy_hotel.distance} · ${jhy_hotel.district}`;
+      document.querySelector('.jhy_gallery-slide')?.classList.remove('jhy_skeleton');
+      jhy_$('#hotelAmenities').innerHTML = jhy_hotel.amenities.map(jhy_amenity => `<div class="jhy_amenity">${jhy_icon(jhy_amenityIcon(jhy_amenity))}<span>${jhy_escapeHTML(jhy_amenity)}</span></div>`).join('');
+      let jhy_selectedRoom = jhy_hotel.rooms[0];
+      const jhy_renderRooms = () => {
+        jhy_$('#roomList').innerHTML = jhy_hotel.rooms.map(jhy_room => `
+          <article class="jhy_room-card ${jhy_selectedRoom?.id === jhy_room.id ? 'jhy_is-selected' : ''}" data-room-id="${jhy_escapeHTML(jhy_room.id)}">
+            <div class="jhy_room-card__top">
+              <div><h3>${jhy_escapeHTML(jhy_room.name)}</h3><p>${jhy_escapeHTML(jhy_room.beds)} · ${jhy_escapeHTML(jhy_room.size)} · ${jhy_escapeHTML(jhy_room.breakfast)}</p></div>
+              <span class="jhy_room-left">仅剩 ${jhy_room.left} 间</span>
             </div>
-            <div class="room-card__bottom">
-              <div><small class="text-muted">每晚含税费</small><strong class="price">¥${Number(room.price).toLocaleString('zh-CN')}</strong></div>
-              <button class="room-select" type="button" data-select-room="${escapeHTML(room.id)}">${selectedRoom?.id === room.id ? '已选择' : '选择'}</button>
+            <div class="jhy_room-card__bottom">
+              <div><small class="jhy_text-muted">每晚含税费</small><strong class="jhy_price">¥${Number(jhy_room.jhy_price).toLocaleString('zh-CN')}</strong></div>
+              <button class="jhy_room-select" type="button" data-select-room="${jhy_escapeHTML(jhy_room.id)}">${jhy_selectedRoom?.id === jhy_room.id ? '已选择' : '选择'}</button>
             </div>
           </article>
         `).join('');
-        $('#selectedRoomPrice').textContent = `¥${Number(selectedRoom.price).toLocaleString('zh-CN')}`;
+        jhy_$('#selectedRoomPrice').textContent = `¥${Number(jhy_selectedRoom.jhy_price).toLocaleString('zh-CN')}`;
       };
-      renderRooms();
-
-      $('#roomList').addEventListener('click', (event) => {
-        const button = event.target.closest('[data-select-room]');
-        if (!button) return;
-        selectedRoom = hotel.rooms.find((room) => room.id === button.dataset.selectRoom) || hotel.rooms[0];
-        renderRooms();
+      jhy_renderRooms();
+      jhy_$('#roomList').addEventListener('click', jhy_event => {
+        const jhy_button = jhy_event.target.closest('[data-select-room]');
+        if (!jhy_button) return;
+        jhy_selectedRoom = jhy_hotel.rooms.find(jhy_room => jhy_room.id === jhy_button.dataset.selectRoom) || jhy_hotel.rooms[0];
+        jhy_renderRooms();
       });
-
-      const reviewButton = $('#toggleReviewForm');
-      const reviewForm = $('#hotelReviewForm');
-      reviewButton?.addEventListener('click', () => {
-        reviewForm.hidden = !reviewForm.hidden;
-        if (!reviewForm.hidden) {
-          reviewButton.textContent = '收起评价表单';
-          $('#reviewScore').focus();
+      const jhy_reviewButton = jhy_$('#toggleReviewForm');
+      const jhy_reviewForm = jhy_$('#hotelReviewForm');
+      jhy_reviewButton?.addEventListener('click', () => {
+        jhy_reviewForm.hidden = !jhy_reviewForm.hidden;
+        if (!jhy_reviewForm.hidden) {
+          jhy_reviewButton.textContent = '收起评价表单';
+          jhy_$('#reviewScore').focus();
         } else {
-          reviewButton.textContent = '写评价';
+          jhy_reviewButton.textContent = '写评价';
         }
       });
-      reviewForm?.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        clearFormMessage($('#reviewMessage'));
-        const score = Number($('#reviewScore').value);
-        const content = $('#reviewContent').value.trim();
-        if (!Number.isFinite(score) || score < 1 || score > 10 || content.length < 5) {
-          setFormMessage($('#reviewMessage'), '请填写有效评分和至少 5 个字符的评价。');
+      jhy_reviewForm?.addEventListener('submit', async jhy_event => {
+        jhy_event.preventDefault();
+        jhy_clearFormMessage(jhy_$('#reviewMessage'));
+        const jhy_score = Number(jhy_$('#reviewScore').value);
+        const jhy_content = jhy_$('#reviewContent').value.trim();
+        if (!Number.isFinite(jhy_score) || jhy_score < 1 || jhy_score > 10 || jhy_content.length < 5) {
+          jhy_setFormMessage(jhy_$('#reviewMessage'), '请填写有效评分和至少 5 个字符的评价。');
           return;
         }
         try {
-          await apiRequest('/api/reviews', {
+          await jhy_apiRequest('/api/reviews', {
             method: 'POST',
             body: {
-              hotelId: hotel.id,
-              score,
-              content,
-              tripType: $('#reviewTripType').value
+              hotelId: jhy_hotel.id,
+              score: jhy_score,
+              content: jhy_content,
+              tripType: jhy_$('#reviewTripType').value
             }
           });
-          reviewForm.reset();
-          reviewForm.hidden = true;
-          reviewButton.textContent = '写评价';
-          showToast('评价已发布');
-          await loadHotelReviews(hotel.id);
-        } catch (error) {
-          setFormMessage($('#reviewMessage'), error.message);
+          jhy_reviewForm.reset();
+          jhy_reviewForm.hidden = true;
+          jhy_reviewButton.textContent = '写评价';
+          jhy_showToast('评价已发布');
+          await jhy_loadHotelReviews(jhy_hotel.id);
+        } catch (jhy_error) {
+          jhy_setFormMessage(jhy_$('#reviewMessage'), jhy_error.message);
         }
       });
-
-      const favorite = $('[data-favorite-button]');
-      favorite.dataset.favoriteId = hotel.id;
-      updateFavoriteButtons();
-      await loadHotelReviews(hotel.id);
-
-      $('#reserveButton').addEventListener('click', () => {
-        const search = getSearchState();
-        const params = new URLSearchParams({ id: hotel.id, room: selectedRoom.id, checkin: search.checkin, checkout: search.checkout });
-        location.href = `booking.html?${params}`;
+      const jhy_favorite = jhy_$('[data-favorite-button]');
+      jhy_favorite.dataset.favoriteId = jhy_hotel.id;
+      jhy_updateFavoriteButtons();
+      await jhy_loadHotelReviews(jhy_hotel.id);
+      jhy_$('#reserveButton').addEventListener('click', () => {
+        const jhy_search = jhy_getSearchState();
+        const jhy_params = new URLSearchParams({
+          id: jhy_hotel.id,
+          room: jhy_selectedRoom.id,
+          checkin: jhy_search.checkin,
+          checkout: jhy_search.checkout
+        });
+        location.href = `booking.html?${jhy_params}`;
       });
-    } catch (error) {
-      showToast(error.message);
+    } catch (jhy_error) {
+      jhy_showToast(jhy_error.message);
     }
   }
-
-  function renderBookingSummary(hotel, room, state) {
-    const nights = nightsBetween(state.checkin, state.checkout);
-    const subtotal = Number(room.price) * nights;
-    const fees = Math.round(subtotal * .12);
-    const discount = Math.round(subtotal * .05);
-    const total = subtotal + fees - discount;
-    $('#summaryImage').src = hotel.image;
-    $('#summaryImage').alt = `${hotel.name}外观`;
-    $('#summaryTitle').textContent = hotel.name;
-    $('#summaryRoom').textContent = room.name;
-    $('#summaryDates').textContent = `${formatShortDate(state.checkin)}–${formatShortDate(state.checkout)} · ${nights} 晚 · ${guestSummary(state)}`;
-    $('#roomSubtotal').textContent = `¥${subtotal.toLocaleString('zh-CN')}`;
-    $('#feesTotal').textContent = `¥${fees.toLocaleString('zh-CN')}`;
-    $('#discountTotal').textContent = `−¥${discount.toLocaleString('zh-CN')}`;
-    $('#bookingTotal').textContent = `¥${total.toLocaleString('zh-CN')}`;
-    return { nights, subtotal, fees, discount, total };
+  function jhy_renderBookingSummary(jhy_hotel, jhy_room, jhy_state) {
+    const jhy_nights = jhy_nightsBetween(jhy_state.checkin, jhy_state.checkout);
+    const jhy_subtotal = Number(jhy_room.jhy_price) * jhy_nights;
+    const jhy_fees = Math.round(jhy_subtotal * .12);
+    const jhy_discount = Math.round(jhy_subtotal * .05);
+    const jhy_total = jhy_subtotal + jhy_fees - jhy_discount;
+    jhy_$('#summaryImage').src = jhy_hotel.image;
+    jhy_$('#summaryImage').alt = `${jhy_hotel.name}外观`;
+    jhy_$('#summaryTitle').textContent = jhy_hotel.name;
+    jhy_$('#summaryRoom').textContent = jhy_room.name;
+    jhy_$('#summaryDates').textContent = `${jhy_formatShortDate(jhy_state.checkin)}–${jhy_formatShortDate(jhy_state.checkout)} · ${jhy_nights} 晚 · ${jhy_guestSummary(jhy_state)}`;
+    jhy_$('#roomSubtotal').textContent = `¥${jhy_subtotal.toLocaleString('zh-CN')}`;
+    jhy_$('#feesTotal').textContent = `¥${jhy_fees.toLocaleString('zh-CN')}`;
+    jhy_$('#discountTotal').textContent = `−¥${jhy_discount.toLocaleString('zh-CN')}`;
+    jhy_$('#bookingTotal').textContent = `¥${jhy_total.toLocaleString('zh-CN')}`;
+    return {
+      nights: jhy_nights,
+      subtotal: jhy_subtotal,
+      fees: jhy_fees,
+      discount: jhy_discount,
+      total: jhy_total
+    };
   }
-
-  async function initBookingPage() {
-    const form = $('#bookingForm');
-    if (!form) return;
-    const query = new URLSearchParams(location.search);
-    const hotelId = query.get('id') || 'waitan-cloud';
-    const state = getSearchState();
-    state.checkin = query.get('checkin') || state.checkin;
-    state.checkout = query.get('checkout') || state.checkout;
-    let activeHotel;
-    let activeRoom;
-    let totals;
-
+  async function jhy_initBookingPage() {
+    const jhy_form = jhy_$('#bookingForm');
+    if (!jhy_form) return;
+    const jhy_query = new URLSearchParams(location.search);
+    const jhy_hotelId = jhy_query.get('id') || 'waitan-cloud';
+    const jhy_state = jhy_getSearchState();
+    jhy_state.checkin = jhy_query.get('checkin') || jhy_state.checkin;
+    jhy_state.checkout = jhy_query.get('checkout') || jhy_state.checkout;
+    let jhy_activeHotel;
+    let jhy_activeRoom;
+    let jhy_totals;
     try {
-      activeHotel = await apiRequest(`/api/hotels/${encodeURIComponent(hotelId)}`);
-      activeRoom = activeHotel.rooms.find((room) => room.id === query.get('room')) || activeHotel.rooms[0];
-      totals = renderBookingSummary(activeHotel, activeRoom, state);
-    } catch (error) {
-      showToast(error.message);
+      jhy_activeHotel = await jhy_apiRequest(`/api/hotels/${encodeURIComponent(jhy_hotelId)}`);
+      jhy_activeRoom = jhy_activeHotel.rooms.find(jhy_room => jhy_room.id === jhy_query.get('room')) || jhy_activeHotel.rooms[0];
+      jhy_totals = jhy_renderBookingSummary(jhy_activeHotel, jhy_activeRoom, jhy_state);
+    } catch (jhy_error) {
+      jhy_showToast(jhy_error.message);
       return;
     }
-
-    const auth = getAuth();
-    if (auth?.user?.name) $('#guestName').value = auth.user.name;
-    if (auth?.user?.email) $('#guestEmail').value = auth.user.email;
-    if (auth?.user?.phone) $('#guestPhone').value = auth.user.phone;
-
-    const request = $('#specialRequest');
-    request.addEventListener('input', () => {
-      $('[data-request-count]').textContent = String(request.value.length);
+    const jhy_auth = jhy_getAuth();
+    if (jhy_auth?.user?.name) jhy_$('#guestName').value = jhy_auth.user.name;
+    if (jhy_auth?.user?.email) jhy_$('#guestEmail').value = jhy_auth.user.email;
+    if (jhy_auth?.user?.phone) jhy_$('#guestPhone').value = jhy_auth.user.phone;
+    const jhy_request = jhy_$('#specialRequest');
+    jhy_request.addEventListener('input', () => {
+      jhy_$('[data-request-count]').textContent = String(jhy_request.value.length);
     });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      clearFormMessage($('#bookingMessage'));
-      const name = $('#guestName').value.trim();
-      const email = $('#guestEmail').value.trim();
-      const phone = $('#guestPhone').value.trim();
-      const validName = setFieldError('guestName', name.length < 2 || name.length > 20);
-      const validEmail = setFieldError('guestEmail', !validateEmail(email));
-      const validPhone = setFieldError('guestPhone', !validatePhone(phone));
-      const validTerms = setFieldError('bookingTerms', !$('#bookingTerms').checked);
-      if (!validName || !validEmail || !validPhone || !validTerms) {
-        setFormMessage($('#bookingMessage'), '请检查标红的必填信息后再提交。');
-        form.querySelector('.is-invalid')?.focus();
+    jhy_form.addEventListener('submit', async jhy_event => {
+      jhy_event.preventDefault();
+      jhy_clearFormMessage(jhy_$('#bookingMessage'));
+      const jhy_name = jhy_$('#guestName').value.trim();
+      const jhy_email = jhy_$('#guestEmail').value.trim();
+      const jhy_phone = jhy_$('#guestPhone').value.trim();
+      const jhy_validName = jhy_setFieldError('guestName', jhy_name.length < 2 || jhy_name.length > 20);
+      const jhy_validEmail = jhy_setFieldError('guestEmail', !jhy_validateEmail(jhy_email));
+      const jhy_validPhone = jhy_setFieldError('guestPhone', !jhy_validatePhone(jhy_phone));
+      const jhy_validTerms = jhy_setFieldError('bookingTerms', !jhy_$('#bookingTerms').checked);
+      if (!jhy_validName || !jhy_validEmail || !jhy_validPhone || !jhy_validTerms) {
+        jhy_setFormMessage(jhy_$('#bookingMessage'), '请检查标红的必填信息后再提交。');
+        jhy_form.querySelector('.jhy_is-invalid')?.focus();
         return;
       }
-
-      const orderInput = {
-        hotelId: activeHotel.id,
-        roomId: activeRoom.id,
-        checkin: state.checkin,
-        checkout: state.checkout,
-        guests: Number(state.adults || 2) + Number(state.children || 0),
-        guestName: name,
-        email,
-        phone,
-        arrivalTime: $('#arrivalTime').value,
-        specialRequest: request.value.trim()
+      const jhy_orderInput = {
+        hotelId: jhy_activeHotel.id,
+        roomId: jhy_activeRoom.id,
+        checkin: jhy_state.checkin,
+        checkout: jhy_state.checkout,
+        guests: Number(jhy_state.adults || 2) + Number(jhy_state.children || 0),
+        guestName: jhy_name,
+        email: jhy_email,
+        phone: jhy_phone,
+        arrivalTime: jhy_$('#arrivalTime').value,
+        specialRequest: jhy_request.value.trim()
       };
       try {
-        $('#bookingSubmit').disabled = true;
-        const order = await apiRequest('/api/orders', { method: 'POST', body: orderInput });
-        setFormMessage($('#bookingMessage'), '预订成功，正在打开确认页…', true);
+        jhy_$('#bookingSubmit').disabled = true;
+        const jhy_order = await jhy_apiRequest('/api/orders', {
+          method: 'POST',
+          body: jhy_orderInput
+        });
+        jhy_setFormMessage(jhy_$('#bookingMessage'), '预订成功，正在打开确认页…', true);
         window.setTimeout(() => {
-          location.href = `confirmation.html?id=${encodeURIComponent(order.id)}`;
+          location.href = `confirmation.html?id=${encodeURIComponent(jhy_order.id)}`;
         }, 450);
-      } catch (error) {
-        $('#bookingSubmit').disabled = false;
-        if (error.status === 401) {
-          setFormMessage($('#bookingMessage'), '请先登录后再提交订单。');
-          window.setTimeout(() => { location.href = 'login.html'; }, 700);
+      } catch (jhy_error) {
+        jhy_$('#bookingSubmit').disabled = false;
+        if (jhy_error.status === 401) {
+          jhy_setFormMessage(jhy_$('#bookingMessage'), '请先登录后再提交订单。');
+          window.setTimeout(() => {
+            location.href = 'login.html';
+          }, 700);
         } else {
-          setFormMessage($('#bookingMessage'), error.message);
+          jhy_setFormMessage(jhy_$('#bookingMessage'), jhy_error.message);
         }
       }
     });
   }
-
-  async function initConfirmationPage() {
-    const query = new URLSearchParams(location.search);
-    let order = null;
+  async function jhy_initConfirmationPage() {
+    const jhy_query = new URLSearchParams(location.search);
+    let jhy_order = null;
     try {
-      if (query.get('id')) {
-        order = await apiRequest(`/api/orders/${encodeURIComponent(query.get('id'))}`);
+      if (jhy_query.get('id')) {
+        jhy_order = await jhy_apiRequest(`/api/orders/${encodeURIComponent(jhy_query.get('id'))}`);
       } else {
-        const orders = await apiRequest('/api/orders');
-        order = orders[0] || null;
+        const jhy_orders = await jhy_apiRequest('/api/orders');
+        jhy_order = jhy_orders[0] || null;
       }
-    } catch (error) {
-      if (error.status === 401) {
-        showToast('请登录后查看订单');
+    } catch (jhy_error) {
+      if (jhy_error.status === 401) {
+        jhy_showToast('请登录后查看订单');
         location.href = 'login.html';
         return;
       }
-      showToast(error.message);
+      jhy_showToast(jhy_error.message);
     }
-    if (!order) {
-      showToast('没有找到确认订单');
+    if (!jhy_order) {
+      jhy_showToast('没有找到确认订单');
       return;
     }
-    $('#bookingNumber').textContent = order.id;
-    $('#confirmedImage').src = order.image;
-    $('#confirmedImage').alt = `${order.hotelName}外观`;
-    $('#confirmedHotelTitle').textContent = order.hotelName;
-    $('#confirmedRoom').textContent = order.room;
-    $('#confirmedCity').textContent = order.city;
-    $('#confirmedCheckin').textContent = formatDate(order.checkin);
-    $('#confirmedCheckout').textContent = formatDate(order.checkout);
-    $('#confirmedGuest').textContent = order.guestName || `${order.guests} 位住客`;
-    $('#confirmedTotal').textContent = `¥${Number(order.total).toLocaleString('zh-CN')}`;
-    $('#confirmedArrival').textContent = order.arrivalTime || '16:00–18:00';
+    jhy_$('#bookingNumber').textContent = jhy_order.id;
+    jhy_$('#confirmedImage').src = jhy_order.image;
+    jhy_$('#confirmedImage').alt = `${jhy_order.hotelName}外观`;
+    jhy_$('#confirmedHotelTitle').textContent = jhy_order.hotelName;
+    jhy_$('#confirmedRoom').textContent = jhy_order.room;
+    jhy_$('#confirmedCity').textContent = jhy_order.city;
+    jhy_$('#confirmedCheckin').textContent = jhy_formatDate(jhy_order.checkin);
+    jhy_$('#confirmedCheckout').textContent = jhy_formatDate(jhy_order.checkout);
+    jhy_$('#confirmedGuest').textContent = jhy_order.guestName || `${jhy_order.guests} 位住客`;
+    jhy_$('#confirmedTotal').textContent = `¥${Number(jhy_order.total).toLocaleString('zh-CN')}`;
+    jhy_$('#confirmedArrival').textContent = jhy_order.arrivalTime || '16:00–18:00';
   }
-
-  function tripCard(order) {
-    const labels = { upcoming: '即将入住', completed: '已完成', cancelled: '已取消' };
-    const action = order.status === 'upcoming'
-      ? `<a class="button button--small button--secondary" href="hotel.html?id=${encodeURIComponent(order.hotelId)}">查看住宿</a><button class="button button--small button--danger" type="button" data-cancel-order="${escapeHTML(order.id)}">取消订单</button>`
-      : order.status === 'completed'
-        ? `<a class="button button--small button--secondary" href="hotel.html?id=${encodeURIComponent(order.hotelId)}">再次预订</a>`
-        : `<a class="button button--small button--secondary" href="hotel.html?id=${encodeURIComponent(order.hotelId)}">再次探索</a>`;
-    return `<article class="trip-card">
-      <div class="trip-card__media">
-        <img src="${escapeHTML(order.image)}" alt="${escapeHTML(order.hotelName)}外观" loading="lazy">
-        <span class="trip-status ${order.status === 'cancelled' ? 'trip-status--cancelled' : ''}">${labels[order.status] || order.status}</span>
+  function jhy_tripCard(jhy_order) {
+    const jhy_labels = {
+      upcoming: '即将入住',
+      completed: '已完成',
+      cancelled: '已取消'
+    };
+    const jhy_action = jhy_order.status === 'upcoming' ? `<a class="jhy_button jhy_button--small jhy_button--secondary" href="hotel-detail.html?id=${encodeURIComponent(jhy_order.hotelId)}">查看住宿</a><button class="jhy_button jhy_button--small jhy_button--danger" type="button" data-cancel-order="${jhy_escapeHTML(jhy_order.id)}">取消订单</button>` : jhy_order.status === 'completed' ? `<a class="jhy_button jhy_button--small jhy_button--secondary" href="hotel-detail.html?id=${encodeURIComponent(jhy_order.hotelId)}">再次预订</a>` : `<a class="jhy_button jhy_button--small jhy_button--secondary" href="hotel-detail.html?id=${encodeURIComponent(jhy_order.hotelId)}">再次探索</a>`;
+    return `<article class="jhy_trip-card">
+      <div class="jhy_trip-card__media">
+        <img src="${jhy_escapeHTML(jhy_order.image)}" alt="${jhy_escapeHTML(jhy_order.hotelName)}外观" loading="lazy">
+        <span class="jhy_trip-status ${jhy_order.status === 'cancelled' ? 'jhy_trip-status--cancelled' : ''}">${jhy_labels[jhy_order.status] || jhy_order.status}</span>
       </div>
-      <div class="trip-card__body">
-        <h2>${escapeHTML(order.hotelName)}</h2>
-        <p>${escapeHTML(order.city)} · ${escapeHTML(order.room)}</p>
-        <p>${formatDate(order.checkin)} → ${formatDate(order.checkout)}</p>
-        <div class="trip-card__actions">
-          <strong>¥${Number(order.total).toLocaleString('zh-CN')}</strong>
-          <div class="topbar-row">${action}</div>
+      <div class="jhy_trip-card__body">
+        <h2>${jhy_escapeHTML(jhy_order.hotelName)}</h2>
+        <p>${jhy_escapeHTML(jhy_order.city)} · ${jhy_escapeHTML(jhy_order.room)}</p>
+        <p>${jhy_formatDate(jhy_order.checkin)} → ${jhy_formatDate(jhy_order.checkout)}</p>
+        <div class="jhy_trip-card__actions">
+          <strong>¥${Number(jhy_order.total).toLocaleString('zh-CN')}</strong>
+          <div class="jhy_topbar-row">${jhy_action}</div>
         </div>
       </div>
     </article>`;
   }
-
-  async function initTripsPage() {
-    const list = $('#tripList');
-    if (!list) return;
-    let activeFilter = 'all';
-    let trips = [];
-
-    const renderTrips = () => {
-      const filtered = activeFilter === 'all' ? trips : trips.filter((trip) => trip.status === activeFilter);
-      list.innerHTML = filtered.map(tripCard).join('');
-      $('#tripEmpty').hidden = filtered.length > 0;
+  async function jhy_initTripsPage() {
+    const jhy_list = jhy_$('#tripList');
+    if (!jhy_list) return;
+    let jhy_activeFilter = 'all';
+    let jhy_trips = [];
+    const jhy_renderTrips = () => {
+      const jhy_filtered = jhy_activeFilter === 'all' ? jhy_trips : jhy_trips.filter(jhy_trip => jhy_trip.status === jhy_activeFilter);
+      jhy_list.innerHTML = jhy_filtered.map(jhy_tripCard).join('');
+      jhy_$('#tripEmpty').hidden = jhy_filtered.length > 0;
     };
-
-    $$('[data-trip-filter]').forEach((button) => {
-      button.addEventListener('click', () => {
-        activeFilter = button.dataset.tripFilter;
-        $$('[data-trip-filter]').forEach((item) => {
-          item.classList.toggle('is-active', item === button);
-          item.setAttribute('aria-selected', String(item === button));
+    jhy_$$('[data-trip-filter]').forEach(jhy_button => {
+      jhy_button.addEventListener('click', () => {
+        jhy_activeFilter = jhy_button.dataset.tripFilter;
+        jhy_$$('[data-trip-filter]').forEach(jhy_item => {
+          jhy_item.classList.toggle('jhy_is-active', jhy_item === jhy_button);
+          jhy_item.setAttribute('aria-selected', String(jhy_item === jhy_button));
         });
-        renderTrips();
+        jhy_renderTrips();
       });
     });
-
-    list.addEventListener('click', async (event) => {
-      const cancel = event.target.closest('[data-cancel-order]');
-      if (!cancel) return;
-      const orderId = cancel.dataset.cancelOrder;
+    jhy_list.addEventListener('click', async jhy_event => {
+      const jhy_cancel = jhy_event.target.closest('[data-cancel-order]');
+      if (!jhy_cancel) return;
+      const jhy_orderId = jhy_cancel.dataset.cancelOrder;
       if (!window.confirm('确认取消这笔演示订单吗？')) return;
-      cancel.disabled = true;
+      jhy_cancel.disabled = true;
       try {
-        const updated = await apiRequest(`/api/orders/${encodeURIComponent(orderId)}/status`, {
+        const jhy_updated = await jhy_apiRequest(`/api/orders/${encodeURIComponent(jhy_orderId)}/status`, {
           method: 'PATCH',
-          body: { status: 'cancelled' }
+          body: {
+            status: 'cancelled'
+          }
         });
-        trips = trips.map((trip) => trip.id === orderId ? updated : trip);
-        renderTrips();
-        showToast('订单已取消，可在“已取消”中查看');
-      } catch (error) {
-        cancel.disabled = false;
-        showToast(error.message);
+        jhy_trips = jhy_trips.map(jhy_trip => jhy_trip.id === jhy_orderId ? jhy_updated : jhy_trip);
+        jhy_renderTrips();
+        jhy_showToast('订单已取消，可在“已取消”中查看');
+      } catch (jhy_error) {
+        jhy_cancel.disabled = false;
+        jhy_showToast(jhy_error.message);
       }
     });
-
     try {
-      trips = await apiRequest('/api/orders');
-      renderTrips();
-    } catch (error) {
-      if (error.status === 401) {
-        list.innerHTML = `<div class="empty-state">
-          <div class="empty-state__icon">${icon('lock', 'icon-lg')}</div>
+      jhy_trips = await jhy_apiRequest('/api/orders');
+      jhy_renderTrips();
+    } catch (jhy_error) {
+      if (jhy_error.status === 401) {
+        jhy_list.innerHTML = `<div class="jhy_empty-state">
+          <div class="jhy_empty-state__icon">${jhy_icon('lock', 'icon-lg')}</div>
           <h2>登录后查看行程</h2>
           <p>订单由服务器数据库保存，需要登录才能访问。</p>
-          <a class="button button--blue" href="login.html">立即登录</a>
+          <a class="jhy_button jhy_button--blue" href="login.html">立即登录</a>
         </div>`;
-        $('#tripEmpty').hidden = true;
+        jhy_$('#tripEmpty').hidden = true;
       } else {
-        showToast(error.message);
+        jhy_showToast(jhy_error.message);
       }
     }
   }
-
-  async function initAccountPage() {
+  async function jhy_initAccountPage() {
     try {
-      const summary = await apiRequest('/api/account/summary');
-      $('#accountTrips').textContent = String(summary.orderCount);
-      $('#accountFavorites').textContent = String(summary.favoriteCount);
-      $('.account-user h1').textContent = summary.user.name;
-      $('.account-user p').textContent = `尊享会员 · ${summary.user.email}`;
-      $('.account-avatar').textContent = summary.user.initials;
-      $('[data-admin-entry]').hidden = summary.user.role !== 'admin';
-    } catch (error) {
-      $('#accountTrips').textContent = '—';
-      $('#accountFavorites').textContent = '—';
-      $('.account-user h1').textContent = '访客';
-      $('.account-user p').textContent = '登录后可查看订单、评价与收藏';
-      $('.account-avatar').textContent = '登录';
-      $('[data-admin-entry]').hidden = true;
-      if (error.status !== 401) showToast(error.message);
+      const jhy_summary = await jhy_apiRequest('/api/account/summary');
+      jhy_$('#accountTrips').textContent = String(jhy_summary.orderCount);
+      jhy_$('#accountFavorites').textContent = String(jhy_summary.favoriteCount);
+      jhy_$('.jhy_account-user h1').textContent = jhy_summary.user.name;
+      jhy_$('.jhy_account-user p').textContent = `尊享会员 · ${jhy_summary.user.email}`;
+      jhy_$('.jhy_account-avatar').textContent = jhy_summary.user.initials;
+      jhy_$('[data-admin-entry]').hidden = jhy_summary.user.role !== 'admin';
+    } catch (jhy_error) {
+      jhy_$('#accountTrips').textContent = '—';
+      jhy_$('#accountFavorites').textContent = '—';
+      jhy_$('.jhy_account-user h1').textContent = '访客';
+      jhy_$('.jhy_account-user p').textContent = '登录后可查看订单、评价与收藏';
+      jhy_$('.jhy_account-avatar').textContent = '登录';
+      jhy_$('[data-admin-entry]').hidden = true;
+      if (jhy_error.status !== 401) jhy_showToast(jhy_error.message);
     }
-
-    $$('[data-account-tab]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        $$('[data-account-tab]').forEach((item) => {
-          item.classList.toggle('is-active', item === tab);
-          item.setAttribute('aria-selected', String(item === tab));
+    jhy_$$('[data-account-tab]').forEach(jhy_tab => {
+      jhy_tab.addEventListener('click', () => {
+        jhy_$$('[data-account-tab]').forEach(jhy_item => {
+          jhy_item.classList.toggle('jhy_is-active', jhy_item === jhy_tab);
+          jhy_item.setAttribute('aria-selected', String(jhy_item === jhy_tab));
         });
-        $$('[data-account-panel]').forEach((panel) => {
-          panel.hidden = panel.dataset.accountPanel !== tab.dataset.accountTab;
+        jhy_$$('[data-account-panel]').forEach(jhy_panel => {
+          jhy_panel.hidden = jhy_panel.dataset.accountPanel !== jhy_tab.dataset.accountTab;
         });
       });
     });
-
-    const preferences = readStorage(STORAGE.preferences, { smokeFree: true, priceAlert: false });
-    $$('[data-preference]').forEach((input) => {
-      input.checked = Boolean(preferences[input.dataset.preference]);
-      input.addEventListener('change', () => {
-        preferences[input.dataset.preference] = input.checked;
-        writeStorage(STORAGE.preferences, preferences);
-        showToast('旅行偏好已保存');
+    const jhy_preferences = jhy_readStorage(jhy_STORAGE.preferences, {
+      smokeFree: true,
+      priceAlert: false
+    });
+    jhy_$$('[data-preference]').forEach(jhy_input => {
+      jhy_input.checked = Boolean(jhy_preferences[jhy_input.dataset.preference]);
+      jhy_input.addEventListener('change', () => {
+        jhy_preferences[jhy_input.dataset.preference] = jhy_input.checked;
+        jhy_writeStorage(jhy_STORAGE.preferences, jhy_preferences);
+        jhy_showToast('旅行偏好已保存');
       });
     });
-
-    $('[data-save-security]')?.addEventListener('click', () => showToast('安全信息已在本地保存'));
-    $('[data-logout]')?.addEventListener('click', async () => {
+    jhy_$('[data-save-security]')?.addEventListener('click', () => jhy_showToast('安全信息已在本地保存'));
+    jhy_$('[data-logout]')?.addEventListener('click', async () => {
       try {
-        if (authToken()) await apiRequest('/api/auth/logout', { method: 'DELETE' });
+        if (jhy_authToken()) await jhy_apiRequest('/api/auth/logout', {
+          method: 'DELETE'
+        });
       } catch {
         // Local logout still clears stale client sessions.
       }
-      clearAuth();
-      showToast('已退出账户');
-      window.setTimeout(() => { location.href = 'login.html'; }, 450);
+      jhy_clearAuth();
+      jhy_showToast('已退出账户');
+      window.setTimeout(() => {
+        location.href = 'login.html';
+      }, 450);
     });
   }
-
-  function initPasswordToggles() {
-    $$('[data-password-toggle]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const input = document.getElementById(button.dataset.passwordToggle);
-        if (!input) return;
-        const show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        button.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  function jhy_initPasswordToggles() {
+    jhy_$$('[data-password-toggle]').forEach(jhy_button => {
+      jhy_button.addEventListener('click', () => {
+        const jhy_input = document.getElementById(jhy_button.dataset.passwordToggle);
+        if (!jhy_input) return;
+        const jhy_show = jhy_input.type === 'password';
+        jhy_input.type = jhy_show ? 'text' : 'password';
+        jhy_button.setAttribute('aria-label', jhy_show ? '隐藏密码' : '显示密码');
       });
     });
   }
-
-  function saveAuth(auth, remember) {
-    const target = remember ? localStorage : sessionStorage;
-    target.setItem(STORAGE.auth, JSON.stringify(auth));
-    if (remember) sessionStorage.removeItem(STORAGE.auth);
-    else localStorage.removeItem(STORAGE.auth);
-    authCache = auth;
+  function jhy_saveAuth(jhy_auth, jhy_remember) {
+    const jhy_target = jhy_remember ? localStorage : sessionStorage;
+    jhy_target.setItem(jhy_STORAGE.auth, JSON.stringify(jhy_auth));
+    if (jhy_remember) sessionStorage.removeItem(jhy_STORAGE.auth);else localStorage.removeItem(jhy_STORAGE.auth);
+    jhy_authCache = jhy_auth;
   }
-
-  function initLoginPage() {
-    const form = $('#loginForm');
-    if (!form) return;
-    initPasswordToggles();
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      clearFormMessage($('#loginMessage'));
-      const email = $('#loginEmail').value.trim();
-      const password = $('#loginPassword').value;
-      const validEmail = setFieldError('loginEmail', !validateEmail(email));
-      const validPassword = setFieldError('loginPassword', password.length < 6);
-      if (!validEmail || !validPassword) {
-        setFormMessage($('#loginMessage'), '请检查邮箱和密码格式。');
+  function jhy_initLoginPage() {
+    const jhy_form = jhy_$('#loginForm');
+    if (!jhy_form) return;
+    jhy_initPasswordToggles();
+    jhy_form.addEventListener('submit', async jhy_event => {
+      jhy_event.preventDefault();
+      jhy_clearFormMessage(jhy_$('#loginMessage'));
+      const jhy_email = jhy_$('#loginEmail').value.trim();
+      const jhy_password = jhy_$('#loginPassword').value;
+      const jhy_validEmail = jhy_setFieldError('loginEmail', !jhy_validateEmail(jhy_email));
+      const jhy_validPassword = jhy_setFieldError('loginPassword', jhy_password.length < 6);
+      if (!jhy_validEmail || !jhy_validPassword) {
+        jhy_setFormMessage(jhy_$('#loginMessage'), '请检查邮箱和密码格式。');
         return;
       }
-      const submit = form.querySelector('button[type="submit"]');
-      submit.disabled = true;
+      const jhy_submit = jhy_form.querySelector('button[type="submit"]');
+      jhy_submit.disabled = true;
       try {
-        const result = await apiRequest('/api/auth/login', {
+        const jhy_result = await jhy_apiRequest('/api/auth/login', {
           method: 'POST',
-          body: { email, password }
+          body: {
+            email: jhy_email,
+            password: jhy_password
+          }
         });
-        saveAuth(result, $('input[name="remember"]').checked);
-        favoriteIds = [];
-        setFormMessage($('#loginMessage'), '登录成功，正在返回个人中心…', true);
-        window.setTimeout(() => { location.href = 'account.html'; }, 450);
-      } catch (error) {
-        submit.disabled = false;
-        setFormMessage($('#loginMessage'), error.message);
+        jhy_saveAuth(jhy_result, jhy_$('input[name="remember"]').checked);
+        jhy_favoriteIds = [];
+        jhy_setFormMessage(jhy_$('#loginMessage'), '登录成功，正在返回个人中心…', true);
+        window.setTimeout(() => {
+          location.href = 'account.html';
+        }, 450);
+      } catch (jhy_error) {
+        jhy_submit.disabled = false;
+        jhy_setFormMessage(jhy_$('#loginMessage'), jhy_error.message);
       }
     });
-    $('#demoLogin').addEventListener('click', () => {
-      $('#loginEmail').value = 'jhy24001011116@student.example.com';
-      $('#loginPassword').value = 'JHY240010';
-      setFormMessage($('#loginMessage'), '已填入 JHY 演示账户，点击“登录”继续。', true);
+    jhy_$('#demoLogin').addEventListener('click', () => {
+      jhy_$('#loginEmail').value = 'jhy24001011116@student.example.com';
+      jhy_$('#loginPassword').value = 'JHY240010';
+      jhy_setFormMessage(jhy_$('#loginMessage'), '已填入 JHY 演示账户，点击“登录”继续。', true);
     });
   }
-
-  function initRegisterPage() {
-    const form = $('#registerForm');
-    if (!form) return;
-    initPasswordToggles();
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      clearFormMessage($('#registerMessage'));
-      const name = $('#registerName').value.trim();
-      const email = $('#registerEmail').value.trim();
-      const phone = $('#registerPhone').value.trim();
-      const password = $('#registerPassword').value;
-      const validName = setFieldError('registerName', name.length < 2 || name.length > 20);
-      const validEmail = setFieldError('registerEmail', !validateEmail(email));
-      const validPhone = setFieldError('registerPhone', !validatePhone(phone));
-      const validPassword = setFieldError('registerPassword', password.length < 6);
-      const validTerms = setFieldError('terms', !$('input[name="terms"]').checked);
-      if (!validName || !validEmail || !validPhone || !validPassword || !validTerms) {
-        setFormMessage($('#registerMessage'), '请完善全部必填信息。');
-        form.querySelector('.is-invalid')?.focus();
+  function jhy_initRegisterPage() {
+    const jhy_form = jhy_$('#registerForm');
+    if (!jhy_form) return;
+    jhy_initPasswordToggles();
+    jhy_form.addEventListener('submit', async jhy_event => {
+      jhy_event.preventDefault();
+      jhy_clearFormMessage(jhy_$('#registerMessage'));
+      const jhy_name = jhy_$('#registerName').value.trim();
+      const jhy_email = jhy_$('#registerEmail').value.trim();
+      const jhy_phone = jhy_$('#registerPhone').value.trim();
+      const jhy_password = jhy_$('#registerPassword').value;
+      const jhy_validName = jhy_setFieldError('registerName', jhy_name.length < 2 || jhy_name.length > 20);
+      const jhy_validEmail = jhy_setFieldError('registerEmail', !jhy_validateEmail(jhy_email));
+      const jhy_validPhone = jhy_setFieldError('registerPhone', !jhy_validatePhone(jhy_phone));
+      const jhy_validPassword = jhy_setFieldError('registerPassword', jhy_password.length < 6);
+      const jhy_validTerms = jhy_setFieldError('terms', !jhy_$('input[name="terms"]').checked);
+      if (!jhy_validName || !jhy_validEmail || !jhy_validPhone || !jhy_validPassword || !jhy_validTerms) {
+        jhy_setFormMessage(jhy_$('#registerMessage'), '请完善全部必填信息。');
+        jhy_form.querySelector('.jhy_is-invalid')?.focus();
         return;
       }
-      const submit = form.querySelector('button[type="submit"]');
-      submit.disabled = true;
+      const jhy_submit = jhy_form.querySelector('button[type="submit"]');
+      jhy_submit.disabled = true;
       try {
-        await apiRequest('/api/auth/register', {
+        await jhy_apiRequest('/api/auth/register', {
           method: 'POST',
-          body: { name, email, phone, password }
+          body: {
+            name: jhy_name,
+            email: jhy_email,
+            phone: jhy_phone,
+            password: jhy_password
+          }
         });
-        setFormMessage($('#registerMessage'), '账户创建成功，正在前往登录页…', true);
-        window.setTimeout(() => { location.href = 'login.html'; }, 600);
-      } catch (error) {
-        submit.disabled = false;
-        setFormMessage($('#registerMessage'), error.message);
+        jhy_setFormMessage(jhy_$('#registerMessage'), '账户创建成功，正在前往登录页…', true);
+        window.setTimeout(() => {
+          location.href = 'login.html';
+        }, 600);
+      } catch (jhy_error) {
+        jhy_submit.disabled = false;
+        jhy_setFormMessage(jhy_$('#registerMessage'), jhy_error.message);
       }
     });
   }
-
-  function renderFaqs(items, keyword = '') {
-    const list = $('#faqList');
-    if (!list) return;
-    const term = keyword.trim().toLowerCase();
-    const filtered = !term ? items : items.filter((item) =>
-      `${item.question} ${item.answer} ${item.category}`.toLowerCase().includes(term)
-    );
-    if (!filtered.length) {
-      list.innerHTML = `<div class="empty-state"><h2>没有找到相关问题</h2><p>试试“取消”“付款”或“账户”。</p></div>`;
+  function jhy_renderFaqs(jhy_items, jhy_keyword = '') {
+    const jhy_list = jhy_$('#faqList');
+    if (!jhy_list) return;
+    const jhy_term = jhy_keyword.trim().toLowerCase();
+    const jhy_filtered = !jhy_term ? jhy_items : jhy_items.filter(jhy_item => `${jhy_item.question} ${jhy_item.answer} ${jhy_item.category}`.toLowerCase().includes(jhy_term));
+    if (!jhy_filtered.length) {
+      jhy_list.innerHTML = `<div class="jhy_empty-state"><h2>没有找到相关问题</h2><p>试试“取消”“付款”或“账户”。</p></div>`;
       return;
     }
-    list.innerHTML = filtered.map((item, index) => `
-      <article class="faq-item">
-        <button class="faq-question" type="button" aria-expanded="false" aria-controls="faqAnswer${index}">
-          <span>${escapeHTML(item.question)}</span>${icon('chevron')}
+    jhy_list.innerHTML = jhy_filtered.map((jhy_item, jhy_index) => `
+      <article class="jhy_faq-item">
+        <button class="jhy_faq-question" type="button" aria-expanded="false" aria-controls="faqAnswer${jhy_index}">
+          <span>${jhy_escapeHTML(jhy_item.question)}</span>${jhy_icon('chevron')}
         </button>
-        <div class="faq-answer" id="faqAnswer${index}">${escapeHTML(item.answer)}</div>
+        <div class="jhy_faq-answer" id="faqAnswer${jhy_index}">${jhy_escapeHTML(jhy_item.answer)}</div>
       </article>
     `).join('');
   }
-
-  async function initHelpPage() {
-    const list = $('#faqList');
-    if (!list) return;
-    let faqs = [];
+  async function jhy_initHelpPage() {
+    const jhy_list = jhy_$('#faqList');
+    if (!jhy_list) return;
+    let jhy_faqs = [];
     try {
-      faqs = await apiRequest('/api/faqs');
-      renderFaqs(faqs);
-    } catch (error) {
-      showToast(error.message);
+      jhy_faqs = await jhy_apiRequest('/api/faqs');
+      jhy_renderFaqs(jhy_faqs);
+    } catch (jhy_error) {
+      jhy_showToast(jhy_error.message);
       return;
     }
-
-    list.addEventListener('click', (event) => {
-      const button = event.target.closest('.faq-question');
-      if (!button) return;
-      const open = button.getAttribute('aria-expanded') !== 'true';
-      button.setAttribute('aria-expanded', String(open));
-      const answer = document.getElementById(button.getAttribute('aria-controls'));
-      answer?.classList.toggle('is-open', open);
+    jhy_list.addEventListener('click', jhy_event => {
+      const jhy_button = jhy_event.target.closest('.jhy_faq-question');
+      if (!jhy_button) return;
+      const jhy_open = jhy_button.getAttribute('aria-expanded') !== 'true';
+      jhy_button.setAttribute('aria-expanded', String(jhy_open));
+      const jhy_answer = document.getElementById(jhy_button.getAttribute('aria-controls'));
+      jhy_answer?.classList.toggle('jhy_is-open', jhy_open);
     });
-
-    $('#helpSearch').addEventListener('input', (event) => renderFaqs(faqs, event.target.value));
-    $$('[data-help-keyword]').forEach((button) => {
-      button.addEventListener('click', () => {
-        $('#helpSearch').value = button.dataset.helpKeyword;
-        renderFaqs(faqs, button.dataset.helpKeyword);
-        $('#helpSearch').focus();
+    jhy_$('#helpSearch').addEventListener('input', jhy_event => jhy_renderFaqs(jhy_faqs, jhy_event.target.value));
+    jhy_$$('[data-help-keyword]').forEach(jhy_button => {
+      jhy_button.addEventListener('click', () => {
+        jhy_$('#helpSearch').value = jhy_button.dataset.helpKeyword;
+        jhy_renderFaqs(jhy_faqs, jhy_button.dataset.helpKeyword);
+        jhy_$('#helpSearch').focus();
       });
     });
   }
-
-  async function initAdminPage() {
-    if (!authToken()) {
+  async function jhy_initAdminPage() {
+    if (!jhy_authToken()) {
       location.href = 'login.html';
       return;
     }
-
-    const state = {
+    const jhy_state = {
       entity: 'hotels',
       page: 1,
       size: 5,
@@ -1404,318 +1330,299 @@
       editing: null,
       items: []
     };
-    const labels = {
-      hotels: { singular: '酒店', search: '搜索酒店名称、城市或类型' },
-      orders: { singular: '订单', search: '搜索订单号、住客或酒店' },
-      users: { singular: '用户', search: '搜索姓名、邮箱或手机号' }
+    const jhy_labels = {
+      hotels: {
+        singular: '酒店',
+        search: '搜索酒店名称、城市或类型'
+      },
+      orders: {
+        singular: '订单',
+        search: '搜索订单号、住客或酒店'
+      },
+      users: {
+        singular: '用户',
+        search: '搜索姓名、邮箱或手机号'
+      }
     };
-    const list = $('#adminList');
-    const modal = $('#adminModal');
-    const form = $('#adminEntityForm');
-    const fields = $('#adminFormFields');
-    const searchInput = $('#adminSearchInput');
-
-    function field(name, label, value = '', type = 'text', extra = '') {
-      return `<div class="admin-form-field ${extra}">
-        <label class="field-label" for="adminField-${name}">${label}</label>
-        <input class="input" id="adminField-${name}" name="${name}" type="${type}" value="${escapeHTML(value)}" ${type === 'number' ? 'step="any"' : ''}>
+    const jhy_list = jhy_$('#adminList');
+    const jhy_modal = jhy_$('#adminModal');
+    const jhy_form = jhy_$('#adminEntityForm');
+    const jhy_fields = jhy_$('#adminFormFields');
+    const jhy_searchInput = jhy_$('#adminSearchInput');
+    function jhy_field(jhy_name, jhy_label, jhy_value = '', jhy_type = 'text', jhy_extra = '') {
+      return `<div class="jhy_admin-form-field ${jhy_extra}">
+        <label class="jhy_field-label" for="adminField-${jhy_name}">${jhy_label}</label>
+        <input class="jhy_input" id="adminField-${jhy_name}" name="${jhy_name}" type="${jhy_type}" value="${jhy_escapeHTML(jhy_value)}" ${jhy_type === 'number' ? 'step="any"' : ''}>
       </div>`;
     }
-
-    function selectField(name, label, options, selected = '', extra = '') {
-      return `<div class="admin-form-field ${extra}">
-        <label class="field-label" for="adminField-${name}">${label}</label>
-        <select class="select" id="adminField-${name}" name="${name}">
-          ${options.map((option) => `<option value="${escapeHTML(option.value)}" ${String(option.value) === String(selected) ? 'selected' : ''}>${escapeHTML(option.label)}</option>`).join('')}
+    function jhy_selectField(jhy_name, jhy_label, jhy_options, jhy_selected = '', jhy_extra = '') {
+      return `<div class="jhy_admin-form-field ${jhy_extra}">
+        <label class="jhy_field-label" for="adminField-${jhy_name}">${jhy_label}</label>
+        <select class="jhy_select" id="adminField-${jhy_name}" name="${jhy_name}">
+          ${jhy_options.map(jhy_option => `<option value="${jhy_escapeHTML(jhy_option.value)}" ${String(jhy_option.value) === String(jhy_selected) ? 'selected' : ''}>${jhy_escapeHTML(jhy_option.label)}</option>`).join('')}
         </select>
       </div>`;
     }
-
-    function modalFields() {
-      const item = state.editing || {};
-      if (state.entity === 'hotels') {
-        return [
-          field('name', '酒店名称', item.name || '', 'text', ''),
-          field('city', '城市', item.city || '上海'),
-          field('district', '区域', item.district || ''),
-          selectField('type', '类型', [
-            ['豪华酒店', '豪华酒店'], ['精品酒店', '精品酒店'], ['度假酒店', '度假酒店'],
-            ['海滨酒店', '海滨酒店'], ['高档酒店', '高档酒店']
-          ].map(([value, label]) => ({ value, label })), item.type || '精品酒店'),
-          field('stars', '星级', item.stars || 4, 'number'),
-          field('rating', '评分', item.rating || 8.8, 'number'),
-          field('price', '每晚价格', item.price || 399, 'number'),
-          field('originalPrice', '原价', item.originalPrice || 499, 'number'),
-          field('image', '本地图片路径', item.image || 'images/hotel-waitan.svg', 'text', 'admin-form-field--full'),
-          field('distance', '距离说明', item.distance || '距市中心 1 公里', 'text', 'admin-form-field--full'),
-          `<div class="admin-form-field admin-form-field--full">
-            <label class="field-label" for="adminField-description">酒店介绍</label>
-            <textarea class="textarea" id="adminField-description" name="description">${escapeHTML(item.description || '')}</textarea>
-          </div>`,
-          selectField('featured', '首页推荐', [{ value: '1', label: '推荐' }, { value: '0', label: '普通' }], item.featured ? '1' : '0')
-        ].join('');
+    function jhy_modalFields() {
+      const jhy_item = jhy_state.editing || {};
+      if (jhy_state.entity === 'hotels') {
+        return [jhy_field('name', '酒店名称', jhy_item.name || '', 'text', ''), jhy_field('city', '城市', jhy_item.city || '上海'), jhy_field('district', '区域', jhy_item.district || ''), jhy_selectField('type', '类型', [['豪华酒店', '豪华酒店'], ['精品酒店', '精品酒店'], ['度假酒店', '度假酒店'], ['海滨酒店', '海滨酒店'], ['高档酒店', '高档酒店']].map(([jhy_value, jhy_label]) => ({
+          value: jhy_value,
+          label: jhy_label
+        })), jhy_item.type || '精品酒店'), jhy_field('stars', '星级', jhy_item.stars || 4, 'number'), jhy_field('rating', '评分', jhy_item.rating || 8.8, 'number'), jhy_field('price', '每晚价格', jhy_item.jhy_price || 399, 'number'), jhy_field('originalPrice', '原价', jhy_item.originalPrice || 499, 'number'), jhy_field('image', '本地图片路径', jhy_item.image || 'images/hotel-waitan.svg', 'text', 'admin-form-field--full'), jhy_field('distance', '距离说明', jhy_item.distance || '距市中心 1 公里', 'text', 'admin-form-field--full'), `<div class="jhy_admin-form-field jhy_admin-form-field--full">
+            <label class="jhy_field-label" for="adminField-description">酒店介绍</label>
+            <textarea class="jhy_textarea" id="adminField-description" name="description">${jhy_escapeHTML(jhy_item.description || '')}</textarea>
+          </div>`, jhy_selectField('featured', '首页推荐', [{
+          value: '1',
+          label: '推荐'
+        }, {
+          value: '0',
+          label: '普通'
+        }], jhy_item.featured ? '1' : '0')].join('');
       }
-      if (state.entity === 'orders') {
-        const editMode = Boolean(item.id);
-        return [
-          ...(!editMode ? [
-            field('userId', '用户 ID', 1, 'number'),
-            field('hotelId', '酒店 ID', 'waitan-cloud'),
-            field('roomId', '房型 ID', 'deluxe-river'),
-            field('checkin', '入住日期', toISODate(addDays(new Date(), 1)), 'date'),
-            field('checkout', '退房日期', toISODate(addDays(new Date(), 3)), 'date')
-          ] : []),
-          field('guestName', '住客姓名', item.guestName || ''),
-          field('guests', '住客人数', item.guests || 2, 'number'),
-          field('email', '电子邮箱', item.email || ''),
-          field('phone', '手机号码', item.phone || ''),
-          field('arrivalTime', '预计到店', item.arrivalTime || '16:00–18:00'),
-          selectField('status', '订单状态', [
-            { value: 'upcoming', label: '即将入住' },
-            { value: 'completed', label: '已完成' },
-            { value: 'cancelled', label: '已取消' }
-          ], item.status || 'upcoming'),
-          `<div class="admin-form-field admin-form-field--full">
-            <label class="field-label" for="adminField-specialRequest">特殊需求</label>
-            <textarea class="textarea" id="adminField-specialRequest" name="specialRequest">${escapeHTML(item.request || '')}</textarea>
-          </div>`
-        ].join('');
+      if (jhy_state.entity === 'orders') {
+        const jhy_editMode = Boolean(jhy_item.id);
+        return [...(!jhy_editMode ? [jhy_field('userId', '用户 ID', 1, 'number'), jhy_field('hotelId', '酒店 ID', 'waitan-cloud'), jhy_field('roomId', '房型 ID', 'deluxe-river'), jhy_field('checkin', '入住日期', jhy_toISODate(jhy_addDays(new Date(), 1)), 'date'), jhy_field('checkout', '退房日期', jhy_toISODate(jhy_addDays(new Date(), 3)), 'date')] : []), jhy_field('guestName', '住客姓名', jhy_item.guestName || ''), jhy_field('guests', '住客人数', jhy_item.guests || 2, 'number'), jhy_field('email', '电子邮箱', jhy_item.email || ''), jhy_field('phone', '手机号码', jhy_item.phone || ''), jhy_field('arrivalTime', '预计到店', jhy_item.arrivalTime || '16:00–18:00'), jhy_selectField('status', '订单状态', [{
+          value: 'upcoming',
+          label: '即将入住'
+        }, {
+          value: 'completed',
+          label: '已完成'
+        }, {
+          value: 'cancelled',
+          label: '已取消'
+        }], jhy_item.status || 'upcoming'), `<div class="jhy_admin-form-field jhy_admin-form-field--full">
+            <label class="jhy_field-label" for="adminField-specialRequest">特殊需求</label>
+            <textarea class="jhy_textarea" id="adminField-specialRequest" name="specialRequest">${jhy_escapeHTML(jhy_item.request || '')}</textarea>
+          </div>`].join('');
       }
-      return [
-        field('name', '用户姓名', item.name || ''),
-        field('email', '电子邮箱', item.email || '', 'email'),
-        field('phone', '手机号码', item.phone || '', 'tel'),
-        field('password', item.id ? '新密码（留空不变）' : '登录密码', '', 'password'),
-        selectField('role', '用户角色', [
-          { value: 'user', label: '普通用户' },
-          { value: 'admin', label: '管理员' }
-        ], item.role || 'user')
-      ].join('');
+      return [jhy_field('name', '用户姓名', jhy_item.name || ''), jhy_field('email', '电子邮箱', jhy_item.email || '', 'email'), jhy_field('phone', '手机号码', jhy_item.phone || '', 'tel'), jhy_field('password', jhy_item.id ? '新密码（留空不变）' : '登录密码', '', 'password'), jhy_selectField('role', '用户角色', [{
+        value: 'user',
+        label: '普通用户'
+      }, {
+        value: 'admin',
+        label: '管理员'
+      }], jhy_item.role || 'user')].join('');
     }
-
-    function openModal(item = null) {
-      state.editing = item;
-      $('#adminModalTitle').textContent = `${item ? '编辑' : '新增'}${labels[state.entity].singular}`;
-      fields.innerHTML = modalFields();
-      clearFormMessage($('#adminFormMessage'));
-      modal.hidden = false;
-      document.body.classList.add('is-locked');
-      fields.querySelector('input,select,textarea')?.focus();
+    function jhy_openModal(jhy_item = null) {
+      jhy_state.editing = jhy_item;
+      jhy_$('#adminModalTitle').textContent = `${jhy_item ? '编辑' : '新增'}${jhy_labels[jhy_state.entity].singular}`;
+      jhy_fields.innerHTML = jhy_modalFields();
+      jhy_clearFormMessage(jhy_$('#adminFormMessage'));
+      jhy_modal.hidden = false;
+      document.body.classList.add('jhy_is-locked');
+      jhy_fields.querySelector('input,select,textarea')?.focus();
     }
-
-    function closeModal() {
-      modal.hidden = true;
-      state.editing = null;
-      document.body.classList.remove('is-locked');
+    function jhy_closeModal() {
+      jhy_modal.hidden = true;
+      jhy_state.editing = null;
+      document.body.classList.remove('jhy_is-locked');
     }
-
-    async function loadStats() {
+    async function jhy_loadStats() {
       try {
-        const stats = await apiRequest('/api/admin/stats');
-        $('#adminHotelCount').textContent = stats.hotels;
-        $('#adminOrderCount').textContent = stats.orders;
-        $('#adminUserCount').textContent = stats.users;
-        $('#adminRevenue').textContent = `¥${Number(stats.revenue).toLocaleString('zh-CN')}`;
-        const max = Math.max(1, ...stats.hotelTypes.map((item) => item.count));
-        $('#adminChart').innerHTML = stats.hotelTypes.map((item) => `
-          <div class="admin-chart-row">
-            <span>${escapeHTML(item.label)}</span>
-            <div class="admin-chart-track"><div class="admin-chart-fill" style="width:${Math.max(8, item.count / max * 100)}%"></div></div>
-            <strong>${item.count}</strong>
+        const jhy_stats = await jhy_apiRequest('/api/admin/stats');
+        jhy_$('#adminHotelCount').textContent = jhy_stats.hotels;
+        jhy_$('#adminOrderCount').textContent = jhy_stats.orders;
+        jhy_$('#adminUserCount').textContent = jhy_stats.users;
+        jhy_$('#adminRevenue').textContent = `¥${Number(jhy_stats.revenue).toLocaleString('zh-CN')}`;
+        const jhy_max = Math.max(1, ...jhy_stats.hotelTypes.map(jhy_item => jhy_item.count));
+        jhy_$('#adminChart').innerHTML = jhy_stats.hotelTypes.map(jhy_item => `
+          <div class="jhy_admin-chart-row">
+            <span>${jhy_escapeHTML(jhy_item.label)}</span>
+            <div class="jhy_admin-chart-track"><div class="jhy_admin-chart-fill" style="width:${Math.max(8, jhy_item.count / jhy_max * 100)}%"></div></div>
+            <strong>${jhy_item.count}</strong>
           </div>
         `).join('');
-      } catch (error) {
-        if ([401, 403].includes(error.status)) {
-          showToast(error.status === 403 ? '当前账户不是管理员' : '登录状态已失效');
-          window.setTimeout(() => { location.href = error.status === 403 ? 'account.html' : 'login.html'; }, 500);
+      } catch (jhy_error) {
+        if ([401, 403].includes(jhy_error.status)) {
+          jhy_showToast(jhy_error.status === 403 ? '当前账户不是管理员' : '登录状态已失效');
+          window.setTimeout(() => {
+            location.href = jhy_error.status === 403 ? 'account.html' : 'login.html';
+          }, 500);
           return false;
         }
-        showToast(error.message);
+        jhy_showToast(jhy_error.message);
         return false;
       }
       return true;
     }
-
-    function cardFor(item) {
-      if (state.entity === 'hotels') {
-        return `<article class="admin-entity-card">
-          <div class="admin-entity-card__top">
-            <div><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.city)} · ${escapeHTML(item.district)} · ${escapeHTML(item.type)}</p></div>
-            <span class="admin-entity-card__id">${escapeHTML(item.id)}</span>
+    function jhy_cardFor(jhy_item) {
+      if (jhy_state.entity === 'hotels') {
+        return `<article class="jhy_admin-entity-card">
+          <div class="jhy_admin-entity-card__top">
+            <div><h3>${jhy_escapeHTML(jhy_item.name)}</h3><p>${jhy_escapeHTML(jhy_item.city)} · ${jhy_escapeHTML(jhy_item.district)} · ${jhy_escapeHTML(jhy_item.type)}</p></div>
+            <span class="jhy_admin-entity-card__id">${jhy_escapeHTML(jhy_item.id)}</span>
           </div>
-          <div class="admin-entity-card__meta">
-            <span>评分 ${escapeHTML(item.rating)}</span><span>¥${Number(item.price).toLocaleString('zh-CN')}/晚</span>
-            <span>${item.featured ? '首页推荐' : '普通展示'}</span>
+          <div class="jhy_admin-entity-card__meta">
+            <span>评分 ${jhy_escapeHTML(jhy_item.rating)}</span><span>¥${Number(jhy_item.jhy_price).toLocaleString('zh-CN')}/晚</span>
+            <span>${jhy_item.featured ? '首页推荐' : '普通展示'}</span>
           </div>
-          <div class="admin-entity-card__actions">
-            <button class="button button--small button--secondary" type="button" data-admin-edit="${escapeHTML(item.id)}">编辑</button>
-            <button class="button button--small button--danger" type="button" data-admin-delete="${escapeHTML(item.id)}">删除</button>
-          </div>
-        </article>`;
-      }
-      if (state.entity === 'orders') {
-        return `<article class="admin-entity-card">
-          <div class="admin-entity-card__top">
-            <div><h3>${escapeHTML(item.hotelName)}</h3><p>${escapeHTML(item.guestName)} · ${escapeHTML(item.email)}</p></div>
-            <span class="admin-entity-card__id">${escapeHTML(item.id)}</span>
-          </div>
-          <div class="admin-entity-card__meta">
-            <span>${escapeHTML(item.status)}</span><span>${formatShortDate(item.checkin)}–${formatShortDate(item.checkout)}</span>
-            <span>¥${Number(item.total).toLocaleString('zh-CN')}</span>
-          </div>
-          <div class="admin-entity-card__actions">
-            <button class="button button--small button--secondary" type="button" data-admin-edit="${escapeHTML(item.id)}">编辑</button>
-            <button class="button button--small button--danger" type="button" data-admin-delete="${escapeHTML(item.id)}">删除</button>
+          <div class="jhy_admin-entity-card__actions">
+            <button class="jhy_button jhy_button--small jhy_button--secondary" type="button" data-admin-edit="${jhy_escapeHTML(jhy_item.id)}">编辑</button>
+            <button class="jhy_button jhy_button--small jhy_button--danger" type="button" data-admin-delete="${jhy_escapeHTML(jhy_item.id)}">删除</button>
           </div>
         </article>`;
       }
-      return `<article class="admin-entity-card">
-        <div class="admin-entity-card__top">
-          <div><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.email)} · ${escapeHTML(item.phone)}</p></div>
-          <span class="admin-entity-card__id">#${item.id}</span>
+      if (jhy_state.entity === 'orders') {
+        return `<article class="jhy_admin-entity-card">
+          <div class="jhy_admin-entity-card__top">
+            <div><h3>${jhy_escapeHTML(jhy_item.hotelName)}</h3><p>${jhy_escapeHTML(jhy_item.guestName)} · ${jhy_escapeHTML(jhy_item.email)}</p></div>
+            <span class="jhy_admin-entity-card__id">${jhy_escapeHTML(jhy_item.id)}</span>
+          </div>
+          <div class="jhy_admin-entity-card__meta">
+            <span>${jhy_escapeHTML(jhy_item.status)}</span><span>${jhy_formatShortDate(jhy_item.checkin)}–${jhy_formatShortDate(jhy_item.checkout)}</span>
+            <span>¥${Number(jhy_item.total).toLocaleString('zh-CN')}</span>
+          </div>
+          <div class="jhy_admin-entity-card__actions">
+            <button class="jhy_button jhy_button--small jhy_button--secondary" type="button" data-admin-edit="${jhy_escapeHTML(jhy_item.id)}">编辑</button>
+            <button class="jhy_button jhy_button--small jhy_button--danger" type="button" data-admin-delete="${jhy_escapeHTML(jhy_item.id)}">删除</button>
+          </div>
+        </article>`;
+      }
+      return `<article class="jhy_admin-entity-card">
+        <div class="jhy_admin-entity-card__top">
+          <div><h3>${jhy_escapeHTML(jhy_item.name)}</h3><p>${jhy_escapeHTML(jhy_item.email)} · ${jhy_escapeHTML(jhy_item.phone)}</p></div>
+          <span class="jhy_admin-entity-card__id">#${jhy_item.id}</span>
         </div>
-        <div class="admin-entity-card__meta"><span>${item.role === 'admin' ? '管理员' : '普通用户'}</span><span>${escapeHTML(item.initials)}</span></div>
-        <div class="admin-entity-card__actions">
-          <button class="button button--small button--secondary" type="button" data-admin-edit="${item.id}">编辑</button>
-          <button class="button button--small button--danger" type="button" data-admin-delete="${item.id}">删除</button>
+        <div class="jhy_admin-entity-card__meta"><span>${jhy_item.role === 'admin' ? '管理员' : '普通用户'}</span><span>${jhy_escapeHTML(jhy_item.initials)}</span></div>
+        <div class="jhy_admin-entity-card__actions">
+          <button class="jhy_button jhy_button--small jhy_button--secondary" type="button" data-admin-edit="${jhy_item.id}">编辑</button>
+          <button class="jhy_button jhy_button--small jhy_button--danger" type="button" data-admin-delete="${jhy_item.id}">删除</button>
         </div>
       </article>`;
     }
-
-    async function loadEntity() {
-      list.innerHTML = '<div class="admin-loading">正在从数据库加载…</div>';
-      const query = new URLSearchParams({
-        page: String(state.page),
-        size: String(state.size),
-        q: state.keyword
+    async function jhy_loadEntity() {
+      jhy_list.innerHTML = '<div class="jhy_admin-loading">正在从数据库加载…</div>';
+      const jhy_query = new URLSearchParams({
+        page: String(jhy_state.page),
+        size: String(jhy_state.size),
+        q: jhy_state.keyword
       });
       try {
-        const result = await apiRequest(`/api/admin/${state.entity}?${query}`);
-        state.items = result.list;
-        state.total = result.total;
-        list.innerHTML = result.list.length
-          ? result.list.map(cardFor).join('')
-          : `<div class="admin-loading">没有找到匹配数据</div>`;
-        const pages = Math.max(1, Math.ceil(result.total / state.size));
-        $('#adminPageInfo').textContent = `第 ${state.page} / ${pages} 页 · 共 ${result.total} 条`;
-        $('#adminPrev').disabled = state.page <= 1;
-        $('#adminNext').disabled = state.page >= pages;
-      } catch (error) {
-        if ([401, 403].includes(error.status)) {
-          showToast('需要管理员登录');
-          window.setTimeout(() => { location.href = error.status === 403 ? 'account.html' : 'login.html'; }, 400);
+        const jhy_result = await jhy_apiRequest(`/api/admin/${jhy_state.entity}?${jhy_query}`);
+        jhy_state.items = jhy_result.list;
+        jhy_state.total = jhy_result.total;
+        jhy_list.innerHTML = jhy_result.list.length ? jhy_result.list.map(jhy_cardFor).join('') : `<div class="jhy_admin-loading">没有找到匹配数据</div>`;
+        const jhy_pages = Math.max(1, Math.ceil(jhy_result.total / jhy_state.size));
+        jhy_$('#adminPageInfo').textContent = `第 ${jhy_state.page} / ${jhy_pages} 页 · 共 ${jhy_result.total} 条`;
+        jhy_$('#adminPrev').disabled = jhy_state.page <= 1;
+        jhy_$('#adminNext').disabled = jhy_state.page >= jhy_pages;
+      } catch (jhy_error) {
+        if ([401, 403].includes(jhy_error.status)) {
+          jhy_showToast('需要管理员登录');
+          window.setTimeout(() => {
+            location.href = jhy_error.status === 403 ? 'account.html' : 'login.html';
+          }, 400);
         } else {
-          list.innerHTML = `<div class="admin-loading">${escapeHTML(error.message)}</div>`;
+          jhy_list.innerHTML = `<div class="jhy_admin-loading">${jhy_escapeHTML(jhy_error.message)}</div>`;
         }
       }
     }
-
-    $$('[data-admin-entity]').forEach((button) => {
-      button.addEventListener('click', () => {
-        state.entity = button.dataset.adminEntity;
-        state.page = 1;
-        state.keyword = '';
-        searchInput.value = '';
-        searchInput.placeholder = labels[state.entity].search;
-        $$('[data-admin-entity]').forEach((item) => {
-          item.classList.toggle('is-active', item === button);
-          item.setAttribute('aria-selected', String(item === button));
+    jhy_$$('[data-admin-entity]').forEach(jhy_button => {
+      jhy_button.addEventListener('click', () => {
+        jhy_state.entity = jhy_button.dataset.adminEntity;
+        jhy_state.page = 1;
+        jhy_state.keyword = '';
+        jhy_searchInput.value = '';
+        jhy_searchInput.placeholder = jhy_labels[jhy_state.entity].search;
+        jhy_$$('[data-admin-entity]').forEach(jhy_item => {
+          jhy_item.classList.toggle('jhy_is-active', jhy_item === jhy_button);
+          jhy_item.setAttribute('aria-selected', String(jhy_item === jhy_button));
         });
-        loadEntity();
+        jhy_loadEntity();
       });
     });
-
-    $('#adminSearchForm').addEventListener('submit', (event) => {
-      event.preventDefault();
-      state.keyword = searchInput.value.trim();
-      state.page = 1;
-      loadEntity();
+    jhy_$('#adminSearchForm').addEventListener('submit', jhy_event => {
+      jhy_event.preventDefault();
+      jhy_state.keyword = jhy_searchInput.value.trim();
+      jhy_state.page = 1;
+      jhy_loadEntity();
     });
-    $('#adminPrev').addEventListener('click', () => {
-      if (state.page > 1) {
-        state.page -= 1;
-        loadEntity();
+    jhy_$('#adminPrev').addEventListener('click', () => {
+      if (jhy_state.page > 1) {
+        jhy_state.page -= 1;
+        jhy_loadEntity();
       }
     });
-    $('#adminNext').addEventListener('click', () => {
-      const pages = Math.max(1, Math.ceil(state.total / state.size));
-      if (state.page < pages) {
-        state.page += 1;
-        loadEntity();
+    jhy_$('#adminNext').addEventListener('click', () => {
+      const jhy_pages = Math.max(1, Math.ceil(jhy_state.total / jhy_state.size));
+      if (jhy_state.page < jhy_pages) {
+        jhy_state.page += 1;
+        jhy_loadEntity();
       }
     });
-    $('#adminCreate').addEventListener('click', () => openModal());
-    $('#adminModalClose').addEventListener('click', closeModal);
-    $('#adminFormCancel').addEventListener('click', closeModal);
-    modal.addEventListener('click', (event) => {
-      if (event.target === modal) closeModal();
+    jhy_$('#adminCreate').addEventListener('click', () => jhy_openModal());
+    jhy_$('#adminModalClose').addEventListener('click', jhy_closeModal);
+    jhy_$('#adminFormCancel').addEventListener('click', jhy_closeModal);
+    jhy_modal.addEventListener('click', jhy_event => {
+      if (jhy_event.target === jhy_modal) jhy_closeModal();
     });
-
-    list.addEventListener('click', async (event) => {
-      const edit = event.target.closest('[data-admin-edit]');
-      const remove = event.target.closest('[data-admin-delete]');
-      if (edit) {
-        const item = state.items.find((entry) => String(entry.id) === edit.dataset.adminEdit);
-        if (item) openModal(item);
+    jhy_list.addEventListener('click', async jhy_event => {
+      const jhy_edit = jhy_event.target.closest('[data-admin-edit]');
+      const jhy_remove = jhy_event.target.closest('[data-admin-delete]');
+      if (jhy_edit) {
+        const jhy_item = jhy_state.items.find(jhy_entry => String(jhy_entry.id) === jhy_edit.dataset.adminEdit);
+        if (jhy_item) jhy_openModal(jhy_item);
         return;
       }
-      if (remove) {
-        if (!window.confirm(`确认删除这条${labels[state.entity].singular}数据吗？`)) return;
+      if (jhy_remove) {
+        if (!window.confirm(`确认删除这条${jhy_labels[jhy_state.entity].singular}数据吗？`)) return;
         try {
-          await apiRequest(`/api/admin/${state.entity}/${encodeURIComponent(remove.dataset.adminDelete)}`, { method: 'DELETE' });
-          showToast('删除成功');
-          await Promise.all([loadEntity(), loadStats()]);
-        } catch (error) {
-          showToast(error.message);
+          await jhy_apiRequest(`/api/admin/${jhy_state.entity}/${encodeURIComponent(jhy_remove.dataset.adminDelete)}`, {
+            method: 'DELETE'
+          });
+          jhy_showToast('删除成功');
+          await Promise.all([jhy_loadEntity(), jhy_loadStats()]);
+        } catch (jhy_error) {
+          jhy_showToast(jhy_error.message);
         }
       }
     });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      clearFormMessage($('#adminFormMessage'));
-      const body = Object.fromEntries(new FormData(form).entries());
-      if (state.entity === 'hotels') {
-        body.featured = body.featured === '1';
-        body.stars = Number(body.stars);
-        body.rating = Number(body.rating);
-        body.price = Number(body.price);
-        body.originalPrice = Number(body.originalPrice);
+    jhy_form.addEventListener('submit', async jhy_event => {
+      jhy_event.preventDefault();
+      jhy_clearFormMessage(jhy_$('#adminFormMessage'));
+      const jhy_body = Object.fromEntries(new FormData(jhy_form).entries());
+      if (jhy_state.entity === 'hotels') {
+        jhy_body.featured = jhy_body.featured === '1';
+        jhy_body.stars = Number(jhy_body.stars);
+        jhy_body.rating = Number(jhy_body.rating);
+        jhy_body.jhy_price = Number(jhy_body.jhy_price);
+        jhy_body.originalPrice = Number(jhy_body.originalPrice);
       }
-      if (state.entity === 'orders') {
-        body.guests = Number(body.guests);
-        body.userId = Number(body.userId);
+      if (jhy_state.entity === 'orders') {
+        jhy_body.guests = Number(jhy_body.guests);
+        jhy_body.userId = Number(jhy_body.userId);
       }
-      const method = state.editing ? 'PUT' : 'POST';
-      const suffix = state.editing ? `/${encodeURIComponent(state.editing.id)}` : '';
+      const jhy_method = jhy_state.editing ? 'PUT' : 'POST';
+      const jhy_suffix = jhy_state.editing ? `/${encodeURIComponent(jhy_state.editing.id)}` : '';
       try {
-        await apiRequest(`/api/admin/${state.entity}${suffix}`, { method, body });
-        closeModal();
-        showToast('保存成功');
-        await Promise.all([loadEntity(), loadStats()]);
-      } catch (error) {
-        setFormMessage($('#adminFormMessage'), error.message);
+        await jhy_apiRequest(`/api/admin/${jhy_state.entity}${jhy_suffix}`, {
+          method: jhy_method,
+          body: jhy_body
+        });
+        jhy_closeModal();
+        jhy_showToast('保存成功');
+        await Promise.all([jhy_loadEntity(), jhy_loadStats()]);
+      } catch (jhy_error) {
+        jhy_setFormMessage(jhy_$('#adminFormMessage'), jhy_error.message);
       }
     });
-
-    if (!(await loadStats())) return;
-    await loadEntity();
+    if (!(await jhy_loadStats())) return;
+    await jhy_loadEntity();
   }
-
-  async function init() {
-    await initGlobalActions();
-    if (PAGE === 'home') await initHomePage();
-    if (PAGE === 'search') await initSearchPage();
-    if (PAGE === 'hotel') await initHotelPage();
-    if (PAGE === 'booking') await initBookingPage();
-    if (PAGE === 'confirmation') await initConfirmationPage();
-    if (PAGE === 'trips') await initTripsPage();
-    if (PAGE === 'account') await initAccountPage();
-    if (PAGE === 'login') initLoginPage();
-    if (PAGE === 'register') initRegisterPage();
-    if (PAGE === 'help') await initHelpPage();
-    if (PAGE === 'admin') await initAdminPage();
+  async function jhy_init() {
+    await jhy_initGlobalActions();
+    if (jhy_PAGE === 'home') await jhy_initHomePage();
+    if (jhy_PAGE === 'search') await jhy_initSearchPage();
+    if (jhy_PAGE === 'hotel') await jhy_initHotelPage();
+    if (jhy_PAGE === 'booking') await jhy_initBookingPage();
+    if (jhy_PAGE === 'confirmation') await jhy_initConfirmationPage();
+    if (jhy_PAGE === 'trips') await jhy_initTripsPage();
+    if (jhy_PAGE === 'account') await jhy_initAccountPage();
+    if (jhy_PAGE === 'login') jhy_initLoginPage();
+    if (jhy_PAGE === 'register') jhy_initRegisterPage();
+    if (jhy_PAGE === 'help') await jhy_initHelpPage();
+    if (jhy_PAGE === 'admin') await jhy_initAdminPage();
   }
-
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', jhy_init);
 })();

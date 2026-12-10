@@ -1,3 +1,5 @@
+<!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
+     时间：2026-12-10 | 大模型：【GPT-5】 -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -12,155 +14,155 @@
   <script src="js/app.js" defer></script>
 </head>
 <body data-page="hotel">
-  <a class="skip-link" href="#main">跳到主要内容</a>
-  <div class="app-shell">
-    <main id="main" class="page-main has-booking-bar">
-      <section class="gallery" aria-label="酒店图片">
-        <div class="gallery-track" id="galleryTrack">
-          <div class="gallery-slide skeleton"></div>
+  <a class="jhy_skip-link" href="#main">跳到主要内容</a>
+  <div class="jhy_app-shell">
+    <main id="main" class="jhy_page-main jhy_has-booking-bar">
+      <section class="jhy_gallery" aria-label="酒店图片">
+        <div class="jhy_gallery-track" id="galleryTrack">
+          <div class="jhy_gallery-slide jhy_skeleton"></div>
         </div>
-        <div class="gallery-top">
-          <button class="gallery-button" type="button" data-back aria-label="返回">
-            <svg class="icon"><use href="images/icon-sprite.svg#back"></use></svg>
+        <div class="jhy_gallery-top">
+          <button class="jhy_gallery-button" type="button" data-back aria-label="返回">
+            <svg class="jhy_icon"><use href="images/icon-sprite.svg#back"></use></svg>
           </button>
-          <button class="gallery-button" type="button" data-favorite-button aria-label="收藏酒店" aria-pressed="false">
-            <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg>
+          <button class="jhy_gallery-button" type="button" data-favorite-button aria-label="收藏酒店" aria-pressed="false">
+            <svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg>
           </button>
         </div>
-        <span class="gallery-counter" id="galleryCounter">1 / 5</span>
+        <span class="jhy_gallery-counter" id="galleryCounter">1 / 5</span>
       </section>
 
-      <div class="hotel-content" id="hotelContent">
-        <div class="hotel-heading">
+      <div class="jhy_hotel-content" id="hotelContent">
+        <div class="jhy_hotel-heading">
           <h1 id="hotelName">正在加载酒店…</h1>
-          <p class="hotel-location">
-            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#pin"></use></svg>
+          <p class="jhy_hotel-location">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#pin"></use></svg>
             <span id="hotelLocation">上海</span>
           </p>
-          <p class="hotel-summary" id="hotelDescription">正在通过 REST API 读取酒店数据。</p>
+          <p class="jhy_hotel-summary" id="hotelDescription">正在通过 REST API 读取酒店数据。</p>
         </div>
 
-        <div class="hotel-rating">
-          <span class="score" id="hotelScore">—</span>
+        <div class="jhy_hotel-rating">
+          <span class="jhy_score" id="hotelScore">—</span>
           <div>
             <strong id="hotelRatingLabel">加载中</strong>
             <small id="hotelReviews">住客评价</small>
           </div>
         </div>
 
-        <div class="feature-row" aria-label="酒店亮点">
-          <div class="feature">
-            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#wifi"></use></svg>
+        <div class="jhy_feature-row" aria-label="酒店亮点">
+          <div class="jhy_feature">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#wifi"></use></svg>
             免费 Wi-Fi
           </div>
-          <div class="feature">
-            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#coffee"></use></svg>
+          <div class="jhy_feature">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#coffee"></use></svg>
             含早餐
           </div>
-          <div class="feature">
-            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#parking"></use></svg>
+          <div class="jhy_feature">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#parking"></use></svg>
             停车服务
           </div>
-          <div class="feature">
-            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#clock"></use></svg>
+          <div class="jhy_feature">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#clock"></use></svg>
             24h 前台
           </div>
         </div>
 
-        <section class="detail-section" aria-labelledby="amenityTitle">
+        <section class="jhy_detail-section" aria-labelledby="amenityTitle">
           <h2 id="amenityTitle">住宿设施</h2>
-          <div class="amenity-grid" id="hotelAmenities"></div>
+          <div class="jhy_amenity-grid" id="hotelAmenities"></div>
         </section>
 
-        <section class="detail-section" aria-labelledby="roomTitle">
+        <section class="jhy_detail-section" aria-labelledby="roomTitle">
           <h2 id="roomTitle">选择房型</h2>
           <div id="roomList"></div>
         </section>
 
-        <section class="detail-section" aria-labelledby="reviewSectionTitle">
-          <div class="admin-card-head">
+        <section class="jhy_detail-section" aria-labelledby="reviewSectionTitle">
+          <div class="jhy_admin-card-head">
             <div>
               <h2 id="reviewSectionTitle">住客评价</h2>
               <p id="reviewLoginHint">登录后可查看完整评价并发布入住体验。</p>
             </div>
-            <span class="badge">登录可见</span>
+            <span class="jhy_badge">登录可见</span>
           </div>
-          <div class="admin-list" id="hotelReviewList"></div>
-          <button class="button button--secondary button--block" type="button" id="toggleReviewForm" hidden>写评价</button>
-          <form class="form-card" id="hotelReviewForm" hidden>
+          <div class="jhy_admin-list" id="hotelReviewList"></div>
+          <button class="jhy_button jhy_button--secondary jhy_button--block" type="button" id="toggleReviewForm" hidden>写评价</button>
+          <form class="jhy_form-card" id="hotelReviewForm" hidden>
             <h3>发布评价</h3>
-            <div class="field">
-              <label class="field-label" for="reviewScore">评分（1–10）</label>
-              <input class="input" id="reviewScore" name="score" type="number" min="1" max="10" step="0.1" value="9" required>
+            <div class="jhy_field">
+              <label class="jhy_field-label" for="reviewScore">评分（1–10）</label>
+              <input class="jhy_input" id="reviewScore" name="score" type="number" min="1" max="10" step="0.1" value="9" required>
             </div>
-            <div class="field">
-              <label class="field-label" for="reviewTripType">出行类型</label>
-              <select class="select" id="reviewTripType" name="tripType">
+            <div class="jhy_field">
+              <label class="jhy_field-label" for="reviewTripType">出行类型</label>
+              <select class="jhy_select" id="reviewTripType" name="tripType">
                 <option>休闲旅行</option>
                 <option>情侣出游</option>
                 <option>家庭旅行</option>
                 <option>商务出行</option>
               </select>
             </div>
-            <div class="field">
-              <label class="field-label" for="reviewContent">评价内容</label>
-              <textarea class="textarea" id="reviewContent" name="content" minlength="5" maxlength="500" placeholder="分享住宿体验" required></textarea>
+            <div class="jhy_field">
+              <label class="jhy_field-label" for="reviewContent">评价内容</label>
+              <textarea class="jhy_textarea" id="reviewContent" name="content" minlength="5" maxlength="500" placeholder="分享住宿体验" required></textarea>
             </div>
-            <button class="button button--blue button--block" type="submit">发布评价</button>
-            <p class="form-message" id="reviewMessage" role="alert"></p>
+            <button class="jhy_button jhy_button--blue jhy_button--block" type="submit">发布评价</button>
+            <p class="jhy_form-message" id="reviewMessage" role="alert"></p>
           </form>
         </section>
 
-        <section class="detail-section" aria-labelledby="mapTitle">
+        <section class="jhy_detail-section" aria-labelledby="mapTitle">
           <h2 id="mapTitle">周边位置</h2>
-          <div class="hotel-mini-map" aria-label="酒店位置示意图">
-            <span class="map-pin">
-              <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#pin"></use></svg>
+          <div class="jhy_hotel-mini-map" aria-label="酒店位置示意图">
+            <span class="jhy_map-pin">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#pin"></use></svg>
             </span>
           </div>
-          <p class="field-help" id="hotelDistance">距市中心约 1 公里</p>
+          <p class="jhy_field-help" id="hotelDistance">距市中心约 1 公里</p>
         </section>
 
-        <section class="detail-section" aria-labelledby="policyTitle">
+        <section class="jhy_detail-section" aria-labelledby="policyTitle">
           <h2 id="policyTitle">预订须知</h2>
-          <p class="hotel-summary">入住时间 15:00 后，退房时间 12:00 前。课程演示价格已含税费，实际发布前请替换为正式业务数据。</p>
+          <p class="jhy_hotel-summary">入住时间 15:00 后，退房时间 12:00 前。课程演示价格已含税费，实际发布前请替换为正式业务数据。</p>
         </section>
       </div>
 
-      <footer class="app-footer">
+      <footer class="jhy_app-footer">
         <strong>贾皓尧 · JHY</strong>
         24001011116 · 酒店详情页<br>
         本页面通过 URL 参数 <code>id</code> 读取酒店
       </footer>
     </main>
 
-    <div class="booking-bar">
-      <div class="booking-bar__price">
+    <div class="jhy_booking-bar">
+      <div class="jhy_booking-bar__price">
         <small>所选房型 / 晚</small>
         <strong id="selectedRoomPrice">¥—</strong>
       </div>
-      <button class="button button--yellow" type="button" id="reserveButton">现在预订</button>
+      <button class="jhy_button jhy_button--yellow" type="button" id="reserveButton">现在预订</button>
     </div>
 
-    <nav class="tabbar" aria-label="底部主导航">
-      <a class="tab-link" href="index.html">
-        <svg class="icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+    <nav class="jhy_tabbar" aria-label="底部主导航">
+      <a class="jhy_tab-link" href="index.html">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
       </a>
-      <a class="tab-link is-active" href="search.html" aria-current="page">
-        <svg class="icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      <a class="jhy_tab-link jhy_is-active" href="search.html" aria-current="page">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
       </a>
-      <a class="tab-link" href="trips.html">
-        <svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
+      <a class="jhy_tab-link" href="trips.html">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
       </a>
-      <a class="tab-link" href="search.html?favorites=1">
-        <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
-        <span class="tab-link__badge" data-favorite-count hidden>0</span>
+      <a class="jhy_tab-link" href="search.html?favorites=1">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
+        <span class="jhy_tab-link__badge" data-favorite-count hidden>0</span>
       </a>
-      <a class="tab-link" href="account.html">
-        <svg class="icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+      <a class="jhy_tab-link" href="account.html">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
       </a>
     </nav>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="jhy_toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

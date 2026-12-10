@@ -1,3 +1,5 @@
+<!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
+     时间：2026-12-10 | 大模型：【GPT-5】 -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -12,112 +14,112 @@
   <script src="js/app.js" defer></script>
 </head>
 <body data-page="admin">
-  <a class="skip-link" href="#main">跳到主要内容</a>
-  <div class="app-shell">
-    <header class="topbar topbar--white">
-      <a class="icon-button" href="account.html" aria-label="返回账户页">
-        <svg class="icon"><use href="images/icon-sprite.svg#back"></use></svg>
+  <a class="jhy_skip-link" href="#main">跳到主要内容</a>
+  <div class="jhy_app-shell">
+    <header class="jhy_topbar jhy_topbar--white">
+      <a class="jhy_icon-button" href="account.html" aria-label="返回账户页">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#back"></use></svg>
       </a>
-      <div class="topbar-main">
-        <p class="topbar-kicker">JHY 管理系统</p>
-        <h1 class="topbar-title">后台管理</h1>
+      <div class="jhy_topbar-main">
+        <p class="jhy_topbar-kicker">JHY 管理系统</p>
+        <h1 class="jhy_topbar-title">后台管理</h1>
       </div>
-      <span class="avatar-button" aria-label="管理员 JHY">JHY</span>
+      <span class="jhy_avatar-button" aria-label="管理员 JHY">JHY</span>
     </header>
 
-    <main id="main" class="page-main">
-      <section class="admin-dashboard" aria-labelledby="adminTitle">
-        <div class="page-intro admin-intro">
+    <main id="main" class="jhy_page-main">
+      <section class="jhy_admin-dashboard" aria-labelledby="adminTitle">
+        <div class="jhy_page-intro jhy_admin-intro">
           <h1 id="adminTitle">经营概览</h1>
-          <p>数据来自 SQLite 统计接口，不是静态写死内容。</p>
+          <p>数据来自 MySQL 统计接口，不是静态写死内容。</p>
         </div>
-        <div class="admin-stat-grid">
-          <article class="admin-stat"><span>酒店</span><strong id="adminHotelCount">—</strong><small>房源总数</small></article>
-          <article class="admin-stat"><span>订单</span><strong id="adminOrderCount">—</strong><small>全部订单</small></article>
-          <article class="admin-stat"><span>用户</span><strong id="adminUserCount">—</strong><small>注册用户</small></article>
-          <article class="admin-stat admin-stat--accent"><span>营收</span><strong id="adminRevenue">—</strong><small>有效订单</small></article>
+        <div class="jhy_admin-stat-grid">
+          <article class="jhy_admin-stat"><span>酒店</span><strong id="adminHotelCount">—</strong><small>房源总数</small></article>
+          <article class="jhy_admin-stat"><span>订单</span><strong id="adminOrderCount">—</strong><small>全部订单</small></article>
+          <article class="jhy_admin-stat"><span>用户</span><strong id="adminUserCount">—</strong><small>注册用户</small></article>
+          <article class="jhy_admin-stat jhy_admin-stat--accent"><span>营收</span><strong id="adminRevenue">—</strong><small>有效订单</small></article>
         </div>
-        <article class="admin-chart-card" aria-labelledby="chartTitle">
-          <div class="admin-card-head">
+        <article class="jhy_admin-chart-card" aria-labelledby="chartTitle">
+          <div class="jhy_admin-card-head">
             <div><h2 id="chartTitle">酒店类型分布</h2><p>接口实时返回的分类数量</p></div>
-            <span class="badge">API 实时</span>
+            <span class="jhy_badge">API 实时</span>
           </div>
-          <div class="admin-chart" id="adminChart" aria-live="polite"></div>
+          <div class="jhy_admin-chart" id="adminChart" aria-live="polite"></div>
         </article>
       </section>
 
-      <section class="admin-manager" aria-labelledby="managerTitle">
-        <div class="admin-manager-head">
+      <section class="jhy_admin-manager" aria-labelledby="managerTitle">
+        <div class="jhy_admin-manager-head">
           <h2 id="managerTitle">实体管理</h2>
           <p>酒店、订单、用户均支持搜索、分页和CRUD。</p>
         </div>
-        <div class="admin-tabs" role="tablist" aria-label="后台实体">
-          <button class="admin-tab is-active" type="button" role="tab" aria-selected="true" data-admin-entity="hotels">酒店</button>
-          <button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-entity="orders">订单</button>
-          <button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-entity="users">用户</button>
+        <div class="jhy_admin-tabs" role="tablist" aria-label="后台实体">
+          <button class="jhy_admin-tab jhy_is-active" type="button" role="tab" aria-selected="true" data-admin-entity="hotels">酒店</button>
+          <button class="jhy_admin-tab" type="button" role="tab" aria-selected="false" data-admin-entity="orders">订单</button>
+          <button class="jhy_admin-tab" type="button" role="tab" aria-selected="false" data-admin-entity="users">用户</button>
         </div>
-        <form class="admin-toolbar" id="adminSearchForm">
-          <label class="admin-search">
-            <span class="sr-only">搜索当前实体</span>
-            <svg class="icon" aria-hidden="true"><use href="images/icon-sprite.svg#search"></use></svg>
-            <input class="input" id="adminSearchInput" type="search" placeholder="搜索名称、城市或订单号">
+        <form class="jhy_admin-toolbar" id="adminSearchForm">
+          <label class="jhy_admin-search">
+            <span class="jhy_sr-only">搜索当前实体</span>
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#search"></use></svg>
+            <input class="jhy_input" id="adminSearchInput" type="search" placeholder="搜索名称、城市或订单号">
           </label>
-          <button class="button button--blue button--small" type="submit">搜索</button>
-          <button class="button button--yellow button--small" type="button" id="adminCreate">新增</button>
+          <button class="jhy_button jhy_button--blue jhy_button--small" type="submit">搜索</button>
+          <button class="jhy_button jhy_button--yellow jhy_button--small" type="button" id="adminCreate">新增</button>
         </form>
-        <div class="admin-list" id="adminList" aria-live="polite"></div>
-        <div class="admin-pagination">
-          <button class="button button--small button--secondary" type="button" id="adminPrev">上一页</button>
+        <div class="jhy_admin-list" id="adminList" aria-live="polite"></div>
+        <div class="jhy_admin-pagination">
+          <button class="jhy_button jhy_button--small jhy_button--secondary" type="button" id="adminPrev">上一页</button>
           <span id="adminPageInfo">第 1 / 1 页</span>
-          <button class="button button--small button--secondary" type="button" id="adminNext">下一页</button>
+          <button class="jhy_button jhy_button--small jhy_button--secondary" type="button" id="adminNext">下一页</button>
         </div>
       </section>
 
-      <footer class="app-footer">
+      <footer class="jhy_app-footer">
         <strong>贾皓尧 · JHY</strong>
         24001011116 · 后台管理页<br>
-        Node.js REST API · SQLite 数据库 · Token 权限校验
+        Node.js REST API · MySQL 数据库 · Token 权限校验
       </footer>
     </main>
 
-    <nav class="tabbar" aria-label="底部主导航">
-      <a class="tab-link" href="index.html">
-        <svg class="icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+    <nav class="jhy_tabbar" aria-label="底部主导航">
+      <a class="jhy_tab-link" href="index.html">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
       </a>
-      <a class="tab-link" href="search.html">
-        <svg class="icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      <a class="jhy_tab-link" href="search.html">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
       </a>
-      <a class="tab-link" href="trips.html">
-        <svg class="icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
+      <a class="jhy_tab-link" href="trips.html">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
       </a>
-      <a class="tab-link" href="search.html?favorites=1">
-        <svg class="icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
-        <span class="tab-link__badge" data-favorite-count hidden>0</span>
+      <a class="jhy_tab-link" href="search.html?favorites=1">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
+        <span class="jhy_tab-link__badge" data-favorite-count hidden>0</span>
       </a>
-      <a class="tab-link is-active" href="account.html" aria-current="page">
-        <svg class="icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+      <a class="jhy_tab-link jhy_is-active" href="account.html" aria-current="page">
+        <svg class="jhy_icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
       </a>
     </nav>
 
-    <div class="admin-modal" id="adminModal" hidden>
-      <section class="admin-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-        <div class="admin-modal__head">
+    <div class="jhy_admin-modal" id="adminModal" hidden>
+      <section class="jhy_admin-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+        <div class="jhy_admin-modal__head">
           <h2 id="adminModalTitle">新增</h2>
-          <button class="icon-button" type="button" id="adminModalClose" aria-label="关闭">
-            <svg class="icon"><use href="images/icon-sprite.svg#close"></use></svg>
+          <button class="jhy_icon-button" type="button" id="adminModalClose" aria-label="关闭">
+            <svg class="jhy_icon"><use href="images/icon-sprite.svg#close"></use></svg>
           </button>
         </div>
         <form id="adminEntityForm">
-          <div class="admin-form-grid" id="adminFormFields"></div>
-          <p class="form-message" id="adminFormMessage" role="alert"></p>
-          <div class="admin-form-actions">
-            <button class="button button--secondary" type="button" id="adminFormCancel">取消</button>
-            <button class="button button--blue" type="submit">保存</button>
+          <div class="jhy_admin-form-grid" id="adminFormFields"></div>
+          <p class="jhy_form-message" id="adminFormMessage" role="alert"></p>
+          <div class="jhy_admin-form-actions">
+            <button class="jhy_button jhy_button--secondary" type="button" id="adminFormCancel">取消</button>
+            <button class="jhy_button jhy_button--blue" type="submit">保存</button>
           </div>
         </form>
       </section>
     </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="jhy_toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
