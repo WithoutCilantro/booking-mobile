@@ -1,3 +1,5 @@
+/* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
+   时间：2026-12-10 | 大模型：【GPT-5】 */
 // Booking 移动端浏览器验收脚本 | 贾皓尧 | 24001011116 | JHY | 2026-12-03
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,7 +11,7 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const screenshots = join(root, 'docs', 'screenshots');
 const profile = join(root, `.edge-mobile-test-${process.pid}`);
 const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const baseUrl = process.env.TEST_URL || 'http://127.0.0.1:4173';
+const baseUrl = process.env.TEST_URL || 'http://127.0.0.1:8116';
 
 rmSync(profile, { recursive: true, force: true });
 mkdirSync(profile, { recursive: true });
@@ -121,11 +123,11 @@ try {
   await send('Page.reload', { ignoreCache: true });
   await delay(1000);
   const guestHome = await evaluate(`(() => ({
-    avatar: document.querySelector('.avatar-button')?.textContent.trim() || '',
+    avatar: document.querySelector('.jhy_avatar-button')?.textContent.trim() || '',
     reviewsLocked: document.querySelector('#homeReviews')?.textContent.includes('登录后查看住客评价') || false
   }))()`);
   results.push({ name: 'guest-content-home', ...guestHome, consoleErrors: [], networkErrors: [] });
-  await send('Page.navigate', { url: baseUrl + '/hotel.html?id=waitan-cloud' });
+  await send('Page.navigate', { url: baseUrl + '/hotel-detail.html?id=waitan-cloud' });
   await delay(1000);
   const guestHotel = await evaluate(`(() => ({
     reviewsLocked: document.querySelector('#hotelReviewList')?.textContent.includes('登录后查看评价') || false,
@@ -156,7 +158,7 @@ try {
   const pages = [
     ['home', '/index.html'],
     ['search', '/search.html?destination=%E4%B8%8A%E6%B5%B7'],
-    ['hotel', '/hotel.html?id=waitan-cloud'],
+    ['hotel', '/hotel-detail.html?id=waitan-cloud'],
     ['booking', '/booking.html?id=waitan-cloud&room=deluxe-river'],
     ['confirmation', '/confirmation.html'],
     ['trips', '/trips.html'],
@@ -195,9 +197,9 @@ try {
         scrollWidth: document.documentElement.scrollWidth,
         viewportWidth: innerWidth,
         skeletons: document.querySelectorAll('.skeleton').length,
-        cardCount: document.querySelectorAll('.stay-card, .property-card, .trip-card, .faq-item').length,
-        adminCards: document.querySelectorAll('.admin-entity-card').length,
-        adminChartRows: document.querySelectorAll('.admin-chart-row').length
+        cardCount: document.querySelectorAll('.jhy_stay-card, .jhy_property-card, .jhy_trip-card, .jhy_faq-item').length,
+        adminCards: document.querySelectorAll('.jhy_admin-entity-card').length,
+        adminChartRows: document.querySelectorAll('.jhy_admin-chart-row').length
       };
     })()`);
 
@@ -224,7 +226,7 @@ try {
         const buttons = document.querySelectorAll('[data-select-room]');
         if (buttons.length < 2) return false;
         buttons[1].click();
-        return document.querySelectorAll('.room-card.is-selected').length === 1;
+        return document.querySelectorAll('.jhy_room-card.jhy_is-selected').length === 1;
       })()`);
       metrics.reviewFormToggle = await evaluate(`(() => {
         const button = document.querySelector('#toggleReviewForm');

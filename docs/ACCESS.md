@@ -8,7 +8,7 @@
 
 - 首页 `index.html`
 - 酒店列表 `search.html`
-- 酒店详情 `hotel.html`
+- 酒店详情 `hotel-detail.html`
 - 登录与注册 `login.html`、`register.html`
 - 帮助中心 `help.html`
 - 公共接口：`/api/home`、`/api/hotels`、`/api/hotels/:id`、`/api/faqs`

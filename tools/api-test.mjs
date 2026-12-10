@@ -1,9 +1,11 @@
+/* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
+   时间：2026-12-10 | 大模型：【GPT-5】 */
 // Booking 全栈 API 验收 | 贾皓尧 | 24001011116 | JHY | 2026-12-07
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const baseUrl = process.env.TEST_URL || 'http://127.0.0.1:4173';
+const baseUrl = process.env.TEST_URL || 'http://127.0.0.1:8116';
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const results = [];
 
@@ -38,10 +40,10 @@ async function test(name, callback) {
 let token = '';
 let currentUser = null;
 
-await test('SQLite 健康检查', async () => {
+await test('MySQL 健康检查', async () => {
   const { response, payload } = await request('/api/health');
   assert(response.status === 200, `HTTP ${response.status}`);
-  assert(payload.data.database === 'sqlite', '数据库类型不是 SQLite');
+  assert(payload.data.database === 'mysql', '数据库类型不是 MySQL');
   assert(payload.data.hotelCount >= 8, '酒店数据未导入');
 });
 
@@ -88,7 +90,7 @@ await test('演示账户登录并签发 Token', async () => {
   assert(currentUser.role === 'admin', '演示账户缺少管理员角色');
 });
 
-await test('用户订单从 SQLite 读取', async () => {
+await test('用户订单从 MySQL 读取', async () => {
   const { response, payload } = await request('/api/orders', {
     headers: { Authorization: `Bearer ${token}` }
   });
@@ -278,8 +280,8 @@ await test('登录用户发布评价', async () => {
 });
 
 await test('数据库与后端文件不可静态下载', async () => {
-  const database = await fetch(baseUrl + '/data/booking.sqlite');
-  const backend = await fetch(baseUrl + '/backend/database.mjs');
+  const database = await fetch(baseUrl + '/backend/schema.sql');
+  const backend = await fetch(baseUrl + '/backend/server.js');
   const oldJSON = await fetch(baseUrl + '/data/hotels.json');
   assert(database.status === 404, `数据库文件状态为 ${database.status}`);
   assert(backend.status === 404, `后端源码状态为 ${backend.status}`);

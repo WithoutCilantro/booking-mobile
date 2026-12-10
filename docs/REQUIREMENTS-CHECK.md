@@ -1,13 +1,13 @@
 # 三级项目要求对照
 
-依据：《高级网页设计 I》三级项目实验指导书  
-项目路线：**A（Node.js 真实后端 + SQLite 真实数据库）**
+依据：《高级网页设计 I》三级项目实验指导书
+项目路线：**A（Node.js + Express 真实后端 + MySQL 真实数据库）**
 
 | 指导书要求 | 当前实现 | 状态 |
 | --- | --- | --- |
 | 不采用路径 C | 已删除本地 JSON 数据文件，前端只请求 REST API | 完成 |
 | 前台不少于 8 页 | 10 个前台页面 | 完成 |
-| 首页、列表、详情、登录、注册、个人中心 | `index.html`、`search.html`、`hotel.html`、`login.html`、`register.html`、`account.html` | 完成 |
+| 首页、列表、详情、登录、注册、个人中心 | `frontend/index.html`、`search.html`、`hotel-detail.html`、`login.html`、`register.html`、`account.html` | 完成 |
 | 页面包含页头、主体、页脚和 viewport | 所有页面具备完整结构 | 完成 |
 | 列表和详情由接口驱动 | `/api/hotels`、`/api/hotels/:id` | 完成 |
 | 至少 5 个接口，含列表、详情、搜索 | 当前接口数量超过 20 个 | 完成 |
