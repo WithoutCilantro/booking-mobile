@@ -3,6 +3,7 @@
 .edge-mobile-test-*/
 .edge-cdp-profile/
 node_modules/
+backend/.env
 
 # Local logs and temporary test output
 docs/server.log
