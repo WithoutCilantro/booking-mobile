@@ -333,7 +333,7 @@
         return;
       }
       const jhy_toastButton = jhy_event.target.closest('[data-toast]');
-      if (jhy_toastButton) jhy_showToast(jhy_toastButton.dataset.jhy_toast);
+      if (jhy_toastButton) jhy_showToast(jhy_toastButton.dataset.toast);
     });
     const jhy_auth = jhy_getAuth();
     if (jhy_auth?.user?.name) {
@@ -517,7 +517,7 @@
           <p class="jhy_stay-meta">${jhy_escapeHTML(jhy_hotel.district)} · ${jhy_escapeHTML(jhy_hotel.distance)}</p>
           <div class="jhy_stay-tags">${jhy_hotel.tags.slice(0, 2).map(jhy_tag => `<span class="jhy_mini-tag">${jhy_escapeHTML(jhy_tag)}</span>`).join('')}</div>
           <div class="jhy_price-row">
-            <div><small>每晚起</small><strong class="jhy_price">¥${Number(jhy_hotel.jhy_price).toLocaleString('zh-CN')}</strong><span class="jhy_old-price">¥${Number(jhy_hotel.originalPrice).toLocaleString('zh-CN')}</span></div>
+            <div><small>每晚起</small><strong class="jhy_price">¥${Number(jhy_hotel.price).toLocaleString('zh-CN')}</strong><span class="jhy_old-price">¥${Number(jhy_hotel.originalPrice).toLocaleString('zh-CN')}</span></div>
             <a class="jhy_section-link" href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}">查看${jhy_icon('arrow')}</a>
           </div>
         </div>
@@ -545,7 +545,7 @@
     if (jhy_reviewList) {
       jhy_reviewList.innerHTML = jhy_reviews.length ? jhy_reviews.slice(0, 4).map(jhy_review => `
           <article class="jhy_review-card">
-            <div class="jhy_rating-row"><span class="jhy_score">${jhy_escapeHTML(jhy_review.jhy_score)}</span><span>${jhy_escapeHTML(jhy_review.tripType)}</span></div>
+            <div class="jhy_rating-row"><span class="jhy_score">${jhy_escapeHTML(jhy_review.score)}</span><span>${jhy_escapeHTML(jhy_review.tripType)}</span></div>
             <blockquote>“${jhy_escapeHTML(jhy_review.content)}”</blockquote>
             <div class="jhy_review-author">
               <span class="jhy_review-author__avatar">${jhy_escapeHTML(jhy_review.initial)}</span>
@@ -605,7 +605,7 @@
         <p class="jhy_property-meta">${jhy_escapeHTML(jhy_hotel.district)} · ${jhy_escapeHTML(jhy_hotel.distance)}</p>
         <div class="jhy_property-tags">${jhy_hotel.tags.slice(0, 2).map(jhy_tag => `<span class="jhy_mini-tag">${jhy_escapeHTML(jhy_tag)}</span>`).join('')}</div>
         <div class="jhy_property-bottom">
-          <div><small class="jhy_text-muted">每晚起</small><strong class="jhy_price">¥${Number(jhy_hotel.jhy_price).toLocaleString('zh-CN')}</strong></div>
+          <div><small class="jhy_text-muted">每晚起</small><strong class="jhy_price">¥${Number(jhy_hotel.price).toLocaleString('zh-CN')}</strong></div>
           <a class="jhy_button jhy_button--small jhy_button--secondary" href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}">查看</a>
         </div>
       </div>
@@ -658,9 +658,9 @@
       const jhy_destination = jhy_destinationInput.value.trim();
       let jhy_results = jhy_hotels.filter(jhy_hotel => {
         const jhy_inDestination = jhy_hotel.city.includes(jhy_destination) || jhy_hotel.name.includes(jhy_destination) || jhy_hotel.district.includes(jhy_destination);
-        return jhy_inDestination && jhy_matchesQuick(jhy_hotel, jhy_applied.quick) && jhy_hotel.jhy_price <= jhy_applied.maxPrice && (!jhy_applied.types.size || jhy_applied.types.has(jhy_hotel.type)) && jhy_hotel.rating >= jhy_applied.rating;
+        return jhy_inDestination && jhy_matchesQuick(jhy_hotel, jhy_applied.quick) && jhy_hotel.price <= jhy_applied.maxPrice && (!jhy_applied.types.size || jhy_applied.types.has(jhy_hotel.type)) && jhy_hotel.rating >= jhy_applied.rating;
       });
-      if (jhy_applied.sort === 'price-asc') jhy_results.sort((jhy_a, jhy_b) => jhy_a.jhy_price - jhy_b.jhy_price);else if (jhy_applied.sort === 'rating-desc') jhy_results.sort((jhy_a, jhy_b) => jhy_b.rating - jhy_a.rating);else jhy_results.sort((jhy_a, jhy_b) => Number(jhy_b.featured) - Number(jhy_a.featured) || jhy_b.rating - jhy_a.rating);
+      if (jhy_applied.sort === 'price-asc') jhy_results.sort((jhy_a, jhy_b) => jhy_a.price - jhy_b.price);else if (jhy_applied.sort === 'rating-desc') jhy_results.sort((jhy_a, jhy_b) => jhy_b.rating - jhy_a.rating);else jhy_results.sort((jhy_a, jhy_b) => Number(jhy_b.featured) - Number(jhy_a.featured) || jhy_b.rating - jhy_a.rating);
       const jhy_cityTitle = jhy_destination || '附近';
       jhy_$('#searchCityTitle').textContent = jhy_cityTitle;
       jhy_$('.jhy_results-head h1').textContent = `${jhy_cityTitle}住宿`;
@@ -780,7 +780,7 @@
       jhy_list.innerHTML = jhy_reviews.length ? jhy_reviews.map(jhy_review => `<article class="jhy_admin-entity-card">
             <div class="jhy_admin-entity-card__top">
               <div><h3>${jhy_escapeHTML(jhy_review.name)}</h3><p>${jhy_escapeHTML(jhy_review.tripType)} · ${jhy_escapeHTML(jhy_formatShortDate(jhy_review.date))}</p></div>
-              <span class="jhy_score">${jhy_escapeHTML(jhy_review.jhy_score)}</span>
+              <span class="jhy_score">${jhy_escapeHTML(jhy_review.score)}</span>
             </div>
             <p>${jhy_escapeHTML(jhy_review.content)}</p>
           </article>`).join('') : `<p class="jhy_field-help">这家酒店还没有评价，登录用户可发布第一条评价。</p>`;
@@ -800,10 +800,10 @@
       const jhy_hotel = await jhy_apiRequest(`/api/hotels/${encodeURIComponent(jhy_hotelId)}`);
       document.title = `${jhy_hotel.name} | JHY 24001011116`;
       const jhy_gallery = jhy_$('#galleryTrack');
-      jhy_gallery.innerHTML = jhy_hotel.jhy_gallery.map((jhy_image, jhy_index) => `<div class="jhy_gallery-slide"><img src="${jhy_escapeHTML(jhy_image)}" alt="${jhy_escapeHTML(jhy_hotel.name)}图片 ${jhy_index + 1}" ${jhy_index ? 'loading="lazy"' : ''}></div>`).join('');
+      jhy_gallery.innerHTML = jhy_hotel.gallery.map((jhy_image, jhy_index) => `<div class="jhy_gallery-slide"><img src="${jhy_escapeHTML(jhy_image)}" alt="${jhy_escapeHTML(jhy_hotel.name)}图片 ${jhy_index + 1}" ${jhy_index ? 'loading="lazy"' : ''}></div>`).join('');
       jhy_gallery.addEventListener('scroll', () => {
         const jhy_index = Math.round(jhy_gallery.scrollLeft / jhy_gallery.clientWidth);
-        jhy_$('#galleryCounter').textContent = `${Math.min(jhy_hotel.jhy_gallery.length, jhy_index + 1)} / ${jhy_hotel.jhy_gallery.length}`;
+        jhy_$('#galleryCounter').textContent = `${Math.min(jhy_hotel.gallery.length, jhy_index + 1)} / ${jhy_hotel.gallery.length}`;
       }, {
         passive: true
       });
@@ -825,12 +825,12 @@
               <span class="jhy_room-left">仅剩 ${jhy_room.left} 间</span>
             </div>
             <div class="jhy_room-card__bottom">
-              <div><small class="jhy_text-muted">每晚含税费</small><strong class="jhy_price">¥${Number(jhy_room.jhy_price).toLocaleString('zh-CN')}</strong></div>
+              <div><small class="jhy_text-muted">每晚含税费</small><strong class="jhy_price">¥${Number(jhy_room.price).toLocaleString('zh-CN')}</strong></div>
               <button class="jhy_room-select" type="button" data-select-room="${jhy_escapeHTML(jhy_room.id)}">${jhy_selectedRoom?.id === jhy_room.id ? '已选择' : '选择'}</button>
             </div>
           </article>
         `).join('');
-        jhy_$('#selectedRoomPrice').textContent = `¥${Number(jhy_selectedRoom.jhy_price).toLocaleString('zh-CN')}`;
+        jhy_$('#selectedRoomPrice').textContent = `¥${Number(jhy_selectedRoom.price).toLocaleString('zh-CN')}`;
       };
       jhy_renderRooms();
       jhy_$('#roomList').addEventListener('click', jhy_event => {
@@ -898,7 +898,7 @@
   }
   function jhy_renderBookingSummary(jhy_hotel, jhy_room, jhy_state) {
     const jhy_nights = jhy_nightsBetween(jhy_state.checkin, jhy_state.checkout);
-    const jhy_subtotal = Number(jhy_room.jhy_price) * jhy_nights;
+    const jhy_subtotal = Number(jhy_room.price) * jhy_nights;
     const jhy_fees = Math.round(jhy_subtotal * .12);
     const jhy_discount = Math.round(jhy_subtotal * .05);
     const jhy_total = jhy_subtotal + jhy_fees - jhy_discount;
@@ -1369,7 +1369,7 @@
         return [jhy_field('name', '酒店名称', jhy_item.name || '', 'text', ''), jhy_field('city', '城市', jhy_item.city || '上海'), jhy_field('district', '区域', jhy_item.district || ''), jhy_selectField('type', '类型', [['豪华酒店', '豪华酒店'], ['精品酒店', '精品酒店'], ['度假酒店', '度假酒店'], ['海滨酒店', '海滨酒店'], ['高档酒店', '高档酒店']].map(([jhy_value, jhy_label]) => ({
           value: jhy_value,
           label: jhy_label
-        })), jhy_item.type || '精品酒店'), jhy_field('stars', '星级', jhy_item.stars || 4, 'number'), jhy_field('rating', '评分', jhy_item.rating || 8.8, 'number'), jhy_field('price', '每晚价格', jhy_item.jhy_price || 399, 'number'), jhy_field('originalPrice', '原价', jhy_item.originalPrice || 499, 'number'), jhy_field('image', '本地图片路径', jhy_item.image || 'images/hotel-waitan.svg', 'text', 'admin-form-field--full'), jhy_field('distance', '距离说明', jhy_item.distance || '距市中心 1 公里', 'text', 'admin-form-field--full'), `<div class="jhy_admin-form-field jhy_admin-form-field--full">
+        })), jhy_item.type || '精品酒店'), jhy_field('stars', '星级', jhy_item.stars || 4, 'number'), jhy_field('rating', '评分', jhy_item.rating || 8.8, 'number'), jhy_field('price', '每晚价格', jhy_item.price || 399, 'number'), jhy_field('originalPrice', '原价', jhy_item.originalPrice || 499, 'number'), jhy_field('image', '本地图片路径', jhy_item.image || 'images/hotel-waitan.svg', 'text', 'admin-form-field--full'), jhy_field('distance', '距离说明', jhy_item.distance || '距市中心 1 公里', 'text', 'admin-form-field--full'), `<div class="jhy_admin-form-field jhy_admin-form-field--full">
             <label class="jhy_field-label" for="adminField-description">酒店介绍</label>
             <textarea class="jhy_textarea" id="adminField-description" name="description">${jhy_escapeHTML(jhy_item.description || '')}</textarea>
           </div>`, jhy_selectField('featured', '首页推荐', [{
@@ -1454,7 +1454,7 @@
             <span class="jhy_admin-entity-card__id">${jhy_escapeHTML(jhy_item.id)}</span>
           </div>
           <div class="jhy_admin-entity-card__meta">
-            <span>评分 ${jhy_escapeHTML(jhy_item.rating)}</span><span>¥${Number(jhy_item.jhy_price).toLocaleString('zh-CN')}/晚</span>
+            <span>评分 ${jhy_escapeHTML(jhy_item.rating)}</span><span>¥${Number(jhy_item.price).toLocaleString('zh-CN')}/晚</span>
             <span>${jhy_item.featured ? '首页推荐' : '普通展示'}</span>
           </div>
           <div class="jhy_admin-entity-card__actions">
@@ -1586,7 +1586,7 @@
         jhy_body.featured = jhy_body.featured === '1';
         jhy_body.stars = Number(jhy_body.stars);
         jhy_body.rating = Number(jhy_body.rating);
-        jhy_body.jhy_price = Number(jhy_body.jhy_price);
+        jhy_body.price = Number(jhy_body.price);
         jhy_body.originalPrice = Number(jhy_body.originalPrice);
       }
       if (jhy_state.entity === 'orders') {
