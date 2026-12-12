@@ -2,6 +2,7 @@
 .server.pid
 .edge-mobile-test-*/
 .edge-cdp-profile/
+.codex-tmp/
 node_modules/
 backend/.env
 
