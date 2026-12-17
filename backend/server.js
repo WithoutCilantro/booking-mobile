@@ -13,7 +13,7 @@ import { jhy_fail } from './utils/jhy_response.js';
 const jhy_app = jhy_express();
 const jhy_backendRoot = jhy_path.dirname(fileURLToPath(import.meta.url));
 const jhy_frontendRoot = jhy_path.resolve(jhy_backendRoot, '..', 'frontend');
-const jhy_port = 8116;
+const jhy_port = Number(process.env.PORT) || 8116;
 
 jhy_app.use(jhy_cors());
 jhy_app.use(jhy_express.json({ limit: '1mb' }));

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "贾皓尧 JHY 的 Booking 移动端全栈课程项目（Express + MySQL）",
   "engines": {
-    "node": ">=24"
+    "node": ">=20"
   },
   "scripts": {
     "start": "node backend/server.js",

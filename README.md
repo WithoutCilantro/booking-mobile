@@ -108,6 +108,28 @@ http://127.0.0.1:8116
 http://电脑局域网IP:8116
 ```
 
+## 云平台部署
+
+后端已兼容云端运行环境：
+
+- 本地默认端口仍为 `8116`。
+- 云平台设置 `PORT` 环境变量时会自动使用平台端口。
+- MySQL 支持 `DB_PORT` 和 `DB_SSL=true`，可连接云数据库。
+- 健康检查接口为 `GET /api/health`。
+
+部署到 Railway、Zeabur 或 Render 等 Node.js 平台时，需要配置：
+
+```env
+DB_USER=云数据库用户名
+DB_PASSWORD=云数据库密码
+DB_HOST=云数据库主机
+DB_PORT=云数据库端口
+DB_NAME=云数据库名称
+DB_SSL=true
+```
+
+数据库初始化可导入项目根目录的 `24001011116-贾皓尧.sql`，其中包含全部 12 张表和测试数据。
+
 ## 演示账户
 
 ```text
