@@ -1,5 +1,5 @@
 /* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-   时间：2026-12-10 | 大模型：【GPT-5】 */
+   时间：2026-12-17 | 大模型：【GPT-5】 */
 (() => {
   'use strict';
 
@@ -107,7 +107,8 @@
     return `${jhy_year}-${jhy_month}-${jhy_day}`;
   }
   function jhy_fromISODate(jhy_value) {
-    const jhy_parts = String(jhy_value || '').split('-').map(Number);
+    if (jhy_value instanceof Date) return Number.isNaN(jhy_value.getTime()) ? null : jhy_value;
+    const jhy_parts = String(jhy_value || '').slice(0, 10).split('-').map(Number);
     if (jhy_parts.length !== 3 || jhy_parts.some(Number.isNaN)) return null;
     const jhy_date = new Date(jhy_parts[0], jhy_parts[1] - 1, jhy_parts[2]);
     return Number.isNaN(jhy_date.getTime()) ? null : jhy_date;
@@ -167,10 +168,7 @@
     jhy_writeStorage(jhy_STORAGE.search, jhy_state);
   }
   function jhy_guestSummary(jhy_state) {
-    const jhy_children = Number(jhy_state.children || 0);
-    const jhy_adultText = `${jhy_state.adults || 2} 位成人`;
-    const jhy_childText = jhy_children > 0 ? ` · ${jhy_children} 名儿童` : '';
-    return `${jhy_adultText}${jhy_childText} · ${jhy_state.rooms || 1} 间客房`;
+    return `${jhy_state.rooms || 1}间房 · ${jhy_state.adults || 2}位成人 · ${Number(jhy_state.children || 0)}名儿童`;
   }
   function jhy_isFavorite(jhy_id) {
     return jhy_favoriteIds.includes(jhy_id);
@@ -209,6 +207,8 @@
       jhy_button.classList.toggle('jhy_is-saved', jhy_active);
       jhy_button.setAttribute('aria-pressed', String(jhy_active));
       jhy_button.setAttribute('aria-label', jhy_active ? '取消收藏酒店' : '收藏酒店');
+      const jhy_iconUse = jhy_button.querySelector('use');
+      if (jhy_iconUse) jhy_iconUse.setAttribute('href', `images/icon-sprite.svg#${jhy_active ? 'heart-solid' : 'heart'}`);
     });
     const jhy_favoritesLink = jhy_$('a[href="search.html?favorites=1"] .jhy_tab-link__badge');
     if (jhy_favoritesLink) {
@@ -243,21 +243,26 @@
         jhy_memberStrip.href = 'login.html';
       }
     }
+    jhy_$$('[data-tab-avatar]').forEach(jhy_avatar => {
+      jhy_avatar.textContent = jhy_auth?.user?.name ? jhy_auth.user.name.slice(0, 1) : '登';
+    });
   }
   function jhy_showToast(jhy_message) {
     let jhy_toast = jhy_$('#toast');
     if (!jhy_toast) {
       jhy_toast = document.createElement('div');
       jhy_toast.id = 'toast';
-      jhy_toast.className = 'toast';
+      jhy_toast.className = document.body.classList.contains('jhy_v2_page') ? 'jhy_v2_toast' : 'toast';
       jhy_toast.setAttribute('role', 'status');
       jhy_toast.setAttribute('aria-live', 'polite');
       document.body.append(jhy_toast);
     }
+    const jhy_v2Toast = jhy_toast.classList.contains('jhy_v2_toast');
+    const jhy_visibleClass = jhy_v2Toast ? 'jhy_v2_isvisible' : 'jhy_is-visible';
     jhy_toast.textContent = jhy_message;
-    jhy_toast.classList.add('jhy_is-visible');
+    jhy_toast.classList.add(jhy_visibleClass);
     clearTimeout(jhy_showToast.timer);
-    jhy_showToast.timer = window.setTimeout(() => jhy_toast.classList.remove('jhy_is-visible'), 2200);
+    jhy_showToast.timer = window.setTimeout(() => jhy_toast.classList.remove(jhy_visibleClass), 2200);
   }
   function jhy_setFormMessage(jhy_element, jhy_message, jhy_success = false) {
     if (!jhy_element) return;
@@ -407,12 +412,21 @@
     jhy_checkin.value = jhy_state.checkin;
     jhy_checkout.min = jhy_toISODate(jhy_addDays(jhy_fromISODate(jhy_state.checkin) || new Date(), 1));
     jhy_checkout.value = jhy_state.checkout;
+    const jhy_updateDateFaces = () => {
+      const jhy_checkinFace = jhy_$('[data-checkin-face]');
+      const jhy_checkoutFace = jhy_$('[data-checkout-face]');
+      if (jhy_checkinFace) jhy_checkinFace.textContent = jhy_formatDate(jhy_checkin.value, true).replace('周', ' 周');
+      if (jhy_checkoutFace) jhy_checkoutFace.textContent = jhy_formatDate(jhy_checkout.value, true).replace('周', ' 周');
+    };
     jhy_checkin.addEventListener('change', () => {
       if (!jhy_checkin.value) return;
       const jhy_next = jhy_toISODate(jhy_addDays(jhy_fromISODate(jhy_checkin.value), 1));
       jhy_checkout.min = jhy_next;
       if (!jhy_checkout.value || jhy_checkout.value <= jhy_checkin.value) jhy_checkout.value = jhy_next;
+      jhy_updateDateFaces();
     });
+    jhy_checkout.addEventListener('change', jhy_updateDateFaces);
+    jhy_updateDateFaces();
   }
   function jhy_initGuestCounter() {
     const jhy_button = jhy_$('#guestToggle');
@@ -439,6 +453,7 @@
     jhy_button.addEventListener('click', () => {
       const jhy_open = !jhy_popover.classList.contains('jhy_is-open');
       jhy_popover.classList.toggle('jhy_is-open', jhy_open);
+      jhy_popover.classList.toggle('jhy_v2_isopen', jhy_open);
       jhy_button.setAttribute('aria-expanded', String(jhy_open));
     });
     jhy_popover.addEventListener('click', jhy_event => {
@@ -1168,6 +1183,471 @@
       }, 450);
     });
   }
+  function jhy_v2_cityPhoto(jhy_name, jhy_fallback = '') {
+    const jhy_photos = {
+      首尔: 'images/jhy_home_seoul.jpg',
+      东京: 'images/jhy_home_tokyo.jpg',
+      上海: 'images/jhy_home_shanghai.jpg',
+      大连: 'images/jhy_home_dalian.jpg',
+      济州岛: 'images/jhy_home_promo.jpg'
+    };
+    return jhy_photos[jhy_name] || jhy_fallback || 'images/hero-shanghai.svg';
+  }
+  function jhy_v2_sortDestinations(jhy_destinations) {
+    const jhy_priority = ['首尔', '东京', '上海', '大连', '成都', '杭州', '三亚', '西安', '北京', '广州', '厦门'];
+    return [...jhy_destinations].sort((jhy_a, jhy_b) => {
+      const jhy_aIndex = jhy_priority.indexOf(jhy_a.name);
+      const jhy_bIndex = jhy_priority.indexOf(jhy_b.name);
+      return (jhy_aIndex < 0 ? 99 : jhy_aIndex) - (jhy_bIndex < 0 ? 99 : jhy_bIndex);
+    });
+  }
+  function jhy_v2_score(jhy_value) {
+    return Number(jhy_value || 0).toFixed(1).replace(/\.0$/, '');
+  }
+  function jhy_v2_weekdayDate(jhy_value) {
+    return jhy_formatDate(jhy_value, true).replace('周', ' 周');
+  }
+  function jhy_v2_dateMeta(jhy_state) {
+    return `${jhy_formatShortDate(jhy_state.checkin)} - ${jhy_formatShortDate(jhy_state.checkout)} (${jhy_nightsBetween(jhy_state.checkin, jhy_state.checkout)}晚)`;
+  }
+  function jhy_v2_guestMeta(jhy_state) {
+    const jhy_children = Number(jhy_state.children || 0);
+    return jhy_children > 0
+      ? `${jhy_state.adults}位成人 · ${jhy_children}名儿童`
+      : `${jhy_state.adults}位成人`;
+  }
+  function jhy_v2_shortStayText(jhy_state) {
+    const jhy_start = jhy_fromISODate(jhy_state.checkin);
+    const jhy_end = jhy_fromISODate(jhy_state.checkout);
+    if (!jhy_start || !jhy_end) return '选择日期';
+    const jhy_startMonth = jhy_start.getMonth() + 1;
+    const jhy_endMonth = jhy_end.getMonth() + 1;
+    const jhy_dates = jhy_startMonth === jhy_endMonth
+      ? `${jhy_start.getDate()}–${jhy_end.getDate()} ${jhy_endMonth}月`
+      : `${jhy_startMonth}月${jhy_start.getDate()}日–${jhy_endMonth}月${jhy_end.getDate()}日`;
+    return `${jhy_dates}, ${Number(jhy_state.adults || 2) + Number(jhy_state.children || 0)}位成人`;
+  }
+  function jhy_v2_resultCard(jhy_hotel, jhy_state) {
+    const jhy_saved = jhy_isFavorite(jhy_hotel.id);
+    const jhy_original = Number(jhy_hotel.originalPrice || 0) > Number(jhy_hotel.price || 0)
+      ? `<s>¥${Number(jhy_hotel.originalPrice).toLocaleString('zh-CN')}</s>`
+      : '';
+    return `<article class="jhy_v2_result-card">
+      <div class="jhy_v2_result-card__main">
+        <a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}" aria-label="查看${jhy_escapeHTML(jhy_hotel.name)}">
+          <img src="${jhy_escapeHTML(jhy_hotel.image)}" alt="${jhy_escapeHTML(jhy_hotel.name)}外观" loading="lazy">
+        </a>
+        <div class="jhy_v2_result-copy">
+          <h2><a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}">${jhy_escapeHTML(jhy_hotel.name)}</a></h2>
+          <div class="jhy_v2_result-badges">
+            <span class="jhy_v2_likebadge" aria-label="住客推荐">👍 +</span>
+            <span class="jhy_v2_genius">Genius</span>
+          </div>
+          <div class="jhy_v2_ratingline">
+            <span class="jhy_v2_score">${jhy_v2_score(jhy_hotel.rating)}</span>
+            <strong>${jhy_escapeHTML(jhy_hotel.ratingLabel)}</strong>
+            <small>· ${Number(jhy_hotel.reviewCount).toLocaleString('zh-CN')}条点评</small>
+          </div>
+          <div class="jhy_v2_result-price">
+            ${jhy_original}<strong>¥${Number(jhy_hotel.price).toLocaleString('zh-CN')}</strong>
+            <small>每晚起</small>
+          </div>
+        </div>
+        <button class="jhy_v2_heartbtn ${jhy_saved ? 'jhy_is-saved' : ''}" type="button" data-favorite-id="${jhy_escapeHTML(jhy_hotel.id)}" aria-label="${jhy_saved ? '取消收藏酒店' : '收藏酒店'}" aria-pressed="${jhy_saved}">
+          ${jhy_icon(jhy_saved ? 'heart-solid' : 'heart')}
+        </button>
+      </div>
+      <div class="jhy_v2_result-card__dates">
+        ${jhy_icon('calendar')}
+        <span>${jhy_v2_weekdayDate(jhy_state.checkin)} – ${jhy_v2_weekdayDate(jhy_state.checkout)}</span>
+      </div>
+    </article>`;
+  }
+  function jhy_v2_dealCard(jhy_hotel) {
+    const jhy_saved = jhy_isFavorite(jhy_hotel.id);
+    const jhy_original = Number(jhy_hotel.originalPrice || 0) > Number(jhy_hotel.price || 0)
+      ? `<s>¥${Number(jhy_hotel.originalPrice).toLocaleString('zh-CN')}</s>`
+      : '';
+    return `<article class="jhy_v2_deal-card">
+      <div class="jhy_v2_deal-card__image">
+        <a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}" aria-label="查看${jhy_escapeHTML(jhy_hotel.name)}">
+          <img src="${jhy_escapeHTML(jhy_hotel.image)}" alt="${jhy_escapeHTML(jhy_hotel.name)}外观" loading="lazy">
+        </a>
+        <button class="jhy_v2_heartbtn jhy_v2_deal-heart ${jhy_saved ? 'jhy_is-saved' : ''}" type="button" data-favorite-id="${jhy_escapeHTML(jhy_hotel.id)}" aria-label="${jhy_saved ? '取消收藏酒店' : '收藏酒店'}" aria-pressed="${jhy_saved}">
+          ${jhy_icon(jhy_saved ? 'heart-solid' : 'heart')}
+        </button>
+      </div>
+      <div class="jhy_v2_deal-card__body">
+        <span class="jhy_v2_smalllabel">酒店 <span class="jhy_v2_genius">Genius</span></span>
+        <h3><a href="hotel-detail.html?id=${encodeURIComponent(jhy_hotel.id)}">${jhy_escapeHTML(jhy_hotel.name)}</a></h3>
+        <div class="jhy_v2_ratingline">
+          <span class="jhy_v2_score">${Number(jhy_hotel.rating).toFixed(1)}</span>
+          <span>${jhy_escapeHTML(jhy_hotel.ratingLabel)} · ${Number(jhy_hotel.reviewCount).toLocaleString('zh-CN')}条住客点评</span>
+        </div>
+        <div class="jhy_v2_deal-location">
+          ${jhy_icon('pin')}
+          <span>${jhy_escapeHTML(jhy_hotel.city)}</span>
+        </div>
+        <span class="jhy_v2_mobileoffer">手机专享价</span>
+        <div class="jhy_v2_price">
+          ${jhy_original}<strong>¥${Number(jhy_hotel.price).toLocaleString('zh-CN')}</strong>
+          <small>含税费及其他费用</small>
+          <small class="jhy_v2_free">✓ 免费取消</small>
+        </div>
+      </div>
+    </article>`;
+  }
+  function jhy_renderHomeV2(jhy_homeData) {
+    const jhy_state = jhy_getSearchState();
+    const jhy_auth = jhy_getAuth();
+    const jhy_destinations = jhy_v2_sortDestinations(jhy_homeData.destinations || []);
+    const jhy_recent = jhy_$('#homeRecent');
+    if (jhy_recent) {
+      const jhy_leadCities = ['上海', '首尔', '东京']
+        .map(jhy_name => jhy_destinations.find(jhy_destination => jhy_destination.name === jhy_name))
+        .filter(Boolean);
+      const jhy_recentItems = jhy_leadCities.length ? jhy_leadCities : jhy_destinations.slice(0, 3);
+      const jhy_queryBase = `checkin=${encodeURIComponent(jhy_state.checkin)}&checkout=${encodeURIComponent(jhy_state.checkout)}&adults=${jhy_state.adults}&children=${jhy_state.children}&rooms=${jhy_state.rooms}`;
+      jhy_recent.innerHTML = jhy_recentItems.map(jhy_city => `
+        <a class="jhy_v2_recent" href="search.html?destination=${encodeURIComponent(jhy_city.name)}&${jhy_queryBase}">
+          <img src="${jhy_v2_cityPhoto(jhy_city.name, jhy_city.image)}" alt="${jhy_escapeHTML(jhy_city.name)}目的地" loading="lazy">
+          <span>
+            <strong>${jhy_escapeHTML(jhy_city.name)}</strong>
+            <small>${jhy_v2_shortStayText(jhy_state)}</small>
+          </span>
+        </a>
+      `).join('');
+    }
+    const jhy_bannerMeta = jhy_$('#homeBannerMeta');
+    if (jhy_bannerMeta) jhy_bannerMeta.textContent = jhy_v2_shortStayText(jhy_state);
+    const jhy_memberCopy = jhy_$('#homeMemberCopy');
+    if (jhy_memberCopy) {
+      jhy_memberCopy.textContent = jhy_auth?.user
+        ? `${jhy_auth.user.name.slice(0, 1)}，你是我们会员奖励计划的Genius 1级会员`
+        : '登录后加入会员奖励计划，享受专属优惠。';
+    }
+    const jhy_inspiration = jhy_$('#homeInspiration');
+    if (jhy_inspiration) {
+      for (const jhy_extra of [
+        { id: 'seoul', name: '首尔', image: 'images/jhy_home_seoul.jpg' },
+        { id: 'tokyo', name: '东京', image: 'images/jhy_home_tokyo.jpg' }
+      ]) {
+        if (!jhy_destinations.some(jhy_item => jhy_item.name === jhy_extra.name)) jhy_destinations.push(jhy_extra);
+      }
+      jhy_inspiration.innerHTML = jhy_v2_sortDestinations(jhy_destinations).slice(0, 5).map(jhy_city => `
+        <a class="jhy_v2_city-card" href="search.html?destination=${encodeURIComponent(jhy_city.name)}">
+          <img src="${jhy_v2_cityPhoto(jhy_city.name, jhy_city.image)}" alt="${jhy_escapeHTML(jhy_city.name)}目的地" loading="lazy">
+          <span>${jhy_escapeHTML(jhy_city.name)}</span>
+        </a>
+      `).join('');
+    }
+    const jhy_deals = jhy_$('#homeDeals');
+    if (jhy_deals) {
+      const jhy_cityOrder = ['大连', '首尔', '上海', '成都', '杭州', '三亚'];
+      const jhy_orderedHotels = [...(jhy_homeData.hotels || [])].sort((jhy_a, jhy_b) => {
+        const jhy_aIndex = jhy_cityOrder.indexOf(jhy_a.city);
+        const jhy_bIndex = jhy_cityOrder.indexOf(jhy_b.city);
+        return (jhy_aIndex < 0 ? 99 : jhy_aIndex) - (jhy_bIndex < 0 ? 99 : jhy_bIndex);
+      });
+      jhy_deals.innerHTML = jhy_orderedHotels.slice(0, 6).map(jhy_v2_dealCard).join('');
+    }
+    const jhy_dealMeta = jhy_$('#homeDealMeta');
+    if (jhy_dealMeta) {
+      jhy_dealMeta.textContent = `${jhy_formatShortDate(jhy_state.checkin)} - ${jhy_formatShortDate(jhy_state.checkout)}住宿有钱可省`;
+    }
+    jhy_updateFavoriteButtons();
+  }
+  async function jhy_initHomeV2() {
+    jhy_initDateInputs();
+    jhy_initGuestCounter();
+    jhy_initHomeSearch();
+    try {
+      const jhy_homeData = await jhy_apiRequest('/api/home');
+      jhy_renderHomeV2(jhy_homeData);
+    } catch (jhy_error) {
+      jhy_showToast(jhy_error.message);
+      const jhy_recent = jhy_$('#homeRecent');
+      if (jhy_recent) jhy_recent.innerHTML = `<a class="jhy_v2_recent" href="search.html"><span><strong>上海</strong><small>查看住宿</small></span></a>`;
+    }
+  }
+  async function jhy_initSearchV2() {
+    const jhy_query = new URLSearchParams(location.search);
+    const jhy_state = jhy_getSearchState();
+    const jhy_favoritesOnly = jhy_query.get('favorites') === '1';
+    const jhy_destination = jhy_favoritesOnly ? '' : (jhy_query.get('destination') || jhy_state.destination || '上海');
+    const jhy_topTitle = jhy_$('#searchTopTitle');
+    const jhy_summary = jhy_$('#searchResultSummary');
+    const jhy_list = jhy_$('#searchHotelList');
+    const jhy_empty = jhy_$('#searchEmptyV2');
+    if (jhy_topTitle) jhy_topTitle.textContent = jhy_favoritesOnly ? '已保存' : jhy_destination;
+    const jhy_dates = jhy_$('#searchDateText');
+    if (jhy_dates) jhy_dates.textContent = jhy_v2_dateMeta(jhy_state);
+    const jhy_guests = jhy_$('#searchGuestText');
+    if (jhy_guests) jhy_guests.textContent = jhy_v2_guestMeta(jhy_state);
+    if (!jhy_list) return;
+    try {
+      const jhy_path = jhy_favoritesOnly
+        ? '/api/hotels'
+        : `/api/hotels?destination=${encodeURIComponent(jhy_destination)}`;
+      let jhy_hotels = await jhy_apiRequest(jhy_path);
+      if (jhy_favoritesOnly) jhy_hotels = jhy_hotels.filter(jhy_hotel => jhy_isFavorite(jhy_hotel.id));
+      const jhy_favoriteResults = jhy_hotels.filter(jhy_hotel => jhy_isFavorite(jhy_hotel.id)).length;
+      const jhy_isAllSaved = jhy_hotels.length > 0 && jhy_favoriteResults === jhy_hotels.length;
+      if (jhy_summary) {
+        jhy_summary.textContent = jhy_isAllSaved
+          ? `${jhy_hotels.length}家收藏住宿`
+          : `${jhy_hotels.length}家住宿`;
+      }
+      jhy_list.innerHTML = jhy_hotels.map(jhy_hotel => jhy_v2_resultCard(jhy_hotel, jhy_state)).join('');
+      jhy_list.classList.toggle('jhy_v2_self-hidden', jhy_hotels.length === 0);
+      jhy_empty?.classList.toggle('jhy_v2_isvisible', jhy_hotels.length === 0);
+      jhy_updateFavoriteButtons();
+    } catch (jhy_error) {
+      jhy_list.innerHTML = '';
+      jhy_empty?.classList.add('jhy_v2_isvisible');
+      if (jhy_summary) jhy_summary.textContent = '暂时无法读取住宿';
+      jhy_showToast(jhy_error.message);
+    }
+  }
+  async function jhy_initSavedV2() {
+    const jhy_loginPanel = jhy_$('#savedLoginV2');
+    const jhy_list = jhy_$('#savedListV2');
+    if (!jhy_loginPanel || !jhy_list) return;
+    if (!jhy_authToken()) {
+      jhy_loginPanel.classList.add('jhy_v2_isvisible');
+      jhy_list.hidden = true;
+      return;
+    }
+    jhy_loginPanel.classList.remove('jhy_v2_isvisible');
+    jhy_list.hidden = false;
+    try {
+      const [jhy_homeData, jhy_favorites] = await Promise.all([
+        jhy_apiRequest('/api/home'),
+        jhy_apiRequest('/api/favorites')
+      ]);
+      const jhy_ids = jhy_favorites.ids || [];
+      jhy_favoriteIds = jhy_ids;
+      const jhy_groups = new Map();
+      (jhy_homeData.destinations || []).forEach(jhy_destination => {
+        jhy_groups.set(jhy_destination.name, {
+          name: jhy_destination.name,
+          count: 0,
+          image: jhy_destination.image
+        });
+      });
+      (jhy_homeData.hotels || []).forEach(jhy_hotel => {
+        if (!jhy_ids.includes(jhy_hotel.id)) return;
+        if (!jhy_groups.has(jhy_hotel.city)) {
+          jhy_groups.set(jhy_hotel.city, {
+            name: jhy_hotel.city,
+            count: 0,
+            image: jhy_hotel.image
+          });
+        }
+        jhy_groups.get(jhy_hotel.city).count += 1;
+      });
+      const jhy_sorted = jhy_v2_sortDestinations([...jhy_groups.values()]);
+      const jhy_withFavorites = jhy_sorted.filter(jhy_group => jhy_group.count > 0);
+      const jhy_withoutFavorites = jhy_sorted.filter(jhy_group => jhy_group.count === 0);
+      const jhy_visibleGroups = [...jhy_withFavorites, ...jhy_withoutFavorites].slice(0, 6);
+      jhy_list.innerHTML = jhy_visibleGroups.map(jhy_group => `
+        <div class="jhy_v2_saved-group">
+          <a href="search.html?destination=${encodeURIComponent(jhy_group.name)}">
+            <h2>${jhy_escapeHTML(jhy_group.name)}</h2>
+            <p>${jhy_icon('heart-solid')}<span>${jhy_group.count}个收藏项目</span></p>
+          </a>
+          <button class="jhy_v2_dotsbtn" type="button" data-toast="${jhy_escapeHTML(jhy_group.name)}收藏列表操作已打开" aria-label="管理${jhy_escapeHTML(jhy_group.name)}收藏">⋮</button>
+        </div>
+      `).join('');
+      jhy_updateFavoriteButtons();
+    } catch (jhy_error) {
+      if (jhy_error.status === 401) {
+        jhy_clearAuth();
+        jhy_loginPanel.classList.add('jhy_v2_isvisible');
+        jhy_list.hidden = true;
+      } else {
+        jhy_list.innerHTML = `<p class="jhy_v2_loading">收藏读取失败：${jhy_escapeHTML(jhy_error.message)}</p>`;
+        jhy_showToast(jhy_error.message);
+      }
+    }
+  }
+  function jhy_v2_tripCard(jhy_order) {
+    const jhy_labels = {
+      upcoming: '即将入住',
+      completed: '已完成',
+      cancelled: '已取消'
+    };
+    const jhy_action = jhy_order.status === 'upcoming'
+      ? `<a href="hotel-detail.html?id=${encodeURIComponent(jhy_order.hotelId)}">查看住宿</a><button type="button" data-cancel-order-v2="${jhy_escapeHTML(jhy_order.id)}">取消订单</button>`
+      : `<a href="hotel-detail.html?id=${encodeURIComponent(jhy_order.hotelId)}">${jhy_order.status === 'completed' ? '再次预订' : '再次探索'}</a>`;
+    return `<article class="jhy_v2_trip-card">
+      <img src="${jhy_escapeHTML(jhy_order.image)}" alt="${jhy_escapeHTML(jhy_order.hotelName)}外观" loading="lazy">
+      <div>
+        <span class="jhy_v2_trip-status">${jhy_labels[jhy_order.status] || jhy_order.status}</span>
+        <h3>${jhy_escapeHTML(jhy_order.hotelName)}</h3>
+        <p>${jhy_v2_weekdayDate(jhy_order.checkin)} – ${jhy_v2_weekdayDate(jhy_order.checkout)}</p>
+        <p>${jhy_escapeHTML(jhy_order.room)} · ${jhy_order.nights}晚 · ¥${Number(jhy_order.total).toLocaleString('zh-CN')}</p>
+        <div class="jhy_v2_trip-actions">${jhy_action}</div>
+      </div>
+    </article>`;
+  }
+  async function jhy_initTripsV2() {
+    const jhy_list = jhy_$('#tripListV2');
+    const jhy_empty = jhy_$('#tripEmptyV2');
+    const jhy_emptyTitle = jhy_$('#tripEmptyTitle');
+    const jhy_emptyCopy = jhy_$('#tripEmptyCopy');
+    const jhy_emptyActions = jhy_$('#tripEmptyActionsV2');
+    if (!jhy_list || !jhy_empty) return;
+    let jhy_activeFilter = 'upcoming';
+    let jhy_trips = [];
+    const jhy_renderEmpty = (jhy_title, jhy_copy, jhy_actions) => {
+      jhy_empty.hidden = false;
+      jhy_list.classList.remove('jhy_v2_isvisible');
+      jhy_list.innerHTML = '';
+      jhy_emptyTitle.textContent = jhy_title;
+      jhy_emptyCopy.textContent = jhy_copy;
+      jhy_emptyActions.innerHTML = jhy_actions;
+    };
+    const jhy_renderTrips = () => {
+      const jhy_filtered = jhy_trips.filter(jhy_trip => jhy_trip.status === jhy_activeFilter);
+      if (!jhy_filtered.length) {
+        const jhy_copy = jhy_activeFilter === 'upcoming'
+          ? '您尚未开启任何行程。下单后，订单将在此处显示。'
+          : '这个分类中暂时没有订单记录。';
+        jhy_renderEmpty(
+          jhy_activeFilter === 'upcoming' ? '下一站去哪里？' : '这里还没有订单',
+          jhy_copy,
+          '<a class="jhy_v2_primarybtn" href="search.html">搜索住宿</a>'
+        );
+        return;
+      }
+      jhy_empty.hidden = true;
+      jhy_list.classList.add('jhy_v2_isvisible');
+      jhy_list.innerHTML = jhy_filtered.map(jhy_v2_tripCard).join('');
+    };
+    jhy_$$('[data-trip-filter-v2]').forEach(jhy_button => {
+      jhy_button.addEventListener('click', () => {
+        jhy_activeFilter = jhy_button.dataset.tripFilterV2;
+        jhy_$$('[data-trip-filter-v2]').forEach(jhy_item => {
+          jhy_item.classList.toggle('jhy_is-active', jhy_item === jhy_button);
+          jhy_item.setAttribute('aria-selected', String(jhy_item === jhy_button));
+        });
+        jhy_renderTrips();
+      });
+    });
+    jhy_list.addEventListener('click', async jhy_event => {
+      const jhy_cancel = jhy_event.target.closest('[data-cancel-order-v2]');
+      if (!jhy_cancel) return;
+      if (!window.confirm('确认取消这笔订单吗？')) return;
+      jhy_cancel.disabled = true;
+      try {
+        const jhy_updated = await jhy_apiRequest(`/api/orders/${encodeURIComponent(jhy_cancel.dataset.cancelOrderV2)}/status`, {
+          method: 'PATCH',
+          body: { status: 'cancelled' }
+        });
+        jhy_trips = jhy_trips.map(jhy_trip => jhy_trip.id === jhy_updated.id ? jhy_updated : jhy_trip);
+        jhy_renderTrips();
+        jhy_showToast('订单已取消，可在“已取消”中查看');
+      } catch (jhy_error) {
+        jhy_cancel.disabled = false;
+        jhy_showToast(jhy_error.message);
+      }
+    });
+    if (!jhy_authToken()) {
+      jhy_renderEmpty(
+        '登录后查看行程',
+        '订单保存在 MySQL 数据库中，登录后可查看有效、历史和已取消订单。',
+        '<a class="jhy_v2_primarybtn" href="login.html">立即登录</a><a class="jhy_v2_secondarybtn" href="register.html">注册账号</a>'
+      );
+      return;
+    }
+    try {
+      jhy_trips = await jhy_apiRequest('/api/orders');
+      jhy_renderTrips();
+    } catch (jhy_error) {
+      if (jhy_error.status === 401) {
+        jhy_clearAuth();
+        jhy_renderEmpty(
+          '登录后查看行程',
+          '订单保存在 MySQL 数据库中，登录后可查看有效、历史和已取消订单。',
+          '<a class="jhy_v2_primarybtn" href="login.html">立即登录</a>'
+        );
+      } else {
+        jhy_showToast(jhy_error.message);
+      }
+    }
+  }
+  async function jhy_initAccountV2() {
+    const jhy_greeting = jhy_$('#accountGreetingV2');
+    const jhy_avatar = jhy_$('#accountAvatarV2');
+    const jhy_geniusCard = jhy_$('#accountGeniusCard');
+    const jhy_geniusTitle = jhy_$('#accountGeniusTitle');
+    const jhy_geniusProgress = jhy_$('#accountGeniusProgress');
+    const jhy_pointsLabel = jhy_$('#accountPointsLabel');
+    const jhy_points = jhy_$('#accountPointsV2');
+    const jhy_login = jhy_$('#accountLoginV2');
+    const jhy_logout = jhy_$('#accountLogoutV2');
+    const jhy_adminEntry = jhy_$('[data-admin-entry]');
+    if (!jhy_greeting) return;
+    const jhy_setGuest = () => {
+      jhy_greeting.textContent = '访客，你好';
+      jhy_avatar.innerHTML = jhy_icon('user');
+      jhy_avatar.setAttribute('aria-label', '访客头像');
+      if (jhy_geniusCard) jhy_geniusCard.href = 'register.html';
+      if (jhy_geniusTitle) jhy_geniusTitle.textContent = '登录加入Genius';
+      if (jhy_geniusProgress) jhy_geniusProgress.innerHTML = '登录后查看<strong>Genius会员礼遇</strong>与积分';
+      if (jhy_pointsLabel) jhy_pointsLabel.textContent = '积分与优惠券';
+      if (jhy_points) jhy_points.textContent = '—';
+      if (jhy_login) jhy_login.hidden = false;
+      if (jhy_logout) jhy_logout.hidden = true;
+      if (jhy_adminEntry) jhy_adminEntry.hidden = true;
+    };
+    if (!jhy_authToken()) {
+      jhy_setGuest();
+      return;
+    }
+    try {
+      const jhy_summary = await jhy_apiRequest('/api/account/summary');
+      const jhy_user = jhy_summary.user;
+      const jhy_firstChar = jhy_user.name.slice(0, 1);
+      const jhy_remaining = Math.max(0, 5 - Number(jhy_summary.orderCount || 0));
+      jhy_greeting.textContent = `${jhy_firstChar}，你好`;
+      jhy_avatar.innerHTML = jhy_icon('user');
+      jhy_avatar.setAttribute('aria-label', `${jhy_user.name}的头像`);
+      if (jhy_geniusCard) jhy_geniusCard.href = 'trips.html';
+      if (jhy_geniusTitle) jhy_geniusTitle.textContent = '你有2项Genius礼遇';
+      if (jhy_geniusProgress) {
+        jhy_geniusProgress.innerHTML = jhy_remaining > 0
+          ? `你距离<strong>Genius 2级</strong>会员还差<strong>${jhy_remaining}笔订单</strong>`
+          : '你已满足<strong>Genius 2级</strong>会员升级条件';
+      }
+      if (jhy_pointsLabel) jhy_pointsLabel.textContent = jhy_summary.points > 0 ? '可用积分与优惠券' : '尚无积分或优惠券';
+      if (jhy_points) jhy_points.textContent = jhy_summary.points > 0 ? `${jhy_summary.points}分` : '0元';
+      if (jhy_login) jhy_login.hidden = true;
+      if (jhy_logout) jhy_logout.hidden = false;
+      if (jhy_adminEntry) jhy_adminEntry.hidden = jhy_user.role !== 'admin';
+    } catch (jhy_error) {
+      if (jhy_error.status === 401) {
+        jhy_clearAuth();
+        jhy_setGuest();
+      } else {
+        jhy_showToast(jhy_error.message);
+      }
+    }
+    jhy_logout?.addEventListener('click', async () => {
+      jhy_logout.disabled = true;
+      try {
+        if (jhy_authToken()) await jhy_apiRequest('/api/auth/logout', { method: 'DELETE' });
+      } catch {
+        // 本地状态仍需清除，避免保留过期会话。
+      }
+      jhy_clearAuth();
+      jhy_showToast('已退出账号');
+      window.setTimeout(() => {
+        location.href = 'login.html';
+      }, 450);
+    });
+  }
   function jhy_initPasswordToggles() {
     jhy_$$('[data-password-toggle]').forEach(jhy_button => {
       jhy_button.addEventListener('click', () => {
@@ -1613,12 +2093,17 @@
   async function jhy_init() {
     await jhy_initGlobalActions();
     if (jhy_PAGE === 'home') await jhy_initHomePage();
+    if (jhy_PAGE === 'home-v2') await jhy_initHomeV2();
     if (jhy_PAGE === 'search') await jhy_initSearchPage();
+    if (jhy_PAGE === 'search-v2') await jhy_initSearchV2();
+    if (jhy_PAGE === 'saved-v2') await jhy_initSavedV2();
     if (jhy_PAGE === 'hotel') await jhy_initHotelPage();
     if (jhy_PAGE === 'booking') await jhy_initBookingPage();
     if (jhy_PAGE === 'confirmation') await jhy_initConfirmationPage();
     if (jhy_PAGE === 'trips') await jhy_initTripsPage();
+    if (jhy_PAGE === 'trips-v2') await jhy_initTripsV2();
     if (jhy_PAGE === 'account') await jhy_initAccountPage();
+    if (jhy_PAGE === 'account-v2') await jhy_initAccountV2();
     if (jhy_PAGE === 'login') jhy_initLoginPage();
     if (jhy_PAGE === 'register') jhy_initRegisterPage();
     if (jhy_PAGE === 'help') await jhy_initHelpPage();

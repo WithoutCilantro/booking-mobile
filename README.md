@@ -1,10 +1,10 @@
 <!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-时间：2026-12-10 | 大模型：【GPT-5】 -->
+时间：2026-12-17 | 大模型：【GPT-5】 -->
 
 # Booking 移动端全栈课程项目
 
 贾皓尧 · **JHY** · 24001011116
-《高级网页设计 I》三级项目 · 2026-12-10
+《高级网页设计 I》三级项目 · 2026-12-17
 
 - Gitee：<https://gitee.com/rampantjiahaoyao/booking-mobile>
 - GitHub：<https://github.com/WithoutCilantro/booking-mobile>
@@ -39,6 +39,7 @@ booking-mobile/
 ├─ frontend/
 │  ├─ index.html
 │  ├─ search.html
+│  ├─ saved.html
 │  ├─ hotel-detail.html
 │  ├─ booking.html
 │  ├─ confirmation.html
@@ -49,6 +50,7 @@ booking-mobile/
 │  ├─ help.html
 │  ├─ admin.html
 │  ├─ css/booking.css
+│  ├─ css/booking-redesign.css
 │  ├─ js/app.js
 │  └─ images/
 ├─ backend/
@@ -117,9 +119,11 @@ http://电脑局域网IP:8116
 
 ## 登录权限
 
-- 游客：首页、搜索、酒店详情、帮助中心。
-- 登录用户：订单、收藏、完整评价、发布评价、预订。
+- 游客：首页、搜索、酒店详情、帮助中心；进入收藏、订单和账号页时显示登录引导。
+- 登录用户：订单、收藏分组、完整评价、发布评价、预订和账号管理。
 - 管理员：在登录用户权限之外可进入后台，管理酒店、订单和用户。
+
+移动端底部导航按真实 Booking 页面还原为四栏：搜索、已保存、订单、我的账号。
 
 接口鉴权使用：
 

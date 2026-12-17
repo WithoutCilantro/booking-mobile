@@ -1,0 +1,66 @@
+<!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
+     时间：2026-12-17 | 大模型：【GPT-5】 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | JHY | 2026-12-17 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#184b9f">
+  <meta name="description" content="贾皓尧 JHY 的 Booking 移动端收藏页面，登录后按目的地查看已收藏住宿。">
+  <title>已保存 | Booking 移动端 | JHY 24001011116</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/booking-redesign.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body class="jhy_v2_page" data-page="saved-v2">
+  <a class="jhy_skip-link" href="#main">跳到主要内容</a>
+  <div class="jhy_v2_shell">
+    <main id="main" class="jhy_v2_main">
+      <header class="jhy_v2_topbar">
+        <h1 class="jhy_v2_topbar__title">收藏</h1>
+        <div class="jhy_v2_topbar__actions">
+          <a class="jhy_v2_iconbtn" href="search.html" aria-label="继续搜索并添加收藏">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#plus"></use></svg>
+          </a>
+        </div>
+      </header>
+
+      <section class="jhy_v2_saved-login" id="savedLoginV2">
+        <svg class="jhy_icon" width="66" height="66" aria-hidden="true"><use href="images/icon-sprite.svg#heart"></use></svg>
+        <h2>登录后查看已保存内容</h2>
+        <p>收藏会保存到 MySQL 账户中，并可跨设备按目的地查看。</p>
+        <div class="jhy_v2_guest-actions">
+          <a class="jhy_v2_primarybtn" href="login.html">立即登录</a>
+          <a class="jhy_v2_secondarybtn" href="register.html">注册账号</a>
+        </div>
+      </section>
+
+      <section class="jhy_v2_saved-list" id="savedListV2" aria-live="polite" hidden>
+        <p class="jhy_v2_loading">正在从服务器读取收藏…</p>
+      </section>
+    </main>
+
+    <nav class="jhy_tabbar jhy_v2_tabbar" aria-label="主导航">
+      <a class="jhy_tab-link" href="index.html">
+        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#search"></use></svg>
+        <span>搜索</span>
+      </a>
+      <a class="jhy_tab-link jhy_is-active" href="saved.html" aria-current="page">
+        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#heart"></use></svg>
+        <span>已保存</span>
+      </a>
+      <a class="jhy_tab-link" href="trips.html">
+        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#bag"></use></svg>
+        <span>订单</span>
+      </a>
+      <a class="jhy_tab-link" href="account.html">
+        <span class="jhy_v2_tabavatar" data-tab-avatar>贾</span>
+        <span>我的账号</span>
+      </a>
+    </nav>
+  </div>
+  <div class="jhy_v2_toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

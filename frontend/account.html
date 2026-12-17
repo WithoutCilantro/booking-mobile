@@ -1,151 +1,226 @@
 <!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-     时间：2026-12-10 | 大模型：【GPT-5】 -->
+     时间：2026-12-17 | 大模型：【GPT-5】 -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | JHY | 2026-12-17 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#003b95">
-  <meta name="description" content="贾皓尧 JHY 的移动端个人中心，展示学号缩写、行程、收藏和旅行偏好。">
-  <title>个人中心 | Booking 移动端 | JHY 24001011116</title>
+  <meta name="theme-color" content="#184b9f">
+  <meta name="description" content="贾皓尧 JHY 的 Booking 移动端我的账号页面，展示 Genius 等级、积分、订单和账户管理入口。">
+  <title>我的账号 | Booking 移动端 | JHY 24001011116</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/booking-redesign.css">
   <script src="js/app.js" defer></script>
 </head>
-<body data-page="account">
+<body class="jhy_v2_page" data-page="account-v2">
   <a class="jhy_skip-link" href="#main">跳到主要内容</a>
-  <div class="jhy_app-shell">
-    <main id="main" class="jhy_page-main">
-      <header class="jhy_account-head">
-        <div class="jhy_account-user">
-          <span class="jhy_account-avatar">JHY</span>
+  <div class="jhy_v2_shell">
+    <main id="main" class="jhy_v2_main">
+      <section class="jhy_v2_account-hero" aria-labelledby="accountGreetingV2">
+        <div class="jhy_v2_account-actions">
+          <a class="jhy_v2_iconbtn" href="help.html" aria-label="联系客服">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#message"></use></svg>
+          </a>
+          <a class="jhy_v2_iconbtn" href="trips.html" aria-label="通知，2 条未读">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#bell"></use></svg>
+            <span class="jhy_v2_bellbadge">2</span>
+          </a>
+        </div>
+        <div class="jhy_v2_account-greeting">
+          <span class="jhy_v2_account-avatar" id="accountAvatarV2" aria-label="用户头像">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#user"></use></svg>
+          </span>
           <div>
-            <h1>贾皓尧</h1>
-            <p>尊享会员 · 24001011116</p>
-            <span class="jhy_account-badge">Genius 一级 · 省 10%</span>
+            <h1 id="accountGreetingV2">贾，你好</h1>
+            <p>Genius <span>1级</span></p>
           </div>
         </div>
-        <div class="jhy_account-stats">
-          <a class="jhy_account-stat" href="trips.html"><strong id="accountTrips">0</strong><small>行程</small></a>
-          <a class="jhy_account-stat" href="search.html?favorites=1"><strong id="accountFavorites">0</strong><small>收藏</small></a>
-          <button class="jhy_account-stat" type="button" data-toast="课程演示积分共 680 分"><strong>680</strong><small>积分</small></button>
-        </div>
-      </header>
 
-      <div class="jhy_account-content">
-        <div class="jhy_account-tabs" role="tablist" aria-label="个人中心分类">
-          <button class="jhy_account-tab jhy_is-active" type="button" role="tab" aria-selected="true" data-account-tab="overview">账户</button>
-          <button class="jhy_account-tab" type="button" role="tab" aria-selected="false" data-account-tab="preferences">偏好</button>
-          <button class="jhy_account-tab" type="button" role="tab" aria-selected="false" data-account-tab="security">安全</button>
-        </div>
+        <a class="jhy_v2_account-card" href="register.html" id="accountGeniusCard">
+          <div class="jhy_v2_account-card__main">
+            <span class="jhy_v2_gift" aria-hidden="true">Genius</span>
+            <span class="jhy_v2_account-card__copy">
+              <strong id="accountGeniusTitle">你有2项Genius礼遇</strong>
+              <small>10%优惠及更多！</small>
+            </span>
+            <span class="jhy_v2_account-card__arrow" aria-hidden="true">›</span>
+          </div>
+          <div class="jhy_v2_account-progress" id="accountGeniusProgress">你距离<strong>Genius 2级</strong>会员还差<strong>5笔订单</strong></div>
+        </a>
 
-        <section class="jhy_account-panel" data-account-panel="overview">
-          <div class="jhy_menu-list">
-            <a class="jhy_menu-row" href="trips.html">
-              <span class="jhy_menu-row__icon"><svg class="jhy_icon"><use href="images/icon-sprite.svg#bag"></use></svg></span>
-              <span class="jhy_menu-row__copy"><strong>我的行程</strong><small>查看、管理或取消住宿订单</small></span>
-              <svg class="jhy_icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
-            </a>
-            <a class="jhy_menu-row" href="search.html?favorites=1">
-              <span class="jhy_menu-row__icon"><svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg></span>
-              <span class="jhy_menu-row__copy"><strong>我的收藏</strong><small>随时查看感兴趣的住宿</small></span>
-              <svg class="jhy_icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
-            </a>
-            <a class="jhy_menu-row" href="admin.html" data-admin-entry hidden>
-              <span class="jhy_menu-row__icon"><svg class="jhy_icon"><use href="images/icon-sprite.svg#shield"></use></svg></span>
-              <span class="jhy_menu-row__copy"><strong>后台管理</strong><small>酒店、订单、用户和仪表盘</small></span>
-              <svg class="jhy_icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
-            </a>
-            <a class="jhy_menu-row" href="login.html">
-              <span class="jhy_menu-row__icon"><svg class="jhy_icon"><use href="images/icon-sprite.svg#user"></use></svg></span>
-              <span class="jhy_menu-row__copy"><strong>登录与账户</strong><small>演示登录后可保存会员状态</small></span>
-              <svg class="jhy_icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
-            </a>
-            <a class="jhy_menu-row" href="help.html">
-              <span class="jhy_menu-row__icon"><svg class="jhy_icon"><use href="images/icon-sprite.svg#question"></use></svg></span>
-              <span class="jhy_menu-row__copy"><strong>客户服务</strong><small>查看常见问题与帮助入口</small></span>
-              <svg class="jhy_icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
-            </a>
-            <button class="jhy_menu-row" type="button" data-logout>
-              <span class="jhy_menu-row__icon"><svg class="jhy_icon"><use href="images/icon-sprite.svg#lock"></use></svg></span>
-              <span class="jhy_menu-row__copy"><strong>退出演示账户</strong><small>清除本机登录状态</small></span>
-              <svg class="jhy_icon"><use href="images/icon-sprite.svg#chevron"></use></svg>
+        <button class="jhy_v2_points" type="button" data-toast="积分可兑换旅行奖励">
+          <span id="accountPointsLabel">尚无积分或优惠券</span>
+          <strong id="accountPointsV2">0元</strong>
+          <i aria-hidden="true">›</i>
+        </button>
+      </section>
+
+      <div class="jhy_v2_account-body">
+        <section class="jhy_v2_account-section">
+          <h2>付款信息</h2>
+          <div class="jhy_v2_menu">
+            <button class="jhy_v2_menu-row" type="button" data-toast="奖励和钱包功能为课程演示入口">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#wallet"></use></svg>
+              <span>奖励和钱包</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
+            <button class="jhy_v2_menu-row" type="button" data-toast="支付方式功能为课程演示入口">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#card"></use></svg>
+              <span>支付方式</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
+            <button class="jhy_v2_menu-row" type="button" data-toast="交易记录可从订单页面查看">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#receipt"></use></svg>
+              <span>交易</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
             </button>
           </div>
-          <div class="jhy_personal-card">
-            课程项目个人信息：<strong>贾皓尧 · JHY · 24001011116</strong><br>
-            HTML 与 CSS 已分离，页面结构和样式分别维护。
+        </section>
+
+        <section class="jhy_v2_account-section">
+          <h2>管理账号</h2>
+          <div class="jhy_v2_menu">
+            <button class="jhy_v2_menu-row" type="button" data-toast="个人信息已与课程项目账号关联">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#user"></use></svg>
+              <span>个人信息</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
+            <button class="jhy_v2_menu-row" type="button" data-toast="安全设置功能为课程演示入口">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#lock"></use></svg>
+              <span>安全设置</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
           </div>
         </section>
 
-        <section class="jhy_account-panel" data-account-panel="preferences" hidden>
-          <div class="jhy_form-card">
-            <h2>旅行偏好</h2>
-            <div class="jhy_preference-row">
-              <div><strong>语言</strong><small>界面显示语言</small></div>
-              <button class="jhy_button jhy_button--small jhy_button--secondary" type="button" data-toast="当前语言：简体中文">简体中文</button>
-            </div>
-            <div class="jhy_preference-row">
-              <div><strong>货币</strong><small>价格显示货币</small></div>
-              <button class="jhy_button jhy_button--small jhy_button--secondary" type="button" data-toast="当前货币：人民币 CNY">CNY</button>
-            </div>
-            <div class="jhy_preference-row">
-              <div><strong>无烟客房提醒</strong><small>搜索时优先标记无烟房</small></div>
-              <label class="jhy_switch"><input type="checkbox" data-preference="smokeFree" checked><span></span><span class="jhy_sr-only">无烟客房提醒</span></label>
-            </div>
-            <div class="jhy_preference-row">
-              <div><strong>价格变动通知</strong><small>收藏酒店降价时提醒</small></div>
-              <label class="jhy_switch"><input type="checkbox" data-preference="priceAlert"><span></span><span class="jhy_sr-only">价格变动通知</span></label>
-            </div>
+        <section class="jhy_v2_account-section">
+          <h2>偏好设置</h2>
+          <div class="jhy_v2_menu">
+            <button class="jhy_v2_menu-row" type="button" data-toast="设备偏好已同步到当前设备">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#gear"></use></svg>
+              <span>设备偏好</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
+            <button class="jhy_v2_menu-row" type="button" data-toast="无障碍设置功能为课程演示入口">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#access"></use></svg>
+              <span>无障碍设置</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
+            <button class="jhy_v2_menu-row" type="button" data-toast="收信设置功能为课程演示入口">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#send"></use></svg>
+              <span>收信设置</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
           </div>
         </section>
 
-        <section class="jhy_account-panel" data-account-panel="security" hidden>
-          <div class="jhy_form-card">
-            <h2>账户安全</h2>
-            <div class="jhy_field">
-              <label class="jhy_field-label" for="accountEmail">绑定邮箱</label>
-              <input class="jhy_input" id="accountEmail" type="email" value="jhy24001011116@student.example.com">
-            </div>
-            <div class="jhy_field">
-              <label class="jhy_field-label" for="accountPhone">绑定手机</label>
-              <input class="jhy_input" id="accountPhone" type="tel" value="138****1116">
-            </div>
-            <button class="jhy_button jhy_button--blue jhy_button--block" type="button" data-save-security>保存安全信息</button>
-          </div>
-          <div class="jhy_personal-card">
-            演示环境不会上传或发送任何真实账户信息。
+        <section class="jhy_v2_account-section">
+          <h2>旅行活动</h2>
+          <div class="jhy_v2_menu">
+            <a class="jhy_v2_menu-row" href="hotel-detail.html?id=waitan-cloud">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#chat-lines"></use></svg>
+              <span>我的点评</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <button class="jhy_v2_menu-row" type="button" data-toast="登录后可在住宿详情页提交提问">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#bed-question"></use></svg>
+              <span>我对住宿的提问</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
           </div>
         </section>
+
+        <section class="jhy_v2_account-section">
+          <h2>发现精彩</h2>
+          <div class="jhy_v2_menu">
+            <a class="jhy_v2_menu-row" href="index.html">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#percent"></use></svg>
+              <span>优惠</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+          </div>
+        </section>
+
+        <section class="jhy_v2_account-section">
+          <h2>帮助支持</h2>
+          <div class="jhy_v2_menu">
+            <a class="jhy_v2_menu-row" href="help.html">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#help-circle"></use></svg>
+              <span>联系客服</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <a class="jhy_v2_menu-row" href="help.html#safety">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#globe"></use></svg>
+              <span>安全旅行信息中心</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <a class="jhy_v2_menu-row" href="help.html#support">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#shield"></use></svg>
+              <span>申诉解决</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+          </div>
+        </section>
+
+        <section class="jhy_v2_account-section">
+          <h2>法律和隐私</h2>
+          <div class="jhy_v2_menu">
+            <a class="jhy_v2_menu-row" href="help.html#privacy">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#privacy"></use></svg>
+              <span>隐私和数据管理</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+            <a class="jhy_v2_menu-row" href="help.html#guide">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#guide"></use></svg>
+              <span>内容指南</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+          </div>
+        </section>
+
+        <section class="jhy_v2_account-section">
+          <h2>住宿管理</h2>
+          <div class="jhy_v2_menu">
+            <button class="jhy_v2_menu-row" type="button" data-toast="发布房源功能为课程演示入口">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#publish"></use></svg>
+              <span>发布房源</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </button>
+            <a class="jhy_v2_menu-row" href="admin.html" data-admin-entry hidden>
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#sliders"></use></svg>
+              <span>管理后台</span>
+              <svg class="jhy_icon jhy_v2_chevron" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+            </a>
+          </div>
+        </section>
+
+        <a class="jhy_v2_logout jhy_v2_loginlink" id="accountLoginV2" href="login.html">登录 / 注册</a>
+        <button class="jhy_v2_logout" id="accountLogoutV2" type="button" hidden>退出账号</button>
+        <footer class="jhy_v2_footer">贾皓尧 · JHY · 24001011116 · 我的账号</footer>
       </div>
-
-      <footer class="jhy_app-footer">
-        <strong>贾皓尧 · JHY</strong>
-        24001011116 · 个人中心<br>
-        高级网页设计 I · Booking 移动端课程项目
-      </footer>
     </main>
 
-    <nav class="jhy_tabbar" aria-label="底部主导航">
+    <nav class="jhy_tabbar jhy_v2_tabbar" aria-label="主导航">
       <a class="jhy_tab-link" href="index.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
+        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#search"></use></svg>
+        <span>搜索</span>
       </a>
-      <a class="jhy_tab-link" href="search.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
+      <a class="jhy_tab-link" href="saved.html">
+        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#heart"></use></svg>
+        <span>已保存</span>
       </a>
       <a class="jhy_tab-link" href="trips.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
-      </a>
-      <a class="jhy_tab-link" href="search.html?favorites=1">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
-        <span class="jhy_tab-link__badge" data-favorite-count hidden>0</span>
+        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#bag"></use></svg>
+        <span>订单</span>
       </a>
       <a class="jhy_tab-link jhy_is-active" href="account.html" aria-current="page">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
+        <span class="jhy_v2_tabavatar" data-tab-avatar>贾</span>
+        <span>我的账号</span>
       </a>
     </nav>
   </div>
-  <div class="jhy_toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="jhy_v2_toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -1,156 +1,73 @@
 <!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-     时间：2026-12-10 | 大模型：【GPT-5】 -->
+     时间：2026-12-17 | 大模型：【GPT-5】 -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | JHY | 2026-12-17 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#003b95">
-  <meta name="description" content="贾皓尧 JHY 的酒店搜索结果页，支持价格、星级、类型、评分筛选和排序。">
-  <title>搜索住宿 | Booking 移动端 | JHY 24001011116</title>
+  <meta name="theme-color" content="#184b9f">
+  <meta name="description" content="贾皓尧 JHY 的 Booking 移动端住宿搜索结果页，数据来自 MySQL 后端接口。">
+  <title>住宿搜索 | Booking 移动端 | JHY 24001011116</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/booking-redesign.css">
   <script src="js/app.js" defer></script>
 </head>
-<body data-page="search">
+<body class="jhy_v2_page" data-page="search-v2">
   <a class="jhy_skip-link" href="#main">跳到主要内容</a>
-  <div class="jhy_app-shell">
-    <header class="jhy_topbar jhy_topbar--white">
-      <button class="jhy_icon-button" type="button" data-back aria-label="返回上一页">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#back"></use></svg>
-      </button>
-      <div class="jhy_topbar-main">
-        <p class="jhy_topbar-kicker">目的地</p>
-        <h1 class="jhy_topbar-title" id="searchCityTitle">上海</h1>
-      </div>
-      <a class="jhy_avatar-button" href="account.html" aria-label="个人中心 JHY">JHY</a>
-    </header>
-
-    <main id="main" class="jhy_page-main">
-      <form class="jhy_search-summary" data-search-form>
-        <div class="jhy_search-summary__row">
-          <label class="jhy_sr-only" for="searchDestination">目的地或酒店名称</label>
-          <input class="jhy_search-input" id="searchDestination" name="destination" type="search" placeholder="目的地或酒店名称" required>
-          <button class="jhy_filter-button" type="button" id="filterToggle">
-            <svg class="jhy_icon jhy_icon-sm" aria-hidden="true"><use href="images/icon-sprite.svg#sliders"></use></svg>
-            筛选
+  <div class="jhy_v2_shell">
+    <main id="main" class="jhy_v2_main">
+      <header class="jhy_v2_topbar">
+        <button class="jhy_v2_iconbtn jhy_v2_iconbtn--back" type="button" data-back aria-label="返回上一页">
+          <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#back"></use></svg>
+        </button>
+        <div class="jhy_v2_topbar__title" id="searchTopTitle">上海</div>
+        <div class="jhy_v2_topbar__actions">
+          <button class="jhy_v2_iconbtn" type="button" data-toast="搜索结果链接已准备分享" aria-label="分享住宿结果">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#share"></use></svg>
           </button>
         </div>
-        <div class="jhy_search-dates">
-          <svg class="jhy_icon jhy_icon-sm" aria-hidden="true"><use href="images/icon-sprite.svg#calendar"></use></svg>
-          <span data-search-dates>选择日期</span>
-          <span aria-hidden="true">·</span>
-          <span data-guest-summary>2 位成人 · 1 间客房</span>
-        </div>
-        <div class="jhy_search-chips">
-          <button class="jhy_pill jhy_is-active" type="button" data-quick-filter="all">全部</button>
-          <button class="jhy_pill" type="button" data-quick-filter="free">免费取消</button>
-          <button class="jhy_pill" type="button" data-quick-filter="breakfast">含早餐</button>
-          <button class="jhy_pill" type="button" data-quick-filter="family">家庭房</button>
-          <button class="jhy_pill" type="button" data-quick-filter="favorites">我的收藏</button>
-        </div>
-      </form>
+      </header>
 
-      <div class="jhy_results-head">
-        <div>
-          <h1>上海住宿</h1>
-          <small data-result-count>正在查找优质住宿…</small>
-        </div>
-        <label>
-          <span class="jhy_sr-only">排序方式</span>
-          <select class="jhy_results-sort" id="sortSelect">
-            <option value="recommended">推荐排序</option>
-            <option value="price-asc">价格从低到高</option>
-            <option value="rating-desc">评分从高到低</option>
-          </select>
-        </label>
-      </div>
-
-      <section class="jhy_property-list" id="propertyList" aria-live="polite">
-        <article class="jhy_property-card jhy_skeleton"></article>
-        <article class="jhy_property-card jhy_skeleton"></article>
-        <article class="jhy_property-card jhy_skeleton"></article>
-      </section>
-      <div class="jhy_no-results" id="noResults">
-        <div class="jhy_empty-state">
-          <div class="jhy_empty-state__icon">
-            <svg class="jhy_icon jhy_icon-lg" aria-hidden="true"><use href="images/icon-sprite.svg#search"></use></svg>
+      <section class="jhy_v2_results-page" aria-labelledby="searchTitleV2">
+        <div class="jhy_v2_results-head">
+          <div>
+            <h1 id="searchTitleV2">住宿</h1>
+            <p id="searchResultSummary">正在查找住宿…</p>
           </div>
-          <h2>没有找到匹配住宿</h2>
-          <p>试试减少筛选条件，或搜索其他目的地。</p>
-          <button class="jhy_button jhy_button--secondary" type="button" id="resetFilters">清除全部筛选</button>
+          <button class="jhy_v2_mapbtn" type="button" data-toast="地图模式已打开">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#map"></use></svg>
+            <span>地图</span>
+          </button>
         </div>
-      </div>
 
-      <button class="jhy_map-toggle" type="button" id="mapToggle">
-        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#map"></use></svg>
-        在地图中查看
-      </button>
+        <div class="jhy_v2_searchmeta">
+          <span>
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#calendar"></use></svg>
+            <span id="searchDateText">选择日期</span>
+          </span>
+          <span>
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#user"></use></svg>
+            <span id="searchGuestText">2位成人</span>
+          </span>
+        </div>
 
-      <footer class="jhy_app-footer">
-        <strong>贾皓尧 · JHY</strong>
-        学号 24001011116 · 搜索结果页 · 2026-12-03
-      </footer>
+        <div class="jhy_v2_result-list" id="searchHotelList" aria-live="polite">
+          <p class="jhy_v2_loading">正在从服务器读取住宿数据…</p>
+        </div>
+        <div class="jhy_v2_empty" id="searchEmptyV2">
+          <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#bed-question"></use></svg>
+          <h2>没有找到住宿</h2>
+          <p>换一个目的地试试，例如上海、首尔或成都。</p>
+          <div class="jhy_v2_guest-actions">
+            <a class="jhy_v2_primarybtn" href="index.html">修改搜索</a>
+          </div>
+        </div>
+        <footer class="jhy_v2_footer">贾皓尧 · JHY · 24001011116 · 搜索结果</footer>
+      </section>
     </main>
-
-    <nav class="jhy_tabbar" aria-label="底部主导航">
-      <a class="jhy_tab-link" href="index.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
-      </a>
-      <a class="jhy_tab-link jhy_is-active" href="search.html" aria-current="page">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
-      </a>
-      <a class="jhy_tab-link" href="trips.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
-      </a>
-      <a class="jhy_tab-link" href="search.html?favorites=1">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
-        <span class="jhy_tab-link__badge" data-favorite-count hidden>0</span>
-      </a>
-      <a class="jhy_tab-link" href="account.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
-      </a>
-    </nav>
-
-    <div class="jhy_sheet-backdrop" id="filterBackdrop">
-      <section class="jhy_filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
-        <div class="jhy_sheet-handle"></div>
-        <div class="jhy_sheet-head">
-          <h2 id="filterTitle">筛选条件</h2>
-          <button class="jhy_icon-button" type="button" id="filterClose" aria-label="关闭筛选">
-            <svg class="jhy_icon"><use href="images/icon-sprite.svg#close"></use></svg>
-          </button>
-        </div>
-        <div class="jhy_filter-section">
-          <h3>每晚最高价格：<span id="priceValue">¥1,000</span></h3>
-          <input class="jhy_price-range" id="priceRange" type="range" min="300" max="1500" step="50" value="1000">
-        </div>
-        <div class="jhy_filter-section">
-          <h3>住宿类型</h3>
-          <div class="jhy_check-list">
-            <label class="jhy_check-item"><input type="checkbox" name="type" value="豪华酒店">豪华酒店</label>
-            <label class="jhy_check-item"><input type="checkbox" name="type" value="精品酒店">精品酒店</label>
-            <label class="jhy_check-item"><input type="checkbox" name="type" value="度假酒店">度假酒店</label>
-            <label class="jhy_check-item"><input type="checkbox" name="type" value="海滨酒店">海滨酒店</label>
-            <label class="jhy_check-item"><input type="checkbox" name="type" value="高档酒店">高档酒店</label>
-          </div>
-        </div>
-        <div class="jhy_filter-section">
-          <h3>住客评分</h3>
-          <div class="jhy_check-list">
-            <label class="jhy_check-item"><input type="radio" name="rating" value="0" checked>不限</label>
-            <label class="jhy_check-item"><input type="radio" name="rating" value="9">9 分以上</label>
-            <label class="jhy_check-item"><input type="radio" name="rating" value="8">8 分以上</label>
-          </div>
-        </div>
-        <div class="jhy_sheet-actions">
-          <button class="jhy_button jhy_button--secondary" type="button" id="clearSheetFilters">重置</button>
-          <button class="jhy_button jhy_button--blue" type="button" id="applyFilters">查看住宿</button>
-        </div>
-      </section>
-    </div>
   </div>
-  <div class="jhy_toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="jhy_v2_toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

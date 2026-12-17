@@ -2,32 +2,32 @@
   {
     "name": "MySQL 健康检查",
     "passed": true,
-    "durationMs": 29
+    "durationMs": 26
   },
   {
     "name": "酒店首页数据来自 API",
     "passed": true,
-    "durationMs": 20
+    "durationMs": 6
   },
   {
     "name": "订单接口拒绝未登录请求",
     "passed": true,
-    "durationMs": 3
+    "durationMs": 5
   },
   {
     "name": "评价接口拒绝未登录请求",
     "passed": true,
-    "durationMs": 2
+    "durationMs": 4
   },
   {
     "name": "后台接口拒绝未登录请求",
     "passed": true,
-    "durationMs": 2
+    "durationMs": 4
   },
   {
     "name": "演示账户登录并签发 Token",
     "passed": true,
-    "durationMs": 42
+    "durationMs": 138
   },
   {
     "name": "用户订单从 MySQL 读取",
@@ -37,12 +37,12 @@
   {
     "name": "登录后读取完整评价",
     "passed": true,
-    "durationMs": 4
+    "durationMs": 3
   },
   {
     "name": "普通用户不能访问后台管理接口",
     "passed": true,
-    "durationMs": 102
+    "durationMs": 117
   },
   {
     "name": "账户统计接口",
@@ -52,27 +52,27 @@
   {
     "name": "收藏写入与删除",
     "passed": true,
-    "durationMs": 4
+    "durationMs": 5
   },
   {
     "name": "仪表盘和三类实体分页接口",
     "passed": true,
-    "durationMs": 13
+    "durationMs": 12
   },
   {
     "name": "酒店后台增删改查",
     "passed": true,
-    "durationMs": 41
+    "durationMs": 44
   },
   {
     "name": "用户后台增删改查",
     "passed": true,
-    "durationMs": 75
+    "durationMs": 82
   },
   {
     "name": "订单后台增删改查",
     "passed": true,
-    "durationMs": 48
+    "durationMs": 44
   },
   {
     "name": "登录用户发布评价",
@@ -82,6 +82,6 @@
   {
     "name": "数据库与后端文件不可静态下载",
     "passed": true,
-    "durationMs": 3
+    "durationMs": 2
   }
 ]

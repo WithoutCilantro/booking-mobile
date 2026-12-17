@@ -1,5 +1,5 @@
 /* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-   时间：2026-12-10 | 大模型：【GPT-5】 */
+   时间：2026-12-17 | 大模型：【GPT-5】 */
 // Booking 移动端浏览器验收脚本 | 贾皓尧 | 24001011116 | JHY | 2026-12-03
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -123,10 +123,18 @@ try {
   await send('Page.reload', { ignoreCache: true });
   await delay(1000);
   const guestHome = await evaluate(`(() => ({
-    avatar: document.querySelector('.jhy_avatar-button')?.textContent.trim() || '',
-    reviewsLocked: document.querySelector('#homeReviews')?.textContent.includes('登录后查看住客评价') || false
+    v2Page: document.body.classList.contains('jhy_v2_page'),
+    loginPromptVisible: document.querySelector('#homeMemberCopy')?.textContent.includes('登录') || false,
+    tabItems: [...document.querySelectorAll('.jhy_v2_tabbar .jhy_tab-link span:last-child')].map((item) => item.textContent.trim())
   }))()`);
   results.push({ name: 'guest-content-home', ...guestHome, consoleErrors: [], networkErrors: [] });
+  await send('Page.navigate', { url: baseUrl + '/saved.html' });
+  await delay(800);
+  const guestSaved = await evaluate(`(() => ({
+    loginPromptVisible: document.querySelector('#savedLoginV2')?.classList.contains('jhy_v2_isvisible') || false,
+    listHidden: document.querySelector('#savedListV2')?.hidden ?? false
+  }))()`);
+  results.push({ name: 'guest-content-saved', ...guestSaved, consoleErrors: [], networkErrors: [] });
   await send('Page.navigate', { url: baseUrl + '/hotel-detail.html?id=waitan-cloud' });
   await delay(1000);
   const guestHotel = await evaluate(`(() => ({
@@ -157,7 +165,8 @@ try {
 
   const pages = [
     ['home', '/index.html'],
-    ['search', '/search.html?destination=%E4%B8%8A%E6%B5%B7'],
+    ['search', '/search.html?destination=%E9%A6%96%E5%B0%94'],
+    ['saved', '/saved.html'],
     ['hotel', '/hotel-detail.html?id=waitan-cloud'],
     ['booking', '/booking.html?id=waitan-cloud&room=deluxe-river'],
     ['confirmation', '/confirmation.html'],
@@ -197,7 +206,10 @@ try {
         scrollWidth: document.documentElement.scrollWidth,
         viewportWidth: innerWidth,
         skeletons: document.querySelectorAll('.skeleton').length,
-        cardCount: document.querySelectorAll('.jhy_stay-card, .jhy_property-card, .jhy_trip-card, .jhy_faq-item').length,
+        cardCount: document.querySelectorAll('.jhy_v2_result-card, .jhy_v2_deal-card, .jhy_v2_trip-card, .jhy_v2_saved-group, .jhy_stay-card, .jhy_property-card, .jhy_trip-card, .jhy_faq-item').length,
+        tabItems: [...document.querySelectorAll('.jhy_v2_tabbar .jhy_tab-link span:last-child')].map((item) => item.textContent.trim()),
+        savedGroups: document.querySelectorAll('.jhy_v2_saved-group').length,
+        greeting: document.querySelector('#accountGreetingV2')?.textContent.trim() || '',
         adminCards: document.querySelectorAll('.jhy_admin-entity-card').length,
         adminChartRows: document.querySelectorAll('.jhy_admin-chart-row').length
       };
@@ -215,7 +227,7 @@ try {
         await new Promise((resolve) => setTimeout(resolve, 650));
         const toast = document.querySelector('#toast');
         if (toast) {
-          toast.classList.remove('is-visible');
+          toast.classList.remove('jhy_v2_isvisible', 'jhy_is-visible');
           toast.hidden = true;
         }
         return changed;
@@ -240,7 +252,7 @@ try {
     }
     if (name === 'help') {
       metrics.faqToggle = await evaluate(`(() => {
-        const button = document.querySelector('.faq-question');
+        const button = document.querySelector('.jhy_faq-question');
         if (!button) return false;
         button.click();
         return button.getAttribute('aria-expanded') === 'true';
@@ -259,6 +271,30 @@ try {
 
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     writeFileSync(join(screenshots, `${name}-390x844.png`), Buffer.from(shot.data, 'base64'));
+    if (['home', 'search', 'saved', 'trips', 'account'].includes(name)) {
+      const layout = await send('Page.getLayoutMetrics');
+      const contentSize = layout.cssContentSize || layout.contentSize;
+      await evaluate(`(() => {
+        document.querySelectorAll('.jhy_v2_tabbar').forEach((bar) => { bar.style.visibility = 'hidden'; });
+        return true;
+      })()`);
+      const fullShot = await send('Page.captureScreenshot', {
+        format: 'png',
+        captureBeyondViewport: true,
+        clip: {
+          x: 0,
+          y: 0,
+          width: 390,
+          height: Math.min(4000, Math.ceil(contentSize.height)),
+          scale: 1
+        }
+      });
+      await evaluate(`(() => {
+        document.querySelectorAll('.jhy_v2_tabbar').forEach((bar) => { bar.style.visibility = ''; });
+        return true;
+      })()`);
+      writeFileSync(join(screenshots, `${name}-full-390.png`), Buffer.from(fullShot.data, 'base64'));
+    }
     results.push({
       name,
       path,

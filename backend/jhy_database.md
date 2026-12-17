@@ -376,3 +376,53 @@ INSERT INTO jhy_orders (jhy_order_id,jhy_user_id,jhy_hotel_id,jhy_room_id,jhy_ch
 INSERT INTO jhy_orders (jhy_order_id,jhy_user_id,jhy_hotel_id,jhy_room_id,jhy_checkin,jhy_checkout,jhy_guests,jhy_guest_name,jhy_email,jhy_phone,jhy_arrival_time,jhy_special_request,jhy_nights,jhy_subtotal,jhy_fees,jhy_discount,jhy_total,jhy_status,jhy_created_at) VALUES ('BKJHY20261210002',3,'lujiazui-sky','sky-king','2026-12-24','2026-12-26',1,'陈晨','chenchen@example.com','13800138003','16:00–18:00','',2,1388,167,69,1486,'upcoming','2026-12-10 10:30:00');
 INSERT INTO jhy_orders (jhy_order_id,jhy_user_id,jhy_hotel_id,jhy_room_id,jhy_checkin,jhy_checkout,jhy_guests,jhy_guest_name,jhy_email,jhy_phone,jhy_arrival_time,jhy_special_request,jhy_nights,jhy_subtotal,jhy_fees,jhy_discount,jhy_total,jhy_status,jhy_created_at) VALUES ('BKJHY20261210003',4,'hangzhou-lake','lake-view','2026-11-15','2026-11-17',2,'李思远','lisiyuan@example.com','13800138004','16:00–18:00','',2,1276,153,64,1365,'completed','2026-12-10 10:30:00');
 ```
+
+## 2026-12-17 高还原移动端页面演示数据
+
+```sql
+INSERT IGNORE INTO jhy_destinations (jhy_destination_id,jhy_name,jhy_subtitle,jhy_hotel_count,jhy_image,jhy_tag) VALUES ('seoul','首尔','宫殿街巷与城市夜色',1420,'images/jhy_home_seoul.jpg','城市灵感');
+INSERT IGNORE INTO jhy_destinations (jhy_destination_id,jhy_name,jhy_subtitle,jhy_hotel_count,jhy_image,jhy_tag) VALUES ('tokyo','东京','城市公园与霓虹街区',1890,'images/jhy_home_tokyo.jpg','城市漫游');
+INSERT IGNORE INTO jhy_hotels (jhy_hotel_id,jhy_name,jhy_city,jhy_district,jhy_type,jhy_stars,jhy_rating,jhy_rating_label,jhy_review_count,jhy_price,jhy_original_price,jhy_image,jhy_distance,jhy_description,jhy_featured) VALUES ('seoul-kstay','K-Stay Guesthouse Dongdaemun','首尔','东大门','旅馆',2,8.1,'非常好',869,374,462,'images/jhy_seoul_kstay.jpg','距东大门市场 500 米','位于首尔东大门生活街区，步行可到地铁站与东大门市场，适合希望轻松探索城市地标的旅客。',1);
+INSERT IGNORE INTO jhy_hotels (jhy_hotel_id,jhy_name,jhy_city,jhy_district,jhy_type,jhy_stars,jhy_rating,jhy_rating_label,jhy_review_count,jhy_price,jhy_original_price,jhy_image,jhy_distance,jhy_description,jhy_featured) VALUES ('dalian-holiday','大连海尊智选假日酒店','大连','中山区','高档酒店',4,9.0,'好极了',30,374,462,'images/jhy_home_dalian.jpg','距中山广场 600 米','酒店靠近中山广场与商业街区，客房明亮舒适，提供适合周末短途和家庭出行的住宿体验。',0);
+INSERT IGNORE INTO jhy_hotels (jhy_hotel_id,jhy_name,jhy_city,jhy_district,jhy_type,jhy_stars,jhy_rating,jhy_rating_label,jhy_review_count,jhy_price,jhy_original_price,jhy_image,jhy_distance,jhy_description,jhy_featured) VALUES ('dalian-mandarin','曼欣酒店大连星海广场店','大连','沙河口区','豪华酒店',5,9.0,'好极了',5,704,780,'images/jhy_home_dalian2.jpg','距星海广场 900 米','酒店毗邻星海广场和滨海步道，拥有宽敞客房与城市景观，适合品质度假和商务停留。',0);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('seoul-kstay','images/jhy_seoul_kstay.jpg',0);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('seoul-kstay','images/gallery-room.svg',1);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('seoul-kstay','images/gallery-breakfast.svg',2);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('dalian-holiday','images/jhy_home_dalian.jpg',0);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('dalian-holiday','images/gallery-room.svg',1);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('dalian-holiday','images/gallery-breakfast.svg',2);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('dalian-mandarin','images/jhy_home_dalian2.jpg',0);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('dalian-mandarin','images/gallery-view.svg',1);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('dalian-mandarin','images/gallery-lobby.svg',2);
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('seoul-kstay','东大门');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('seoul-kstay','地铁便捷');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('seoul-kstay','城市探索');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('dalian-holiday','星海广场');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('dalian-holiday','周末短途');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('dalian-holiday','含早餐');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('dalian-mandarin','海景城市');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('dalian-mandarin','豪华住宿');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('dalian-mandarin','免费取消');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('seoul-kstay','免费高速 Wi-Fi');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('seoul-kstay','行李寄存');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('seoul-kstay','公共厨房');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('seoul-kstay','自助洗衣');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-holiday','免费高速 Wi-Fi');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-holiday','早餐餐厅');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-holiday','健身中心');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-holiday','行李寄存');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-mandarin','城市景观');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-mandarin','室内泳池');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-mandarin','健身中心');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('dalian-mandarin','免费停车');
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('kstay-double','seoul-kstay','标准双人间','1 张双人床','20 m²','不含早',374,6);
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('kstay-twin','seoul-kstay','双床间','2 张单人床','22 m²','含简早',429,4);
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('dalian-king','dalian-holiday','海湾大床房','1 张特大床','32 m²','含双早',374,5);
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('dalian-family','dalian-holiday','家庭双床房','2 张单人床','36 m²','含双早',448,3);
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('mandarin-king','dalian-mandarin','星海豪华大床房','1 张特大床','42 m²','含双早',704,4);
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('mandarin-suite','dalian-mandarin','城市景观套房','1 张特大床 + 沙发床','66 m²','含双早',998,2);
+INSERT IGNORE INTO jhy_favorites (jhy_user_id,jhy_hotel_id,jhy_created_at) VALUES (1,'seoul-kstay','2026-12-17 09:00:00');
+INSERT IGNORE INTO jhy_favorites (jhy_user_id,jhy_hotel_id,jhy_created_at) VALUES (1,'dalian-holiday','2026-12-17 09:05:00');
+INSERT IGNORE INTO jhy_favorites (jhy_user_id,jhy_hotel_id,jhy_created_at) VALUES (1,'chengdu-teahouse','2026-12-17 09:10:00');
+INSERT IGNORE INTO jhy_favorites (jhy_user_id,jhy_hotel_id,jhy_created_at) VALUES (1,'wutong-design','2026-12-17 09:15:00');
+```
