@@ -68,3 +68,11 @@
 | 2026-12-17 | 完整 | GPT-5 |
 
 本次修改让后端兼容云平台：优先读取平台提供的 `PORT`，数据库配置新增 `DB_PORT` 与 `DB_SSL`，Node.js 运行版本放宽到 `>=20`，并在 README 中补充云端 MySQL 环境变量和数据库导入说明。本地默认端口仍保持 `8116`，全栈接口回归测试全部通过。
+
+## 2026-12-20 Railway 正式公网部署记录
+
+| 时间 | 提示词全文 | 大模型 |
+| --- | --- | --- |
+| 2026-12-20 | 已登录 | GPT-5 |
+
+已在 Railway 创建 `booking-mobile-jhy` 项目、GitHub 自动部署 Web 服务及私有 MySQL 服务，导入 12 张业务表和初始数据，完成云端环境变量配置。正式 HTTPS 地址为 `https://booking-mobile-production.up.railway.app`，云端 API 自动化测试 17/17 通过。

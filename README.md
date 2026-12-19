@@ -8,6 +8,7 @@
 
 - Gitee：<https://gitee.com/rampantjiahaoyao/booking-mobile>
 - GitHub：<https://github.com/WithoutCilantro/booking-mobile>
+- 在线网站：<https://booking-mobile-production.up.railway.app>
 - 项目报告：`24001011116-贾皓尧-高级网页设计I三级项目报告.docx`
 
 ## 技术架构
@@ -129,6 +130,12 @@ DB_SSL=true
 ```
 
 数据库初始化可导入项目根目录的 `24001011116-贾皓尧.sql`，其中包含全部 12 张表和测试数据。
+
+当前正式环境已部署在 Railway，Web 服务连接 GitHub `main` 分支自动部署，数据存储在 Railway 私有 MySQL 服务中：
+
+```text
+https://booking-mobile-production.up.railway.app
+```
 
 ## 演示账户
 
