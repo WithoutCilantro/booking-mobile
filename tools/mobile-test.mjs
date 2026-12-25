@@ -240,6 +240,34 @@ try {
         await new Promise((resolve) => setTimeout(resolve, 220));
         return coastWasActive && coastFiltered && moved && dots >= 3 && all?.classList.contains('jhy_is-active');
       })()`);
+      metrics.personalizationInteraction = await evaluate(`(async () => {
+        const toggle = document.querySelector('#personalizeToggle');
+        const panel = document.querySelector('#personalizePanel');
+        const input = document.querySelector('[data-personalization-key="highRated"]');
+        const save = document.querySelector('#personalizeSave');
+        if (!toggle || !panel || !input || !save) return false;
+        toggle.click();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const opened = !panel.hidden && toggle.getAttribute('aria-expanded') === 'true';
+        input.click();
+        save.click();
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const stored = JSON.parse(localStorage.getItem('jhy_v2_personalization') || '{}');
+        const summary = document.querySelector('#personalizeSummary')?.textContent || '';
+        const saved = stored.highRated === true && summary.includes('1') && panel.hidden;
+        toggle.click();
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        input.click();
+        save.click();
+        await new Promise((resolve) => setTimeout(resolve, 260));
+        const toast = document.querySelector('#toast');
+        if (toast) {
+          toast.classList.remove('jhy_v2_isvisible', 'jhy_is-visible');
+          toast.hidden = true;
+        }
+        window.scrollTo(0, 0);
+        return opened && saved && panel.hidden;
+      })()`);
       metrics.favoriteToggle = await evaluate(`(async () => {
         const button = document.querySelector('[data-favorite-id]');
         if (!button) return false;
@@ -254,7 +282,47 @@ try {
           toast.classList.remove('jhy_v2_isvisible', 'jhy_is-visible');
           toast.hidden = true;
         }
+        window.scrollTo(0, 0);
         return changed;
+      })()`);
+    }
+    if (name === 'search') {
+      metrics.searchToolsInteraction = await evaluate(`(async () => {
+        const sortToggle = document.querySelector('#searchSortToggle');
+        const sortPanel = document.querySelector('#searchSortPanel');
+        const sortPrice = document.querySelector('[data-search-sort="price-asc"]');
+        const mapToggle = document.querySelector('#searchMapToggle');
+        const mapSheet = document.querySelector('#searchMapSheet');
+        if (!sortToggle || !sortPanel || !sortPrice || !mapToggle || !mapSheet) return false;
+        sortToggle.click();
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        const sortOpened = !sortPanel.hidden;
+        sortPrice.click();
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        const sortLabel = document.querySelector('#searchSortLabel')?.textContent.trim() || '';
+        mapToggle.click();
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        const pins = document.querySelectorAll('.jhy_v2_map-pin');
+        const mapOpened = !mapSheet.hidden && pins.length > 0;
+        pins[0]?.click();
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const highlighted = document.querySelectorAll('.jhy_v2_result-card--highlight').length === 1 && mapSheet.hidden;
+        const highChip = document.querySelector('[data-search-filter="high"]');
+        highChip?.click();
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        const filteredEmpty = document.querySelector('#searchEmptyV2')?.classList.contains('jhy_v2_isvisible') || false;
+        document.querySelector('#searchResetFilters')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        const restored = document.querySelectorAll('.jhy_v2_result-card').length > 0;
+        document.querySelector('#searchShareBtn')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 180));
+        const toast = document.querySelector('#toast');
+        if (toast) {
+          toast.classList.remove('jhy_v2_isvisible', 'jhy_is-visible');
+          toast.hidden = true;
+        }
+        window.scrollTo(0, 0);
+        return sortOpened && sortLabel === '价格从低到高' && mapOpened && highlighted && filteredEmpty && restored;
       })()`);
     }
     if (name === 'hotel') {
@@ -351,6 +419,66 @@ try {
     consoleErrors: [...consoleErrors],
     networkErrors: [...networkErrors]
   });
+
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', { url: baseUrl + '/search.html?destination=%E4%B8%8A%E6%B5%B7' });
+  await delay(900);
+  await evaluate(`(() => {
+    document.querySelector('#searchCriteriaToggle')?.click();
+    return true;
+  })()`);
+  await delay(260);
+  const criteriaShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+  writeFileSync(join(screenshots, 'search-criteria-390x844.png'), Buffer.from(criteriaShot.data, 'base64'));
+  await evaluate(`(() => {
+    const input = document.querySelector('#searchCriteriaDestination');
+    if (input) input.value = '首尔';
+    document.querySelector('#searchCriteriaForm')?.requestSubmit();
+    return true;
+  })()`);
+  await delay(1100);
+  const searchCriteriaFlow = await evaluate(`(() => ({
+    pathname: location.pathname,
+    destination: new URLSearchParams(location.search).get('destination') || '',
+    title: document.querySelector('#searchTopTitle')?.textContent.trim() || '',
+    cardTitle: document.querySelector('.jhy_v2_result-copy h2')?.textContent.trim() || '',
+    sheetClosed: document.querySelector('#searchCriteriaSheet')?.hidden ?? false
+  }))()`);
+  results.push({
+    name: 'search-criteria-flow',
+    ...searchCriteriaFlow,
+    consoleErrors: [...consoleErrors],
+    networkErrors: [...networkErrors]
+  });
+
+  await send('Page.navigate', { url: baseUrl + '/search.html?destination=%E4%B8%8A%E6%B5%B7' });
+  await delay(850);
+  await evaluate(`(() => {
+    document.querySelector('#searchMapToggle')?.click();
+    return true;
+  })()`);
+  await delay(260);
+  const mapShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+  writeFileSync(join(screenshots, 'search-map-390x844.png'), Buffer.from(mapShot.data, 'base64'));
+  await evaluate(`(() => {
+    document.querySelector('#searchMapClose')?.click();
+    return true;
+  })()`);
+
+  await send('Page.navigate', { url: baseUrl + '/index.html' });
+  await delay(850);
+  await evaluate(`(() => {
+    document.querySelector('#personalizeToggle')?.click();
+    return true;
+  })()`);
+  await delay(760);
+  const personalizeShot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+  writeFileSync(join(screenshots, 'home-personalization-390x844.png'), Buffer.from(personalizeShot.data, 'base64'));
+  await evaluate(`(() => {
+    document.querySelector('#personalizeToggle')?.click();
+    return true;
+  })()`);
 
   consoleErrors = [];
   networkErrors = [];

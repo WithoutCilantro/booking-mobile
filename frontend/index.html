@@ -102,14 +102,16 @@
         <section aria-labelledby="memberTitleV2">
           <h2 class="jhy_v2_heading" id="memberTitleV2">旅行更多，花费更少</h2>
           <div class="jhy_v2_benefits">
-            <article class="jhy_v2_benefit jhy_v2_benefit--filled" id="homeMemberCard">
+            <a class="jhy_v2_benefit jhy_v2_benefit--filled" id="homeMemberCard" href="account.html">
               <strong>Genius</strong>
               <p id="homeMemberCopy">登录后加入会员奖励计划，享受专属优惠。</p>
-            </article>
-            <article class="jhy_v2_benefit">
+              <span class="jhy_v2_benefit__cta">查看会员礼遇 →</span>
+            </a>
+            <a class="jhy_v2_benefit" href="search.html?destination=%E4%B8%8A%E6%B5%B7&amp;discount=1">
               <strong>住宿10%优惠</strong>
               <p>在全球 Genius 住宿享受<b>会员专属价</b></p>
-            </article>
+              <span class="jhy_v2_benefit__cta">查看优惠住宿 →</span>
+            </a>
           </div>
         </section>
 
@@ -176,11 +178,26 @@
           </div>
         </section>
 
-        <button class="jhy_v2_personalize" type="button" data-toast="已打开个性化推荐设置">
+        <button class="jhy_v2_personalize" id="personalizeToggle" type="button" aria-expanded="false" aria-controls="personalizePanel">
           <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#question"></use></svg>
-          <span>管理个性化推荐</span>
+          <span id="personalizeSummary">管理个性化推荐</span>
           <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
         </button>
+        <div class="jhy_v2_personalize-panel" id="personalizePanel" hidden>
+          <label class="jhy_v2_personalize-row">
+            <span><strong>免费取消优先</strong><small>优先展示支持免费取消的住宿</small></span>
+            <input type="checkbox" data-personalization-key="freeCancel">
+          </label>
+          <label class="jhy_v2_personalize-row">
+            <span><strong>价格提醒</strong><small>收藏住宿降价时给出提醒</small></span>
+            <input type="checkbox" data-personalization-key="priceAlert">
+          </label>
+          <label class="jhy_v2_personalize-row">
+            <span><strong>高分住宿</strong><small>更突出 9 分以上的住宿推荐</small></span>
+            <input type="checkbox" data-personalization-key="highRated">
+          </label>
+          <button class="jhy_v2_personalize-save" id="personalizeSave" type="button">保存个性化偏好</button>
+        </div>
 
         <nav class="jhy_v2_link-grid" aria-label="全部页面入口">
           <a href="search.html">搜索住宿</a>

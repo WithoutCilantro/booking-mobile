@@ -1,9 +1,9 @@
 <!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-     时间：2026-12-17 | 大模型：【GPT-5】 -->
+     时间：2026-12-20 | 大模型：【GPT-5】 -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | JHY | 2026-12-17 -->
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | JHY | 2026-12-20 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#184b9f">
@@ -24,7 +24,7 @@
         </button>
         <div class="jhy_v2_topbar__title" id="searchTopTitle">上海</div>
         <div class="jhy_v2_topbar__actions">
-          <button class="jhy_v2_iconbtn" type="button" data-toast="搜索结果链接已准备分享" aria-label="分享住宿结果">
+          <button class="jhy_v2_iconbtn" id="searchShareBtn" type="button" aria-label="分享住宿结果">
             <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#share"></use></svg>
           </button>
         </div>
@@ -36,13 +36,13 @@
             <h1 id="searchTitleV2">住宿</h1>
             <p id="searchResultSummary">正在查找住宿…</p>
           </div>
-          <button class="jhy_v2_mapbtn" type="button" data-toast="地图模式已打开">
+          <button class="jhy_v2_mapbtn" id="searchMapToggle" type="button" aria-expanded="false" aria-controls="searchMapSheet">
             <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#map"></use></svg>
             <span>地图</span>
           </button>
         </div>
 
-        <div class="jhy_v2_searchmeta">
+        <button class="jhy_v2_searchmeta jhy_v2_searchmeta--button" id="searchCriteriaToggle" type="button" aria-expanded="false" aria-controls="searchCriteriaSheet">
           <span>
             <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#calendar"></use></svg>
             <span id="searchDateText">选择日期</span>
@@ -51,6 +51,34 @@
             <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#user"></use></svg>
             <span id="searchGuestText">2位成人</span>
           </span>
+          <span class="jhy_v2_searchmeta__edit">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#sliders"></use></svg>
+            修改
+          </span>
+        </button>
+
+        <div class="jhy_v2_results-tools">
+          <div class="jhy_v2_results-tools__bar">
+            <span class="jhy_v2_results-tools__label">筛选与排序</span>
+            <div class="jhy_v2_sort-wrap">
+              <button class="jhy_v2_sortbtn" id="searchSortToggle" type="button" aria-expanded="false" aria-controls="searchSortPanel">
+                <span id="searchSortLabel">推荐排序</span>
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+              </button>
+              <div class="jhy_v2_sort-panel" id="searchSortPanel" hidden>
+                <button class="jhy_is-active" type="button" data-search-sort="recommended">推荐排序</button>
+                <button type="button" data-search-sort="price-asc">价格从低到高</button>
+                <button type="button" data-search-sort="rating-desc">评分从高到低</button>
+              </div>
+            </div>
+          </div>
+          <div class="jhy_v2_filter-chips" role="group" aria-label="住宿快捷筛选">
+            <button class="jhy_v2_filter-chip jhy_is-active" type="button" data-search-filter="all" aria-pressed="true">全部</button>
+            <button class="jhy_v2_filter-chip" type="button" data-search-filter="free" aria-pressed="false">免费取消</button>
+            <button class="jhy_v2_filter-chip" type="button" data-search-filter="breakfast" aria-pressed="false">含早餐</button>
+            <button class="jhy_v2_filter-chip" type="button" data-search-filter="high" aria-pressed="false">高分 9+</button>
+            <button class="jhy_v2_filter-chip" type="button" data-search-filter="favorite" aria-pressed="false">我的收藏</button>
+          </div>
         </div>
 
         <div class="jhy_v2_result-list" id="searchHotelList" aria-live="polite">
@@ -58,15 +86,79 @@
         </div>
         <div class="jhy_v2_empty" id="searchEmptyV2">
           <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#bed-question"></use></svg>
-          <h2>没有找到住宿</h2>
-          <p>换一个目的地试试，例如上海、首尔或成都。</p>
+          <h2 id="searchEmptyTitle">没有找到住宿</h2>
+          <p id="searchEmptyCopy">换一个目的地或减少筛选条件试试。</p>
           <div class="jhy_v2_guest-actions">
+            <button class="jhy_v2_secondarybtn" id="searchResetFilters" type="button">清除筛选</button>
             <a class="jhy_v2_primarybtn" href="index.html">修改搜索</a>
           </div>
         </div>
         <footer class="jhy_v2_footer">贾皓尧 · JHY · 24001011116 · 搜索结果</footer>
       </section>
     </main>
+
+    <div class="jhy_v2_sheet-backdrop" id="searchCriteriaSheet" hidden>
+      <section class="jhy_v2_sheet" role="dialog" aria-modal="true" aria-labelledby="searchCriteriaTitle">
+        <div class="jhy_v2_sheet-handle" aria-hidden="true"></div>
+        <div class="jhy_v2_sheet-head">
+          <div>
+            <h2 id="searchCriteriaTitle">修改搜索</h2>
+            <p>目的地、日期和入住人数都会重新查询后端数据</p>
+          </div>
+          <button class="jhy_v2_iconbtn" id="searchCriteriaClose" type="button" aria-label="关闭搜索条件">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#close"></use></svg>
+          </button>
+        </div>
+        <form class="jhy_v2_criteria-form" id="searchCriteriaForm">
+          <label class="jhy_v2_criteria-field">
+            <span>目的地</span>
+            <input id="searchCriteriaDestination" type="search" autocomplete="off" required>
+          </label>
+          <div class="jhy_v2_criteria-row">
+            <label class="jhy_v2_criteria-field">
+              <span>入住日期</span>
+              <input id="searchCriteriaCheckin" type="date" required>
+            </label>
+            <label class="jhy_v2_criteria-field">
+              <span>退房日期</span>
+              <input id="searchCriteriaCheckout" type="date" required>
+            </label>
+          </div>
+          <div class="jhy_v2_criteria-row jhy_v2_criteria-row--three">
+            <label class="jhy_v2_criteria-field">
+              <span>成人</span>
+              <input id="searchCriteriaAdults" type="number" min="1" max="9" value="2" required>
+            </label>
+            <label class="jhy_v2_criteria-field">
+              <span>儿童</span>
+              <input id="searchCriteriaChildren" type="number" min="0" max="9" value="0" required>
+            </label>
+            <label class="jhy_v2_criteria-field">
+              <span>客房</span>
+              <input id="searchCriteriaRooms" type="number" min="1" max="9" value="1" required>
+            </label>
+          </div>
+          <p class="jhy_v2_criteria-message" id="searchCriteriaMessage" role="alert"></p>
+          <button class="jhy_v2_primarybtn jhy_v2_criteria-submit" type="submit">查看最新住宿</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="jhy_v2_sheet-backdrop" id="searchMapSheet" hidden>
+      <section class="jhy_v2_sheet jhy_v2_map-sheet" role="dialog" aria-modal="true" aria-labelledby="searchMapTitle">
+        <div class="jhy_v2_sheet-handle" aria-hidden="true"></div>
+        <div class="jhy_v2_sheet-head">
+          <div>
+            <h2 id="searchMapTitle">地图预览</h2>
+            <p id="searchMapNote">点击标记可定位到对应住宿卡片</p>
+          </div>
+          <button class="jhy_v2_iconbtn" id="searchMapClose" type="button" aria-label="关闭地图">
+            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#close"></use></svg>
+          </button>
+        </div>
+        <div class="jhy_v2_map-canvas" id="searchMapCanvas" aria-label="住宿地图交互预览"></div>
+      </section>
+    </div>
   </div>
   <div class="jhy_v2_toast" id="toast" role="status" aria-live="polite"></div>
 </body>
