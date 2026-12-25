@@ -1,5 +1,5 @@
 /* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-   时间：2026-12-17 | 大模型：【GPT-5】 */
+   时间：2026-12-20 | 大模型：【GPT-5】 */
 :root {
   --jhy_v2_blue: #184b9f;
   --jhy_v2_blue_deep: #123c89;
@@ -466,10 +466,13 @@
 
 .jhy_v2_inspiration {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   margin: 0 -15px;
-  padding: 0 15px;
+  padding: 3px 15px 9px;
   overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
@@ -477,38 +480,230 @@
   display: none;
 }
 
+.jhy_v2_inspiration-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.jhy_v2_inspiration-head .jhy_v2_heading {
+  margin-bottom: 3px;
+}
+
+.jhy_v2_inspiration-lead {
+  margin: 0;
+  color: var(--jhy_v2_muted);
+  font-size: 13px;
+}
+
+.jhy_v2_inspiration-controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.jhy_v2_inspiration-arrow {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #cbd4e1;
+  border-radius: 50%;
+  color: var(--jhy_v2_blue);
+  background: white;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.jhy_v2_inspiration-arrow .jhy_icon {
+  width: 18px;
+  height: 18px;
+}
+
+.jhy_v2_inspiration-arrow:not(:disabled):active {
+  color: white;
+  border-color: var(--jhy_v2_blue_button);
+  background: var(--jhy_v2_blue_button);
+  transform: scale(.94);
+}
+
+.jhy_v2_inspiration-arrow:disabled {
+  opacity: .35;
+}
+
+.jhy_v2_inspiration-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 -15px 13px;
+  padding: 0 15px 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jhy_v2_inspiration-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.jhy_v2_inspiration-tab {
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border: 1px solid #ccd5e2;
+  border-radius: 999px;
+  color: #353b45;
+  background: white;
+  font-size: 13px;
+  font-weight: 700;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.jhy_v2_inspiration-tab:active {
+  transform: scale(.96);
+}
+
+.jhy_v2_inspiration-tab.jhy_is-active {
+  color: white;
+  border-color: var(--jhy_v2_blue_button);
+  background: var(--jhy_v2_blue_button);
+}
+
 .jhy_v2_city-card {
   position: relative;
-  width: 205px;
-  height: 238px;
+  width: 212px;
+  height: 246px;
   flex: 0 0 auto;
   overflow: hidden;
+  padding: 0;
+  border: 0;
   border-radius: 9px;
   color: white;
   background: #24344e;
+  text-align: left;
+  box-shadow: 0 6px 16px rgba(16, 29, 50, .14);
+  scroll-snap-align: start;
+  transition: transform .2s ease, box-shadow .2s ease, outline-color .2s ease;
+}
+
+.jhy_v2_city-card:active {
+  transform: scale(.975);
+}
+
+.jhy_v2_city-card.jhy_is-active {
+  outline: 3px solid var(--jhy_v2_yellow);
+  outline-offset: -3px;
+  box-shadow: 0 9px 22px rgba(16, 29, 50, .22);
+}
+
+.jhy_v2_city-card.jhy_is-selecting {
+  transform: scale(.955);
+  box-shadow: 0 0 0 3px rgba(242, 174, 34, .38);
 }
 
 .jhy_v2_city-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform .45s ease;
+}
+
+.jhy_v2_city-card:active img {
+  transform: scale(1.04);
 }
 
 .jhy_v2_city-card::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 58%, rgba(0, 0, 0, .7));
+  background: linear-gradient(180deg, rgba(0, 0, 0, .04) 32%, rgba(0, 0, 0, .78) 100%);
 }
 
-.jhy_v2_city-card span {
+.jhy_v2_city-card__tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #1d2632;
+  background: rgba(255, 255, 255, .94);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.jhy_v2_city-card__copy {
   position: absolute;
   right: 14px;
   bottom: 14px;
   left: 14px;
   z-index: 2;
+  display: block;
+}
+
+.jhy_v2_city-card__copy strong {
+  display: block;
   font-size: 23px;
   font-weight: 850;
+  line-height: 1.1;
+}
+
+.jhy_v2_city-card__copy small {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, .88);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jhy_v2_city-card__copy em {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: #182132;
+  background: white;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.jhy_v2_inspiration-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 3px;
+}
+
+.jhy_v2_inspiration-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.jhy_v2_inspiration-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #cfd5df;
+  transition: width .2s ease, background .2s ease;
+}
+
+.jhy_v2_inspiration-dot.jhy_is-active {
+  width: 18px;
+  background: var(--jhy_v2_blue_button);
+}
+
+.jhy_v2_inspiration-status {
+  overflow: hidden;
+  color: var(--jhy_v2_muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .jhy_v2_deal-card {

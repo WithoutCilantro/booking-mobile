@@ -1,5 +1,5 @@
 /* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-   时间：2026-12-17 | 大模型：【GPT-5】 */
+   时间：2026-12-20 | 大模型：【GPT-5】 */
 (() => {
   'use strict';
 
@@ -1297,6 +1297,118 @@
       </div>
     </article>`;
   }
+  function jhy_v2_inspirationCategory(jhy_city) {
+    if (['三亚', '厦门', '杭州'].includes(jhy_city.name)) return 'coast';
+    if (['成都', '广州'].includes(jhy_city.name)) return 'food';
+    return 'city';
+  }
+  function jhy_v2_inspirationCard(jhy_city, jhy_index) {
+    const jhy_count = Number(jhy_city.count || 0).toLocaleString('zh-CN');
+    return `<button class="jhy_v2_city-card ${jhy_index === 0 ? 'jhy_is-active' : ''}" type="button" data-inspiration-city="${jhy_escapeHTML(jhy_city.name)}" data-inspiration-index="${jhy_index}" aria-label="探索${jhy_escapeHTML(jhy_city.name)}住宿">
+      <img src="${jhy_v2_cityPhoto(jhy_city.name, jhy_city.image)}" alt="${jhy_escapeHTML(jhy_city.name)}目的地" loading="lazy">
+      <span class="jhy_v2_city-card__tag">${jhy_escapeHTML(jhy_city.tag || '目的地灵感')}</span>
+      <span class="jhy_v2_city-card__copy">
+        <strong>${jhy_escapeHTML(jhy_city.name)}</strong>
+        <small>${jhy_escapeHTML(jhy_city.subtitle || '发现值得停留的住宿')}</small>
+        <em>探索 ${jhy_count} 家住宿 →</em>
+      </span>
+    </button>`;
+  }
+  function jhy_initInspirationV2(jhy_cities, jhy_state) {
+    const jhy_track = jhy_$('#homeInspiration');
+    if (!jhy_track) return;
+    const jhy_tabs = jhy_$$('[data-inspiration-tab]');
+    const jhy_prev = jhy_$('#inspirationPrev');
+    const jhy_next = jhy_$('#inspirationNext');
+    const jhy_dots = jhy_$('#inspirationDots');
+    const jhy_status = jhy_$('#inspirationStatus');
+    let jhy_filter = 'all';
+    let jhy_items = [];
+    let jhy_activeIndex = 0;
+    const jhy_query = new URLSearchParams({
+      checkin: jhy_state.checkin,
+      checkout: jhy_state.checkout,
+      adults: String(jhy_state.adults),
+      children: String(jhy_state.children),
+      rooms: String(jhy_state.rooms)
+    });
+    const jhy_cardStep = () => {
+      const jhy_first = jhy_$('.jhy_v2_city-card', jhy_track);
+      return jhy_first ? jhy_first.offsetWidth + 12 : 224;
+    };
+    const jhy_updateArrows = () => {
+      const jhy_max = Math.max(0, jhy_track.scrollWidth - jhy_track.clientWidth);
+      if (jhy_prev) jhy_prev.disabled = jhy_track.scrollLeft <= 3;
+      if (jhy_next) jhy_next.disabled = jhy_track.scrollLeft >= jhy_max - 3 || jhy_items.length <= 1;
+    };
+    const jhy_setActive = (jhy_index, jhy_scroll = false) => {
+      if (!jhy_items.length) return;
+      jhy_activeIndex = Math.max(0, Math.min(jhy_items.length - 1, jhy_index));
+      jhy_$$('.jhy_v2_city-card', jhy_track).forEach((jhy_card, jhy_cardIndex) => {
+        jhy_card.classList.toggle('jhy_is-active', jhy_cardIndex === jhy_activeIndex);
+      });
+      jhy_$$('.jhy_v2_inspiration-dot', jhy_dots || document).forEach((jhy_dot, jhy_dotIndex) => {
+        jhy_dot.classList.toggle('jhy_is-active', jhy_dotIndex === jhy_activeIndex);
+      });
+      const jhy_city = jhy_items[jhy_activeIndex];
+      if (jhy_status && jhy_city) {
+        jhy_status.textContent = `${jhy_city.name} · ${Number(jhy_city.count || 0).toLocaleString('zh-CN')} 家住宿 · 点击卡片搜索`;
+      }
+      if (jhy_scroll) {
+        jhy_track.scrollTo({ left: jhy_activeIndex * jhy_cardStep(), behavior: 'smooth' });
+      }
+      jhy_updateArrows();
+    };
+    const jhy_renderDots = () => {
+      if (!jhy_dots) return;
+      jhy_dots.innerHTML = jhy_items.map((jhy_city, jhy_index) => `<span class="jhy_v2_inspiration-dot ${jhy_index === jhy_activeIndex ? 'jhy_is-active' : ''}"></span>`).join('');
+    };
+    const jhy_render = () => {
+      jhy_items = jhy_filter === 'all'
+        ? jhy_cities
+        : jhy_cities.filter(jhy_city => jhy_v2_inspirationCategory(jhy_city) === jhy_filter);
+      jhy_activeIndex = 0;
+      jhy_track.innerHTML = jhy_items.length
+        ? jhy_items.map(jhy_v2_inspirationCard).join('')
+        : '<p class="jhy_v2_loading">这个分类暂时没有目的地</p>';
+      jhy_renderDots();
+      jhy_track.scrollLeft = 0;
+      window.requestAnimationFrame(() => jhy_setActive(0));
+    };
+    jhy_tabs.forEach(jhy_tab => {
+      jhy_tab.addEventListener('click', () => {
+        jhy_filter = jhy_tab.dataset.inspirationTab || 'all';
+        jhy_tabs.forEach(jhy_item => {
+          const jhy_active = jhy_item === jhy_tab;
+          jhy_item.classList.toggle('jhy_is-active', jhy_active);
+          jhy_item.setAttribute('aria-selected', String(jhy_active));
+        });
+        jhy_render();
+      });
+    });
+    jhy_prev?.addEventListener('click', () => jhy_setActive(jhy_activeIndex - 1, true));
+    jhy_next?.addEventListener('click', () => jhy_setActive(jhy_activeIndex + 1, true));
+    jhy_track.addEventListener('scroll', () => {
+      const jhy_nextIndex = Math.round(jhy_track.scrollLeft / jhy_cardStep());
+      if (jhy_nextIndex !== jhy_activeIndex) jhy_setActive(jhy_nextIndex);
+      else jhy_updateArrows();
+    }, { passive: true });
+    jhy_track.addEventListener('click', jhy_event => {
+      const jhy_card = jhy_event.target.closest('[data-inspiration-city]');
+      if (!jhy_card) return;
+      const jhy_cityName = jhy_card.dataset.inspirationCity;
+      const jhy_city = jhy_items.find(jhy_item => jhy_item.name === jhy_cityName);
+      if (!jhy_city) return;
+      jhy_setActive(Number(jhy_card.dataset.inspirationIndex || 0));
+      jhy_saveSearchState({ ...jhy_state, destination: jhy_city.name });
+      jhy_query.set('destination', jhy_city.name);
+      jhy_card.classList.add('jhy_is-selecting');
+      window.setTimeout(() => {
+        location.href = `search.html?${jhy_query}`;
+      }, 120);
+    });
+    jhy_render();
+  }
   function jhy_renderHomeV2(jhy_homeData) {
     const jhy_state = jhy_getSearchState();
     const jhy_auth = jhy_getAuth();
@@ -1334,12 +1446,7 @@
       ]) {
         if (!jhy_destinations.some(jhy_item => jhy_item.name === jhy_extra.name)) jhy_destinations.push(jhy_extra);
       }
-      jhy_inspiration.innerHTML = jhy_v2_sortDestinations(jhy_destinations).slice(0, 5).map(jhy_city => `
-        <a class="jhy_v2_city-card" href="search.html?destination=${encodeURIComponent(jhy_city.name)}">
-          <img src="${jhy_v2_cityPhoto(jhy_city.name, jhy_city.image)}" alt="${jhy_escapeHTML(jhy_city.name)}目的地" loading="lazy">
-          <span>${jhy_escapeHTML(jhy_city.name)}</span>
-        </a>
-      `).join('');
+      jhy_initInspirationV2(jhy_v2_sortDestinations(jhy_destinations), jhy_state);
     }
     const jhy_deals = jhy_$('#homeDeals');
     if (jhy_deals) {

@@ -1,5 +1,5 @@
 <!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-     时间：2026-12-17 | 大模型：【GPT-5】 -->
+     时间：2026-12-20 | 大模型：【GPT-5】 -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -114,9 +114,32 @@
         </section>
 
         <section aria-labelledby="inspirationTitleV2">
-          <h2 class="jhy_v2_heading" id="inspirationTitleV2">需要点新想法？</h2>
-          <div class="jhy_v2_inspiration" id="homeInspiration">
+          <div class="jhy_v2_inspiration-head">
+            <div>
+              <h2 class="jhy_v2_heading" id="inspirationTitleV2">需要点新想法？</h2>
+              <p class="jhy_v2_inspiration-lead">选一座城市，发现下一段旅程</p>
+            </div>
+            <div class="jhy_v2_inspiration-controls" aria-label="切换目的地">
+              <button class="jhy_v2_inspiration-arrow" id="inspirationPrev" type="button" aria-label="上一个目的地">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#back"></use></svg>
+              </button>
+              <button class="jhy_v2_inspiration-arrow" id="inspirationNext" type="button" aria-label="下一个目的地">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#arrow"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="jhy_v2_inspiration-tabs" id="inspirationTabs" role="tablist" aria-label="目的地分类">
+            <button class="jhy_v2_inspiration-tab jhy_is-active" type="button" role="tab" aria-selected="true" data-inspiration-tab="all">全部</button>
+            <button class="jhy_v2_inspiration-tab" type="button" role="tab" aria-selected="false" data-inspiration-tab="city">城市漫游</button>
+            <button class="jhy_v2_inspiration-tab" type="button" role="tab" aria-selected="false" data-inspiration-tab="coast">海滨度假</button>
+            <button class="jhy_v2_inspiration-tab" type="button" role="tab" aria-selected="false" data-inspiration-tab="food">美食之旅</button>
+          </div>
+          <div class="jhy_v2_inspiration" id="homeInspiration" aria-live="polite">
             <p class="jhy_v2_loading">正在加载目的地…</p>
+          </div>
+          <div class="jhy_v2_inspiration-foot">
+            <div class="jhy_v2_inspiration-dots" id="inspirationDots" aria-hidden="true"></div>
+            <span class="jhy_v2_inspiration-status" id="inspirationStatus">左右滑动查看目的地</span>
           </div>
         </section>
 

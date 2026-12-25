@@ -1,5 +1,5 @@
 /* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-   时间：2026-12-17 | 大模型：【GPT-5】 */
+   时间：2026-12-20 | 大模型：【GPT-5】 */
 // Booking 移动端浏览器验收脚本 | 贾皓尧 | 24001011116 | JHY | 2026-12-03
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -216,6 +216,30 @@ try {
     })()`);
 
     if (name === 'home') {
+      metrics.inspirationInteraction = await evaluate(`(async () => {
+        const coast = document.querySelector('[data-inspiration-tab="coast"]');
+        const track = document.querySelector('#homeInspiration');
+        const next = document.querySelector('#inspirationNext');
+        const prev = document.querySelector('#inspirationPrev');
+        if (!coast || !track || !next || !prev) return false;
+        coast.click();
+        await new Promise((resolve) => setTimeout(resolve, 280));
+        const coastWasActive = coast.classList.contains('jhy_is-active');
+        const coastCards = [...document.querySelectorAll('.jhy_v2_city-card')];
+        const coastFiltered = coastCards.length > 0 && coastCards.every((card) =>
+          ['三亚', '厦门', '杭州'].includes(card.dataset.inspirationCity)
+        );
+        const beforeStatus = document.querySelector('#inspirationStatus')?.textContent || '';
+        next.click();
+        await new Promise((resolve) => setTimeout(resolve, 520));
+        const afterStatus = document.querySelector('#inspirationStatus')?.textContent || '';
+        const moved = track.scrollLeft > 0 && beforeStatus !== afterStatus;
+        const dots = document.querySelectorAll('.jhy_v2_inspiration-dot').length;
+        const all = document.querySelector('[data-inspiration-tab="all"]');
+        all?.click();
+        await new Promise((resolve) => setTimeout(resolve, 220));
+        return coastWasActive && coastFiltered && moved && dots >= 3 && all?.classList.contains('jhy_is-active');
+      })()`);
       metrics.favoriteToggle = await evaluate(`(async () => {
         const button = document.querySelector('[data-favorite-id]');
         if (!button) return false;
@@ -304,6 +328,29 @@ try {
       networkErrors: [...networkErrors]
     });
   }
+
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', { url: baseUrl + '/index.html' });
+  await delay(900);
+  await evaluate(`(() => {
+    const card = document.querySelector('[data-inspiration-city="东京"]');
+    if (!card) return false;
+    card.click();
+    return true;
+  })()`);
+  await delay(900);
+  const inspirationFlow = await evaluate(`(() => ({
+    pathname: location.pathname,
+    destination: new URLSearchParams(location.search).get('destination') || '',
+    title: document.querySelector('#searchTopTitle')?.textContent.trim() || ''
+  }))()`);
+  results.push({
+    name: 'inspiration-card-flow',
+    ...inspirationFlow,
+    consoleErrors: [...consoleErrors],
+    networkErrors: [...networkErrors]
+  });
 
   consoleErrors = [];
   networkErrors = [];
