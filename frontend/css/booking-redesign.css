@@ -2469,3 +2469,143 @@
     font-size: 11px;
   }
 }
+
+/* Homepage interactive carousels */
+.jhy_v2_carousel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.jhy_v2_carousel-head .jhy_v2_heading {
+  margin-bottom: 3px;
+}
+
+.jhy_v2_carousel-lead {
+  margin: 0;
+  color: var(--jhy_v2_muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.jhy_v2_carousel-track {
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.jhy_v2_carousel-card {
+  scroll-snap-align: start;
+  transition: outline-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.jhy_v2_carousel-card.jhy_is-active {
+  outline: 3px solid var(--jhy_v2_yellow);
+  outline-offset: -3px;
+}
+
+.jhy_v2_carousel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.jhy_v2_recent {
+  position: relative;
+  padding-right: 10px;
+}
+
+.jhy_v2_recent__link {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  padding-right: 18px;
+}
+
+.jhy_v2_recent__link > span {
+  min-width: 0;
+  display: block;
+}
+
+.jhy_v2_recent__remove {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #6a717d;
+  background: #f0f3f7;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.jhy_v2_recent__remove:active {
+  color: white;
+  background: var(--jhy_v2_red);
+}
+
+.jhy_v2_recent-restore {
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 1px dashed #9db3d4;
+  border-radius: 10px;
+  color: var(--jhy_v2_blue);
+  background: #f7faff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.jhy_v2_benefit.jhy_is-active {
+  box-shadow: 0 7px 16px rgba(18, 46, 96, .18);
+}
+
+.jhy_v2_promo-link.jhy_is-claimed {
+  background: var(--jhy_v2_green);
+}
+
+.jhy_v2_active-offer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 14px;
+  padding: 9px 11px;
+  border: 1px solid #b7dfc5;
+  border-radius: 9px;
+  color: #176a43;
+  background: #eaf6ef;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.jhy_v2_active-offer .jhy_icon {
+  width: 19px;
+  height: 19px;
+  color: var(--jhy_v2_green);
+}
+
+.jhy_v2_active-offer span {
+  min-width: 0;
+  flex: 1;
+}
+
+.jhy_v2_active-offer button {
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid #9dcaae;
+  border-radius: 6px;
+  color: #176a43;
+  background: white;
+  font-size: 11px;
+  font-weight: 800;
+}

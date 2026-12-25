@@ -31,7 +31,7 @@
     "path": "/index.html",
     "title": "搜索 | Booking 移动端 | JHY 24001011116",
     "h1": "",
-    "mainTextLength": 1345,
+    "mainTextLength": 1460,
     "missingImages": [],
     "overflowX": false,
     "scrollWidth": 390,
@@ -50,6 +50,7 @@
     "adminChartRows": 0,
     "inspirationInteraction": true,
     "personalizationInteraction": true,
+    "marketingCarouselsInteraction": true,
     "favoriteToggle": true,
     "dataJSONRequests": [],
     "consoleErrors": [],
@@ -173,13 +174,13 @@
     "path": "/trips.html",
     "title": "行程 | Booking 移动端 | JHY 24001011116",
     "h1": "行程",
-    "mainTextLength": 840,
+    "mainTextLength": 909,
     "missingImages": [],
     "overflowX": false,
     "scrollWidth": 390,
     "viewportWidth": 390,
     "skeletons": 0,
-    "cardCount": 12,
+    "cardCount": 13,
     "tabItems": [
       "搜索",
       "已保存",
@@ -325,6 +326,25 @@
     "networkErrors": []
   },
   {
+    "name": "promo-card-flow",
+    "pathname": "/search.html",
+    "promo": "early2027",
+    "offerVisible": true,
+    "offerText": "已应用 2027年初特惠：住宿可享至少15%优惠",
+    "claimed": true,
+    "consoleErrors": [],
+    "networkErrors": []
+  },
+  {
+    "name": "discount-benefit-flow",
+    "pathname": "/search.html",
+    "discount": "1",
+    "offerVisible": true,
+    "offerText": "Genius 会员优惠已应用：优先展示优惠力度更高的住宿",
+    "consoleErrors": [],
+    "networkErrors": []
+  },
+  {
     "name": "login-flow",
     "pathname": "/account.html",
     "hasToken": true,
@@ -442,7 +462,7 @@
   {
     "name": "booking-flow",
     "pathname": "/confirmation.html",
-    "bookingNumber": "BKJHY8212464621",
+    "bookingNumber": "BKJHY8213608376",
     "confirmedTotal": "¥1,686",
     "savedOrder": true,
     "consoleErrors": [],

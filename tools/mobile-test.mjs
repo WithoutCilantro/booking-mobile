@@ -268,6 +268,48 @@ try {
         window.scrollTo(0, 0);
         return opened && saved && panel.hidden;
       })()`);
+      metrics.marketingCarouselsInteraction = await evaluate(`(async () => {
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const deals = document.querySelector('#homeDeals');
+        const dealsNext = document.querySelector('#dealsNext');
+        const dealsStatus = document.querySelector('#dealsStatus');
+        const dealsBefore = dealsStatus?.textContent || '';
+        dealsNext?.click();
+        await wait(520);
+        const dealsMoved = Boolean(deals && deals.scrollLeft > 0 && dealsStatus?.textContent !== dealsBefore);
+        if (deals) deals.scrollLeft = 0;
+        await wait(120);
+
+        const benefits = document.querySelector('#homeBenefits');
+        const benefitsNext = document.querySelector('#benefitsNext');
+        const benefitsStatus = document.querySelector('#benefitsStatus');
+        const benefitsBefore = benefitsStatus?.textContent || '';
+        benefitsNext?.click();
+        await wait(520);
+        const benefitsMoved = Boolean(benefits && benefits.scrollLeft > 0 && benefitsStatus?.textContent !== benefitsBefore);
+        if (benefits) benefits.scrollLeft = 0;
+        await wait(100);
+
+        for (let index = 0; index < 3; index += 1) {
+          const remove = document.querySelector('[data-recent-remove]');
+          if (!remove) break;
+          remove.click();
+          await wait(280);
+        }
+        const hiddenCount = JSON.parse(localStorage.getItem('jhy_v2_recent_hidden') || '[]').length;
+        const restore = document.querySelector('[data-recent-restore]');
+        restore?.click();
+        await wait(320);
+        const restoredCount = document.querySelectorAll('.jhy_v2_recent').length;
+        const restoredHidden = JSON.parse(localStorage.getItem('jhy_v2_recent_hidden') || '[]').length;
+        const toast = document.querySelector('#toast');
+        if (toast) {
+          toast.classList.remove('jhy_v2_isvisible', 'jhy_is-visible');
+          toast.hidden = true;
+        }
+        window.scrollTo(0, 0);
+        return dealsMoved && benefitsMoved && hiddenCount === 3 && Boolean(restore) && restoredCount === 3 && restoredHidden === 0;
+      })()`);
       metrics.favoriteToggle = await evaluate(`(async () => {
         const button = document.querySelector('[data-favorite-id]');
         if (!button) return false;
@@ -448,6 +490,51 @@ try {
   results.push({
     name: 'search-criteria-flow',
     ...searchCriteriaFlow,
+    consoleErrors: [...consoleErrors],
+    networkErrors: [...networkErrors]
+  });
+
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', { url: baseUrl + '/index.html' });
+  await delay(900);
+  await evaluate(`(() => {
+    document.querySelector('[data-promo-claim="early2027"]')?.click();
+    return true;
+  })()`);
+  await delay(1050);
+  const promoFlow = await evaluate(`(() => ({
+    pathname: location.pathname,
+    promo: new URLSearchParams(location.search).get('promo') || '',
+    offerVisible: document.querySelector('#searchActiveOffer')?.hidden === false,
+    offerText: document.querySelector('#searchActiveOfferText')?.textContent.trim() || '',
+    claimed: JSON.parse(localStorage.getItem('jhy_v2_claimed_promos') || '[]').includes('early2027')
+  }))()`);
+  results.push({
+    name: 'promo-card-flow',
+    ...promoFlow,
+    consoleErrors: [...consoleErrors],
+    networkErrors: [...networkErrors]
+  });
+
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', { url: baseUrl + '/index.html' });
+  await delay(900);
+  await evaluate(`(() => {
+    document.querySelector('.jhy_v2_benefit:not(.jhy_v2_benefit--filled)')?.click();
+    return true;
+  })()`);
+  await delay(1000);
+  const discountFlow = await evaluate(`(() => ({
+    pathname: location.pathname,
+    discount: new URLSearchParams(location.search).get('discount') || '',
+    offerVisible: document.querySelector('#searchActiveOffer')?.hidden === false,
+    offerText: document.querySelector('#searchActiveOfferText')?.textContent.trim() || ''
+  }))()`);
+  results.push({
+    name: 'discount-benefit-flow',
+    ...discountFlow,
     consoleErrors: [...consoleErrors],
     networkErrors: [...networkErrors]
   });

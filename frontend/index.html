@@ -85,9 +85,26 @@
 
       <div class="jhy_v2_content">
         <section aria-labelledby="recentTitleV2">
-          <h2 class="jhy_v2_heading" id="recentTitleV2">继续搜索</h2>
-          <div class="jhy_v2_hscroll" id="homeRecent">
+          <div class="jhy_v2_carousel-head">
+            <div>
+              <h2 class="jhy_v2_heading" id="recentTitleV2">继续搜索</h2>
+              <p class="jhy_v2_carousel-lead">左右滑动查看最近目的地，可隐藏单条记录</p>
+            </div>
+            <div class="jhy_v2_inspiration-controls" aria-label="切换最近搜索">
+              <button class="jhy_v2_inspiration-arrow" id="recentPrev" type="button" aria-label="上一个最近搜索">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#back"></use></svg>
+              </button>
+              <button class="jhy_v2_inspiration-arrow" id="recentNext" type="button" aria-label="下一个最近搜索">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#arrow"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="jhy_v2_hscroll jhy_v2_carousel-track" id="homeRecent" aria-live="polite">
             <p class="jhy_v2_loading">正在加载最近搜索…</p>
+          </div>
+          <div class="jhy_v2_carousel-foot">
+            <div class="jhy_v2_inspiration-dots" id="recentDots" aria-hidden="true"></div>
+            <span class="jhy_v2_inspiration-status" id="recentStatus">最近搜索会保存在本机</span>
           </div>
         </section>
 
@@ -100,18 +117,35 @@
         </section>
 
         <section aria-labelledby="memberTitleV2">
-          <h2 class="jhy_v2_heading" id="memberTitleV2">旅行更多，花费更少</h2>
-          <div class="jhy_v2_benefits">
-            <a class="jhy_v2_benefit jhy_v2_benefit--filled" id="homeMemberCard" href="account.html">
+          <div class="jhy_v2_carousel-head">
+            <div>
+              <h2 class="jhy_v2_heading" id="memberTitleV2">旅行更多，花费更少</h2>
+              <p class="jhy_v2_carousel-lead">点击卡片查看会员礼遇和优惠住宿</p>
+            </div>
+            <div class="jhy_v2_inspiration-controls" aria-label="切换会员与优惠">
+              <button class="jhy_v2_inspiration-arrow" id="benefitsPrev" type="button" aria-label="上一个会员优惠">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#back"></use></svg>
+              </button>
+              <button class="jhy_v2_inspiration-arrow" id="benefitsNext" type="button" aria-label="下一个会员优惠">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#arrow"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="jhy_v2_benefits jhy_v2_carousel-track" id="homeBenefits">
+            <a class="jhy_v2_benefit jhy_v2_benefit--filled jhy_v2_carousel-card" id="homeMemberCard" href="account.html" data-carousel-label="Genius 会员礼遇">
               <strong>Genius</strong>
               <p id="homeMemberCopy">登录后加入会员奖励计划，享受专属优惠。</p>
               <span class="jhy_v2_benefit__cta">查看会员礼遇 →</span>
             </a>
-            <a class="jhy_v2_benefit" href="search.html?destination=%E4%B8%8A%E6%B5%B7&amp;discount=1">
+            <a class="jhy_v2_benefit jhy_v2_carousel-card" href="search.html?destination=%E4%B8%8A%E6%B5%B7&amp;discount=1" data-carousel-label="住宿 10% 优惠">
               <strong>住宿10%优惠</strong>
               <p>在全球 Genius 住宿享受<b>会员专属价</b></p>
               <span class="jhy_v2_benefit__cta">查看优惠住宿 →</span>
             </a>
+          </div>
+          <div class="jhy_v2_carousel-foot">
+            <div class="jhy_v2_inspiration-dots" id="benefitsDots" aria-hidden="true"></div>
+            <span class="jhy_v2_inspiration-status" id="benefitsStatus">点击卡片查看对应权益</span>
           </div>
         </section>
 
@@ -146,35 +180,67 @@
         </section>
 
         <section aria-labelledby="weekendTitleV2">
-          <h2 class="jhy_v2_heading" id="weekendTitleV2">周末优惠</h2>
-          <p class="jhy_v2_subheading" id="homeDealMeta">12月18日 - 12月20日住宿有钱可省</p>
-          <div class="jhy_v2_hscroll" id="homeDeals">
+          <div class="jhy_v2_carousel-head">
+            <div>
+              <h2 class="jhy_v2_heading" id="weekendTitleV2">周末优惠</h2>
+              <p class="jhy_v2_carousel-lead" id="homeDealMeta">12月18日 - 12月20日住宿有钱可省</p>
+            </div>
+            <div class="jhy_v2_inspiration-controls" aria-label="切换周末优惠">
+              <button class="jhy_v2_inspiration-arrow" id="dealsPrev" type="button" aria-label="上一个周末优惠">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#back"></use></svg>
+              </button>
+              <button class="jhy_v2_inspiration-arrow" id="dealsNext" type="button" aria-label="下一个周末优惠">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#arrow"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="jhy_v2_hscroll jhy_v2_carousel-track" id="homeDeals" aria-live="polite">
             <p class="jhy_v2_loading">正在加载优惠住宿…</p>
+          </div>
+          <div class="jhy_v2_carousel-foot">
+            <div class="jhy_v2_inspiration-dots" id="dealsDots" aria-hidden="true"></div>
+            <span class="jhy_v2_inspiration-status" id="dealsStatus">左右滑动查看优惠住宿</span>
           </div>
         </section>
 
         <section aria-labelledby="promotionTitleV2">
-          <h2 class="jhy_v2_heading" id="promotionTitleV2">特惠活动</h2>
-          <p class="jhy_v2_subheading">专属促销、优惠和特价活动</p>
-          <div class="jhy_v2_hscroll">
-            <article class="jhy_v2_promo-card">
+          <div class="jhy_v2_carousel-head">
+            <div>
+              <h2 class="jhy_v2_heading" id="promotionTitleV2">特惠活动</h2>
+              <p class="jhy_v2_carousel-lead">专属促销、优惠和特价活动，可领取并应用到搜索</p>
+            </div>
+            <div class="jhy_v2_inspiration-controls" aria-label="切换特惠活动">
+              <button class="jhy_v2_inspiration-arrow" id="promosPrev" type="button" aria-label="上一个特惠活动">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#back"></use></svg>
+              </button>
+              <button class="jhy_v2_inspiration-arrow" id="promosNext" type="button" aria-label="下一个特惠活动">
+                <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#arrow"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="jhy_v2_hscroll jhy_v2_carousel-track" id="homePromos" aria-live="polite">
+            <article class="jhy_v2_promo-card jhy_v2_carousel-card" data-promo-card="early2027" data-carousel-label="2027年初特惠">
               <div>
                 <small>2027年初特惠</small>
                 <h3>住宿可享至少15%优惠</h3>
                 <p>现在以更低价格预订，2027年1月1日至4月1日入住。</p>
-                <a class="jhy_v2_promo-link" href="search.html?destination=%E4%B8%8A%E6%B5%B7">查看优惠</a>
+                <button class="jhy_v2_promo-link" type="button" data-promo-claim="early2027" data-promo-destination="上海" data-promo-label="2027年初特惠 · 住宿至少省15%">查看优惠</button>
               </div>
               <img src="images/jhy_home_promo.jpg" alt="海滨度假泳池与海景" loading="lazy">
             </article>
-            <article class="jhy_v2_promo-card">
+            <article class="jhy_v2_promo-card jhy_v2_carousel-card" data-promo-card="yearEnd" data-carousel-label="年末优惠">
               <div>
                 <small>年末优惠</small>
                 <h3>精选住宿至少省10%</h3>
                 <p>精选住宿限时优惠，助你省心开启下一段旅程。</p>
-                <a class="jhy_v2_promo-link" href="search.html?destination=%E9%A6%96%E5%B0%94">搜索住宿</a>
+                <button class="jhy_v2_promo-link" type="button" data-promo-claim="yearEnd" data-promo-destination="首尔" data-promo-label="年末优惠 · 精选住宿省10%">搜索住宿</button>
               </div>
               <img src="images/jhy_home_tokyo.jpg" alt="城市公园与天际线" loading="lazy">
             </article>
+          </div>
+          <div class="jhy_v2_carousel-foot">
+            <div class="jhy_v2_inspiration-dots" id="promosDots" aria-hidden="true"></div>
+            <span class="jhy_v2_inspiration-status" id="promosStatus">点击活动按钮领取并搜索</span>
           </div>
         </section>
 
