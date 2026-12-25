@@ -1,168 +1,207 @@
 <!-- 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-     时间：2026-12-10 | 大模型：【GPT-5】 -->
+     时间：2026-12-26 | 大模型：【GPT-5】 -->
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-03 -->
+  <!-- Booking 移动端课程项目 | 姓名：贾皓尧 | 学号：24001011116 | 缩写：JHY | 2026-12-26 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#003b95">
-  <meta name="description" content="贾皓尧 JHY 的酒店详情页，通过 URL id 加载酒店、图库、设施和房型数据。">
-  <title>酒店详情 | Booking 移动端 | JHY 24001011116</title>
+  <meta name="theme-color" content="#184b9f">
+  <meta name="description" content="贾皓尧 JHY 的酒店详情页，复刻亚朵酒店移动端详情、图片、特色、日期与房型选择。">
+  <title>上海虹桥水城路亚朵酒店 | Booking 移动端 | JHY 24001011116</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/booking-atour.css">
   <script src="js/app.js" defer></script>
 </head>
-<body data-page="hotel">
+<body class="jhy_atour_page" data-page="hotel-atour">
   <a class="jhy_skip-link" href="#main">跳到主要内容</a>
-  <div class="jhy_app-shell">
-    <main id="main" class="jhy_page-main jhy_has-booking-bar">
-      <section class="jhy_gallery" aria-label="酒店图片">
-        <div class="jhy_gallery-track" id="galleryTrack">
-          <div class="jhy_gallery-slide jhy_skeleton"></div>
+  <div class="jhy_atour_shell">
+    <header class="jhy_atour_topbar">
+      <button class="jhy_atour_topbtn" type="button" data-back aria-label="返回上一页">
+        <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#back"></use></svg>
+      </button>
+      <div class="jhy_atour_topactions">
+        <button class="jhy_atour_topbtn jhy_atour_favorite" id="atourFavoriteBtn" type="button" data-favorite-id="atour-hongqiao" aria-label="收藏酒店" aria-pressed="false">
+          <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#heart"></use></svg>
+        </button>
+        <button class="jhy_atour_topbtn" id="atourShareBtn" type="button" aria-label="分享酒店">
+          <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#share"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="jhy_atour_main">
+      <section class="jhy_atour_hero" aria-labelledby="atourHotelName">
+        <div class="jhy_atour_title-row">
+          <h1 id="atourHotelName">上海虹桥水城路亚朵酒店</h1>
+          <span class="jhy_atour_score" id="atourScore">8.9</span>
         </div>
-        <div class="jhy_gallery-top">
-          <button class="jhy_gallery-button" type="button" data-back aria-label="返回">
-            <svg class="jhy_icon"><use href="images/icon-sprite.svg#back"></use></svg>
+        <div class="jhy_atour_diamonds" id="atourStars" aria-label="四星酒店">◆◆◆◆</div>
+        <p class="jhy_atour_address" id="atourAddress">上海，长宁区，水城路555号 · <span id="atourLocationLabel">位置不错!</span></p>
+
+        <div class="jhy_atour_gallery" id="atourGallery" aria-label="酒店图片预览">
+          <button class="jhy_atour_photo jhy_atour_photo--exterior" type="button" data-gallery-index="0" aria-label="查看酒店外观大图">
+            <img src="images/jhy_atour_exterior.jpg" alt="上海虹桥水城路亚朵酒店外观">
           </button>
-          <button class="jhy_gallery-button" type="button" data-favorite-button aria-label="收藏酒店" aria-pressed="false">
-            <svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg>
+          <button class="jhy_atour_photo jhy_atour_photo--entrance" type="button" data-gallery-index="1" aria-label="查看酒店入口大图">
+            <img src="images/jhy_atour_entrance.jpg" alt="亚朵酒店入口">
+          </button>
+          <button class="jhy_atour_photo jhy_atour_photo--lobby" type="button" data-gallery-index="2" aria-label="查看大堂庭院大图">
+            <img src="images/jhy_atour_lobby.jpg" alt="亚朵酒店大堂庭院">
+          </button>
+          <button class="jhy_atour_photo jhy_atour_photo--lounge" type="button" data-gallery-index="3" aria-label="查看休息区大图">
+            <img src="images/jhy_atour_lounge.jpg" alt="亚朵酒店休息区">
+          </button>
+          <button class="jhy_atour_photo jhy_atour_photo--more" type="button" data-gallery-index="4" aria-label="查看全部酒店图片">
+            <img src="images/jhy_atour_room.jpg" alt="亚朵酒店客房">
+            <span>+92</span>
           </button>
         </div>
-        <span class="jhy_gallery-counter" id="galleryCounter">1 / 5</span>
       </section>
 
-      <div class="jhy_hotel-content" id="hotelContent">
-        <div class="jhy_hotel-heading">
-          <h1 id="hotelName">正在加载酒店…</h1>
-          <p class="jhy_hotel-location">
-            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#pin"></use></svg>
-            <span id="hotelLocation">上海</span>
-          </p>
-          <p class="jhy_hotel-summary" id="hotelDescription">正在通过 REST API 读取酒店数据。</p>
-        </div>
-
-        <div class="jhy_hotel-rating">
-          <span class="jhy_score" id="hotelScore">—</span>
-          <div>
-            <strong id="hotelRatingLabel">加载中</strong>
-            <small id="hotelReviews">住客评价</small>
-          </div>
-        </div>
-
-        <div class="jhy_feature-row" aria-label="酒店亮点">
-          <div class="jhy_feature">
-            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#wifi"></use></svg>
-            免费 Wi-Fi
-          </div>
-          <div class="jhy_feature">
-            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#coffee"></use></svg>
-            含早餐
-          </div>
-          <div class="jhy_feature">
-            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#parking"></use></svg>
-            停车服务
-          </div>
-          <div class="jhy_feature">
-            <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#clock"></use></svg>
-            24h 前台
-          </div>
-        </div>
-
-        <section class="jhy_detail-section" aria-labelledby="amenityTitle">
-          <h2 id="amenityTitle">住宿设施</h2>
-          <div class="jhy_amenity-grid" id="hotelAmenities"></div>
-        </section>
-
-        <section class="jhy_detail-section" aria-labelledby="roomTitle">
-          <h2 id="roomTitle">选择房型</h2>
-          <div id="roomList"></div>
-        </section>
-
-        <section class="jhy_detail-section" aria-labelledby="reviewSectionTitle">
-          <div class="jhy_admin-card-head">
-            <div>
-              <h2 id="reviewSectionTitle">住客评价</h2>
-              <p id="reviewLoginHint">登录后可查看完整评价并发布入住体验。</p>
-            </div>
-            <span class="jhy_badge">登录可见</span>
-          </div>
-          <div class="jhy_admin-list" id="hotelReviewList"></div>
-          <button class="jhy_button jhy_button--secondary jhy_button--block" type="button" id="toggleReviewForm" hidden>写评价</button>
-          <form class="jhy_form-card" id="hotelReviewForm" hidden>
-            <h3>发布评价</h3>
-            <div class="jhy_field">
-              <label class="jhy_field-label" for="reviewScore">评分（1–10）</label>
-              <input class="jhy_input" id="reviewScore" name="score" type="number" min="1" max="10" step="0.1" value="9" required>
-            </div>
-            <div class="jhy_field">
-              <label class="jhy_field-label" for="reviewTripType">出行类型</label>
-              <select class="jhy_select" id="reviewTripType" name="tripType">
-                <option>休闲旅行</option>
-                <option>情侣出游</option>
-                <option>家庭旅行</option>
-                <option>商务出行</option>
-              </select>
-            </div>
-            <div class="jhy_field">
-              <label class="jhy_field-label" for="reviewContent">评价内容</label>
-              <textarea class="jhy_textarea" id="reviewContent" name="content" minlength="5" maxlength="500" placeholder="分享住宿体验" required></textarea>
-            </div>
-            <button class="jhy_button jhy_button--blue jhy_button--block" type="submit">发布评价</button>
-            <p class="jhy_form-message" id="reviewMessage" role="alert"></p>
-          </form>
-        </section>
-
-        <section class="jhy_detail-section" aria-labelledby="mapTitle">
-          <h2 id="mapTitle">周边位置</h2>
-          <div class="jhy_hotel-mini-map" aria-label="酒店位置示意图">
-            <span class="jhy_map-pin">
-              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#pin"></use></svg>
+      <section class="jhy_atour_section" aria-labelledby="atourFeaturesTitle">
+        <h2 id="atourFeaturesTitle">住宿特色</h2>
+        <div class="jhy_atour_features" id="atourAmenities">
+          <button class="jhy_atour_feature" type="button" data-amenity-index="0">
+            <span class="jhy_atour_feature__icon">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#parking"></use></svg>
             </span>
+            <span><strong>停车场</strong><small>免费停车，私人，代客泊车</small></span>
+          </button>
+          <button class="jhy_atour_feature" type="button" data-amenity-index="1">
+            <span class="jhy_atour_feature__icon">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#coffee"></use></svg>
+            </span>
+            <span><strong>早餐</strong><small>早餐超赞</small></span>
+          </button>
+          <button class="jhy_atour_feature" type="button" data-amenity-index="2">
+            <span class="jhy_atour_feature__icon">
+              <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#home"></use></svg>
+            </span>
+            <span><strong>厨房</strong><small>公共厨房与用餐区</small></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="jhy_atour_booking" aria-label="入住日期与住客">
+        <div class="jhy_atour_dates">
+          <label class="jhy_atour_datebox">
+            <span>入住</span>
+            <strong id="atourCheckinText">12月11日 周五</strong>
+            <input id="atourCheckinInput" type="date" aria-label="选择入住日期">
+          </label>
+          <label class="jhy_atour_datebox">
+            <span>退房</span>
+            <strong id="atourCheckoutText">12月12日 周六</strong>
+            <input id="atourCheckoutInput" type="date" aria-label="选择退房日期">
+          </label>
+        </div>
+        <button class="jhy_atour_guestrow" id="atourGuestToggle" type="button" aria-expanded="false" aria-controls="atourGuestSheet">
+          <span class="jhy_atour_guestrow__copy">
+            <strong>客房数量与住客人数</strong>
+            <small id="atourGuestSummary">1间房 · 2位成人 · 0名儿童</small>
+          </span>
+          <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#chevron"></use></svg>
+        </button>
+      </section>
+
+      <section class="jhy_atour_section jhy_atour_rooms" id="atourRoomsSection" aria-labelledby="atourRoomTitle">
+        <div class="jhy_atour_section-head">
+          <div>
+            <h2 id="atourRoomTitle">选择客房</h2>
+            <p id="atourRoomSummary">选择适合你的房型与价格</p>
           </div>
-          <p class="jhy_field-help" id="hotelDistance">距市中心约 1 公里</p>
-        </section>
+          <span class="jhy_atour_section-badge">实时价格</span>
+        </div>
+        <div class="jhy_atour_room-list" id="atourRoomList">
+          <p class="jhy_atour_loading">正在读取房型…</p>
+        </div>
+      </section>
 
-        <section class="jhy_detail-section" aria-labelledby="policyTitle">
-          <h2 id="policyTitle">预订须知</h2>
-          <p class="jhy_hotel-summary">入住时间 15:00 后，退房时间 12:00 前。课程演示价格已含税费，实际发布前请替换为正式业务数据。</p>
-        </section>
-      </div>
+      <section class="jhy_atour_section jhy_atour_about" aria-labelledby="atourAboutTitle">
+        <h2 id="atourAboutTitle">关于这家住宿</h2>
+        <p id="atourDescription">酒店位于上海虹桥商务区，邻近水城路地铁站，以亚朵人文阅读与属地摄影为特色，提供舒适客房、早餐、健身与停车服务。</p>
+        <div class="jhy_atour_tags" id="atourTags">
+          <span>免费取消</span><span>无需预付</span><span>含早餐</span><span>近地铁</span>
+        </div>
+      </section>
 
-      <footer class="jhy_app-footer">
-        <strong>贾皓尧 · JHY</strong>
-        24001011116 · 酒店详情页<br>
-        本页面通过 URL 参数 <code>id</code> 读取酒店
-      </footer>
+      <section class="jhy_atour_section jhy_atour_reviews" aria-labelledby="atourReviewTitle">
+        <h2 id="atourReviewTitle">住客评价</h2>
+        <div class="jhy_atour_review-list" id="hotelReviewList">
+          <p class="jhy_atour_loading">正在读取评价…</p>
+        </div>
+        <button class="jhy_atour_review-write" id="toggleReviewForm" type="button" hidden>写评价</button>
+        <form class="jhy_atour_review-form" id="hotelReviewForm" hidden>
+          <label>
+            <span>评分（1–10）</span>
+            <input id="reviewScore" type="number" min="1" max="10" step="0.1" value="9" required>
+          </label>
+          <label>
+            <span>评价内容</span>
+            <textarea id="reviewContent" minlength="5" maxlength="500" placeholder="分享你的入住体验" required></textarea>
+          </label>
+          <p id="reviewMessage" role="alert"></p>
+          <button type="submit">发布评价</button>
+        </form>
+      </section>
     </main>
 
-    <div class="jhy_booking-bar">
-      <div class="jhy_booking-bar__price">
-        <small>所选房型 / 晚</small>
-        <strong id="selectedRoomPrice">¥—</strong>
-      </div>
-      <button class="jhy_button jhy_button--yellow" type="button" id="reserveButton">现在预订</button>
+    <div class="jhy_atour_cta-wrap">
+      <button class="jhy_atour_cta" id="atourSelectRoom" type="button">选择客房</button>
     </div>
-
-    <nav class="jhy_tabbar" aria-label="底部主导航">
-      <a class="jhy_tab-link" href="index.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#home"></use></svg><span>首页</span>
-      </a>
-      <a class="jhy_tab-link jhy_is-active" href="search.html" aria-current="page">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#search"></use></svg><span>搜索</span>
-      </a>
-      <a class="jhy_tab-link" href="trips.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#bag"></use></svg><span>行程</span>
-      </a>
-      <a class="jhy_tab-link" href="search.html?favorites=1">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#heart"></use></svg><span>收藏</span>
-        <span class="jhy_tab-link__badge" data-favorite-count hidden>0</span>
-      </a>
-      <a class="jhy_tab-link" href="account.html">
-        <svg class="jhy_icon"><use href="images/icon-sprite.svg#account"></use></svg><span>账户</span>
-      </a>
-    </nav>
   </div>
-  <div class="jhy_toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="jhy_atour_lightbox" id="atourLightbox" hidden role="dialog" aria-modal="true" aria-label="酒店图片大图">
+    <button class="jhy_atour_lightbox__close" id="atourLightboxClose" type="button" aria-label="关闭图片">×</button>
+    <img id="atourLightboxImage" src="images/jhy_atour_exterior.jpg" alt="酒店图片大图">
+    <div class="jhy_atour_lightbox__nav">
+      <button id="atourLightboxPrev" type="button" aria-label="上一张">‹</button>
+      <span id="atourLightboxCount">1 / 5</span>
+      <button id="atourLightboxNext" type="button" aria-label="下一张">›</button>
+    </div>
+  </div>
+
+  <div class="jhy_atour_sheet-backdrop" id="atourGuestSheet" hidden>
+    <section class="jhy_atour_sheet" role="dialog" aria-modal="true" aria-labelledby="atourGuestTitle">
+      <div class="jhy_atour_sheet-handle" aria-hidden="true"></div>
+      <div class="jhy_atour_sheet-head">
+        <div>
+          <h2 id="atourGuestTitle">客房数量与住客人数</h2>
+          <p>入住人数会影响总价和可订房型</p>
+        </div>
+        <button class="jhy_atour_topbtn jhy_atour_topbtn--dark" id="atourGuestClose" type="button" aria-label="关闭">
+          <svg class="jhy_icon" aria-hidden="true"><use href="images/icon-sprite.svg#close"></use></svg>
+        </button>
+      </div>
+      <div class="jhy_atour_counter">
+        <div><strong>成人</strong><small>18岁及以上</small></div>
+        <div class="jhy_atour_counter__actions">
+          <button type="button" data-atour-counter="adults" data-atour-action="minus" aria-label="减少成人">−</button>
+          <span data-atour-counter-value="adults">2</span>
+          <button type="button" data-atour-counter="adults" data-atour-action="plus" aria-label="增加成人">+</button>
+        </div>
+      </div>
+      <div class="jhy_atour_counter">
+        <div><strong>儿童</strong><small>0–17岁</small></div>
+        <div class="jhy_atour_counter__actions">
+          <button type="button" data-atour-counter="children" data-atour-action="minus" aria-label="减少儿童">−</button>
+          <span data-atour-counter-value="children">0</span>
+          <button type="button" data-atour-counter="children" data-atour-action="plus" aria-label="增加儿童">+</button>
+        </div>
+      </div>
+      <div class="jhy_atour_counter">
+        <div><strong>客房</strong><small>每间最多2位成人</small></div>
+        <div class="jhy_atour_counter__actions">
+          <button type="button" data-atour-counter="rooms" data-atour-action="minus" aria-label="减少客房">−</button>
+          <span data-atour-counter-value="rooms">1</span>
+          <button type="button" data-atour-counter="rooms" data-atour-action="plus" aria-label="增加客房">+</button>
+        </div>
+      </div>
+      <button class="jhy_atour_sheet-save" id="atourGuestSave" type="button">保存客房与住客</button>
+    </section>
+  </div>
+  <div class="jhy_atour_toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

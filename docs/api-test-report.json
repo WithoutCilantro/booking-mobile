@@ -2,17 +2,17 @@
   {
     "name": "MySQL 健康检查",
     "passed": true,
-    "durationMs": 27
+    "durationMs": 26
   },
   {
     "name": "酒店首页数据来自 API",
     "passed": true,
-    "durationMs": 8
+    "durationMs": 11
   },
   {
     "name": "订单接口拒绝未登录请求",
     "passed": true,
-    "durationMs": 2
+    "durationMs": 1
   },
   {
     "name": "评价接口拒绝未登录请求",
@@ -27,7 +27,7 @@
   {
     "name": "演示账户登录并签发 Token",
     "passed": true,
-    "durationMs": 101
+    "durationMs": 71
   },
   {
     "name": "用户订单从 MySQL 读取",
@@ -42,7 +42,7 @@
   {
     "name": "普通用户不能访问后台管理接口",
     "passed": true,
-    "durationMs": 100
+    "durationMs": 101
   },
   {
     "name": "账户统计接口",
@@ -62,12 +62,12 @@
   {
     "name": "酒店后台增删改查",
     "passed": true,
-    "durationMs": 52
+    "durationMs": 47
   },
   {
     "name": "用户后台增删改查",
     "passed": true,
-    "durationMs": 78
+    "durationMs": 64
   },
   {
     "name": "订单后台增删改查",
@@ -82,6 +82,6 @@
   {
     "name": "数据库与后端文件不可静态下载",
     "passed": true,
-    "durationMs": 3
+    "durationMs": 2
   }
 ]

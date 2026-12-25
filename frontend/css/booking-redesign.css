@@ -1,5 +1,5 @@
 /* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-   时间：2026-12-20 | 大模型：【GPT-5】 */
+   时间：2026-12-26 | 大模型：【GPT-5】 */
 :root {
   --jhy_v2_blue: #184b9f;
   --jhy_v2_blue_deep: #123c89;
@@ -2608,4 +2608,410 @@
   background: white;
   font-size: 11px;
   font-weight: 800;
+}
+
+/* Booking-style search results */
+.jhy_v2_search-topbar {
+  position: relative;
+  min-height: 112px;
+  display: flex;
+  align-items: flex-end;
+  padding: 42px 14px 14px;
+  background: var(--jhy_v2_blue);
+}
+
+.jhy_v2_search-back {
+  position: absolute;
+  bottom: 25px;
+  left: 27px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #16191e;
+  background: transparent;
+}
+
+.jhy_v2_search-back .jhy_icon {
+  width: 28px;
+  height: 28px;
+}
+
+.jhy_v2_search-summary {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  padding: 8px 18px 8px 58px;
+  border: 5px solid var(--jhy_v2_yellow);
+  border-radius: 14px;
+  color: var(--jhy_v2_ink);
+  background: white;
+  text-align: left;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .13);
+}
+
+.jhy_v2_search-summary__copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.jhy_v2_search-summary__copy strong,
+.jhy_v2_search-summary__copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jhy_v2_search-share {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: white;
+  background: transparent;
+}
+
+.jhy_v2_search-share .jhy_icon {
+  width: 24px;
+  height: 24px;
+}
+
+.jhy_v2_results-page {
+  padding: 0 16px 40px;
+}
+
+.jhy_v2_results-tools {
+  gap: 0;
+  margin: 0 -16px 14px;
+}
+
+.jhy_v2_results-tools__bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 0 8px;
+  border-bottom: 1px solid #dfe2e7;
+}
+
+.jhy_v2_toolbar-btn {
+  min-height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 4px;
+  border: 0;
+  color: #24282f;
+  background: white;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.jhy_v2_toolbar-btn .jhy_icon {
+  width: 23px;
+  height: 23px;
+}
+
+.jhy_v2_sort-wrap .jhy_v2_toolbar-btn {
+  width: 100%;
+}
+
+.jhy_v2_sort-panel {
+  top: calc(100% + 2px);
+  right: auto;
+  left: 0;
+}
+
+.jhy_v2_filter-chips {
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0 16px 4px;
+}
+
+.jhy_v2_filter-chip {
+  min-height: 48px;
+  padding: 8px 15px;
+  border: 2px solid #878d97;
+  color: var(--jhy_v2_ink);
+  background: white;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.jhy_v2_filter-chip.jhy_is-active {
+  color: var(--jhy_v2_ink);
+  border-color: #4c535e;
+  background: #f1f3f5;
+}
+
+.jhy_v2_results-count {
+  margin: 14px 0 4px;
+  color: var(--jhy_v2_ink);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.jhy_v2_result-list {
+  display: grid;
+  gap: 0;
+}
+
+.jhy_v2_result-card--booking {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 13px;
+  overflow: visible;
+  padding: 14px 0 16px;
+  border: 0;
+  border-bottom: 1px solid #dfe1e5;
+  border-radius: 0;
+  background: white;
+  box-shadow: none;
+}
+
+.jhy_v2_result-card--booking.jhy_v2_result-card--highlight {
+  overflow: hidden;
+  padding-inline: 8px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px rgba(242, 174, 34, .42);
+}
+
+.jhy_v2_result-card__media {
+  position: relative;
+  width: 116px;
+  height: 232px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #dce4ed;
+}
+
+.jhy_v2_result-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jhy_v2_result-ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: 8px 6px;
+  color: white;
+  background: var(--jhy_v2_green);
+  font-size: 13px;
+  font-weight: 750;
+  text-align: center;
+}
+
+.jhy_v2_result-card__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.jhy_v2_result-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.jhy_v2_result-card__title-row h2 {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.23;
+}
+
+.jhy_v2_result-card--booking .jhy_v2_heartbtn {
+  position: static;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.jhy_v2_result-card--booking .jhy_v2_heartbtn .jhy_icon {
+  width: 27px;
+  height: 27px;
+}
+
+.jhy_v2_result-stars {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 5px;
+}
+
+.jhy_v2_diamonds {
+  color: #e3a520;
+  font-size: 19px;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.jhy_v2_result-card--booking .jhy_v2_ratingline {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 2px 0 8px;
+  font-size: 12.5px;
+}
+
+.jhy_v2_result-card--booking .jhy_v2_score {
+  min-width: 30px;
+  height: 30px;
+  font-size: 13px;
+}
+
+.jhy_v2_result-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-bottom: 7px;
+  color: #363b43;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.jhy_v2_result-location .jhy_icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+}
+
+.jhy_v2_result-room {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  margin-bottom: 5px;
+  color: #3e434b;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.jhy_v2_result-room strong {
+  color: var(--jhy_v2_ink);
+  font-weight: 700;
+}
+
+.jhy_v2_result-checks {
+  display: grid;
+  gap: 3px;
+  padding: 0;
+  margin: 1px 0 0;
+  list-style: none;
+}
+
+.jhy_v2_result-checks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--jhy_v2_green);
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+.jhy_v2_result-checks li span {
+  font-size: 18px;
+  line-height: .8;
+}
+
+.jhy_v2_result-scarcity {
+  margin: 5px 0 0;
+  color: #b3262b;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.jhy_v2_result-pricebox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-top: auto;
+  padding-top: 12px;
+  text-align: right;
+}
+
+.jhy_v2_result-price-label {
+  color: #363b43;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.jhy_v2_result-price-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 7px;
+  margin: 2px 0;
+}
+
+.jhy_v2_result-price-main s {
+  color: #b3262b;
+  font-size: 13px;
+}
+
+.jhy_v2_result-price-main strong {
+  color: var(--jhy_v2_ink);
+  font-size: 22px;
+  font-weight: 850;
+}
+
+.jhy_v2_result-pricebox small {
+  color: #5c626b;
+  font-size: 10.5px;
+}
+
+.jhy_v2_result-card--booking .jhy_v2_result-cta {
+  min-height: 30px;
+  margin-top: 7px;
+  padding: 4px 9px;
+  font-size: 10.5px;
+}
+
+@media (max-width: 360px) {
+  .jhy_v2_result-card--booking {
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .jhy_v2_result-card__media {
+    width: 100px;
+    height: 218px;
+  }
+
+  .jhy_v2_result-card--booking .jhy_v2_result-card__title-row h2 {
+    font-size: 16px;
+  }
+
+  .jhy_v2_search-summary__copy {
+    font-size: 14px;
+  }
+
+  .jhy_v2_toolbar-btn {
+    font-size: 14px;
+  }
+
+  .jhy_v2_filter-chip {
+    font-size: 14px;
+    padding-inline: 12px;
+  }
 }

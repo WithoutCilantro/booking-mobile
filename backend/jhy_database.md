@@ -426,3 +426,27 @@ INSERT IGNORE INTO jhy_favorites (jhy_user_id,jhy_hotel_id,jhy_created_at) VALUE
 INSERT IGNORE INTO jhy_favorites (jhy_user_id,jhy_hotel_id,jhy_created_at) VALUES (1,'chengdu-teahouse','2026-12-17 09:10:00');
 INSERT IGNORE INTO jhy_favorites (jhy_user_id,jhy_hotel_id,jhy_created_at) VALUES (1,'wutong-design','2026-12-17 09:15:00');
 ```
+
+## 2026-12-26 亚朵酒店详情页测试数据
+
+```sql
+INSERT IGNORE INTO jhy_hotels (jhy_hotel_id,jhy_name,jhy_city,jhy_district,jhy_type,jhy_stars,jhy_rating,jhy_rating_label,jhy_review_count,jhy_price,jhy_original_price,jhy_image,jhy_distance,jhy_description,jhy_featured) VALUES ('atour-hongqiao','上海虹桥水城路亚朵酒店','上海','长宁区','高档酒店',4,8.9,'很棒',105,419,465,'images/jhy_atour_exterior.jpg','上海, 长宁区, 水城路555号 · 位置不错!','酒店位于上海虹桥商务区，邻近水城路地铁站，以亚朵人文阅读与属地摄影为特色，提供舒适客房、早餐、健身与停车服务。',1);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('atour-hongqiao','images/jhy_atour_exterior.jpg',0);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('atour-hongqiao','images/jhy_atour_entrance.jpg',1);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('atour-hongqiao','images/jhy_atour_lobby.jpg',2);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('atour-hongqiao','images/jhy_atour_lounge.jpg',3);
+INSERT IGNORE INTO jhy_hotel_gallery (jhy_hotel_id,jhy_image,jhy_sort_order) VALUES ('atour-hongqiao','images/jhy_atour_room.jpg',4);
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('atour-hongqiao','免费取消');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('atour-hongqiao','无需预付');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('atour-hongqiao','含早餐');
+INSERT IGNORE INTO jhy_hotel_tags (jhy_hotel_id,jhy_tag) VALUES ('atour-hongqiao','近地铁');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('atour-hongqiao','停车场');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('atour-hongqiao','早餐');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('atour-hongqiao','厨房');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('atour-hongqiao','洗衣服务');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('atour-hongqiao','健身中心');
+INSERT IGNORE INTO jhy_hotel_amenities (jhy_hotel_id,jhy_amenity) VALUES ('atour-hongqiao','免费高速 Wi-Fi');
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('atour-king','atour-hongqiao','深睡大床房','1 张特大床','35 m²','含双早',419,5);
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('atour-twin','atour-hongqiao','高级双床房','2 张单人床','37 m²','含双早',459,3);
+INSERT IGNORE INTO jhy_rooms (jhy_room_id,jhy_hotel_id,jhy_name,jhy_beds,jhy_size,jhy_breakfast,jhy_price,jhy_left_count) VALUES ('atour-suite','atour-hongqiao','行政套房','1 张特大床','55 m²','含双早',699,2);
+```

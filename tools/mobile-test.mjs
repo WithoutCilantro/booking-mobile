@@ -1,5 +1,5 @@
 /* 姓名：【jiahaoyao】 | 学号：【24001011116】 |
-   时间：2026-12-20 | 大模型：【GPT-5】 */
+   时间：2026-12-26 | 大模型：【GPT-5】 */
 // Booking 移动端浏览器验收脚本 | 贾皓尧 | 24001011116 | JHY | 2026-12-03
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -165,9 +165,9 @@ try {
 
   const pages = [
     ['home', '/index.html'],
-    ['search', '/search.html?destination=%E9%A6%96%E5%B0%94'],
+    ['search', '/search.html?destination=%E4%B8%8A%E6%B5%B7'],
     ['saved', '/saved.html'],
-    ['hotel', '/hotel-detail.html?id=waitan-cloud'],
+    ['hotel', '/hotel-detail.html?id=atour-hongqiao&checkin=2026-12-11&checkout=2026-12-12'],
     ['booking', '/booking.html?id=waitan-cloud&room=deluxe-river'],
     ['confirmation', '/confirmation.html'],
     ['trips', '/trips.html'],
@@ -352,10 +352,14 @@ try {
         const highChip = document.querySelector('[data-search-filter="high"]');
         highChip?.click();
         await new Promise((resolve) => setTimeout(resolve, 120));
-        const filteredEmpty = document.querySelector('#searchEmptyV2')?.classList.contains('jhy_v2_isvisible') || false;
-        document.querySelector('#searchResetFilters')?.click();
+        const filteredVisible = document.querySelectorAll('.jhy_v2_result-card').length > 0 && (highChip?.textContent || '').includes('(');
+        document.querySelector('[data-search-filter="all"]')?.click();
         await new Promise((resolve) => setTimeout(resolve, 150));
         const restored = document.querySelectorAll('.jhy_v2_result-card').length > 0;
+        sortToggle.click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        document.querySelector('[data-search-sort="recommended"]')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 100));
         document.querySelector('#searchShareBtn')?.click();
         await new Promise((resolve) => setTimeout(resolve, 180));
         const toast = document.querySelector('#toast');
@@ -364,15 +368,36 @@ try {
           toast.hidden = true;
         }
         window.scrollTo(0, 0);
-        return sortOpened && sortLabel === '价格从低到高' && mapOpened && highlighted && filteredEmpty && restored;
+        return sortOpened && sortLabel === '价格从低到高' && mapOpened && highlighted && filteredVisible && restored;
       })()`);
     }
     if (name === 'hotel') {
-      metrics.roomSelection = await evaluate(`(() => {
-        const buttons = document.querySelectorAll('[data-select-room]');
-        if (buttons.length < 2) return false;
-        buttons[1].click();
-        return document.querySelectorAll('.jhy_room-card.jhy_is-selected').length === 1;
+      metrics.atourInteractions = await evaluate(`(async () => {
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const photo = document.querySelector('[data-gallery-index="0"]');
+        const lightbox = document.querySelector('#atourLightbox');
+        photo?.click();
+        await wait(80);
+        const lightboxOpened = lightbox?.hidden === false;
+        document.querySelector('#atourLightboxNext')?.click();
+        const lightboxCount = document.querySelector('#atourLightboxCount')?.textContent.trim() || '';
+        document.querySelector('#atourLightboxClose')?.click();
+        const lightboxClosed = lightbox?.hidden === true;
+        const feature = document.querySelector('.jhy_atour_feature');
+        feature?.click();
+        const featureActive = feature?.classList.contains('jhy_is-active') || false;
+        document.querySelector('#atourGuestToggle')?.click();
+        await wait(60);
+        const guestOpened = document.querySelector('#atourGuestSheet')?.hidden === false;
+        document.querySelector('#atourGuestClose')?.click();
+        const guestClosed = document.querySelector('#atourGuestSheet')?.hidden === true;
+        const toast = document.querySelector('#toast');
+        if (toast) {
+          toast.classList.remove('jhy_is-visible');
+          toast.hidden = true;
+        }
+        window.scrollTo(0, 0);
+        return lightboxOpened && lightboxCount === '2 / 5' && lightboxClosed && featureActive && guestOpened && guestClosed;
       })()`);
       metrics.reviewFormToggle = await evaluate(`(() => {
         const button = document.querySelector('#toggleReviewForm');
@@ -566,6 +591,29 @@ try {
     document.querySelector('#personalizeToggle')?.click();
     return true;
   })()`);
+
+  consoleErrors = [];
+  networkErrors = [];
+  await send('Page.navigate', {
+    url: baseUrl + '/hotel-detail.html?id=atour-hongqiao&checkin=2026-12-11&checkout=2026-12-12&adults=2&children=0&rooms=1'
+  });
+  await delay(900);
+  await evaluate(`(() => {
+    document.querySelector('[data-atour-room-id="atour-king"]')?.click();
+    return true;
+  })()`);
+  await delay(250);
+  const atourRoomFlow = await evaluate(`(() => ({
+    selectedRooms: document.querySelectorAll('.jhy_atour_room-card.jhy_is-selected').length,
+    ctaText: document.querySelector('#atourSelectRoom')?.textContent.trim() || '',
+    roomCount: document.querySelectorAll('.jhy_atour_room-card').length
+  }))()`);
+  results.push({
+    name: 'atour-room-flow',
+    ...atourRoomFlow,
+    consoleErrors: [...consoleErrors],
+    networkErrors: [...networkErrors]
+  });
 
   consoleErrors = [];
   networkErrors = [];
